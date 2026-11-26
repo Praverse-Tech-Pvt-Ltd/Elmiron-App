@@ -70,6 +70,7 @@ export { ProductQaScreen } from './ProductQaScreen';
 export type { ProductQaScreenProps, ProductQaView } from './ProductQaScreen';
 export { CourseScreen, LearningListScreen, LessonScreen } from './LearningScreens';
 export type { CourseView, LearningListView, LessonView } from './LearningScreens';
+export { LessonFigure } from './LessonFigure';
 export { LessonVideoFrame } from './LessonVideoFrame';
 export type { LessonVideoFrameView } from './LessonVideoFrame';
 export { AdverseEventScreen } from './AdverseEventScreen';
