@@ -31,7 +31,8 @@ export const FIGURES: Readonly<Record<FigureKey, FigureInfo>> = {
     aspectRatio: 1080 / 1350,
     description:
       'Front view of the torso showing the lungs, heart, liver, stomach and intestines, and the ' +
-      'kidneys, ureters and bladder of the urinary system highlighted in green.',
+      'kidneys, ureters and bladder of the urinary system highlighted in green. The kidneys are drawn ' +
+      'lighter, at the back behind the other organs.',
   },
   'urinary-system': {
     aspectRatio: 1080 / 1350,

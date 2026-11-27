@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350" font-family="'DM Sans','Segoe UI',Arial,sans-serif">
   <defs>
     <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBFAF7" stop-opacity="0"/><stop offset="1" stop-color="#FBFAF7" stop-opacity="1"/></linearGradient>
+    <path id="k" d="M0 -62 C-34 -66 -50 -30 -48 8 C-46 46 -24 66 4 62 C18 60 18 44 6 34 C-2 26 -2 10 6 2 C20 -10 26 -34 22 -48 C20 -58 12 -62 0 -62 Z"/>
   </defs>
   <rect width="1080" height="1350" fill="#FBFAF7"/>
   <!-- body outline -->
@@ -19,40 +20,48 @@
   <g fill="none" stroke="#E5E2D9" stroke-width="22" stroke-linecap="round">
     <path d="M335 870 C380 960 450 1010 478 1090"/><path d="M745 870 C700 960 630 1010 602 1090"/>
   </g>
+
+  <!-- AT THE BACK: kidneys and ureters are drawn first, lighter and dashed, so the organs in front of them cover them -->
+  <use href="#k" transform="translate(432 732)" fill="#DCE8DC" stroke="#35593A" stroke-width="4" stroke-dasharray="11 8" stroke-linejoin="round"/>
+  <use href="#k" transform="translate(648 722) scale(-1 1)" fill="#DCE8DC" stroke="#35593A" stroke-width="4" stroke-dasharray="11 8" stroke-linejoin="round"/>
+  <g fill="none" stroke="#7FA383" stroke-width="9" stroke-linecap="round" stroke-dasharray="14 9">
+    <path d="M438 762 C470 826 500 886 512 946"/><path d="M642 752 C610 820 580 886 568 946"/>
+  </g>
+
   <!-- lungs -->
   <path d="M500 285 C450 280 380 300 360 360 C345 420 352 500 385 535 C420 560 490 545 505 510 C515 470 512 340 500 285 Z" fill="#E7EFF4" stroke="#8FB1C7" stroke-width="4" opacity=".95"/>
   <path d="M580 285 C630 280 700 300 720 360 C735 420 728 500 695 535 C665 553 620 548 600 520 C585 495 602 470 588 440 C578 400 580 340 580 285 Z" fill="#E7EFF4" stroke="#8FB1C7" stroke-width="4" opacity=".95"/>
   <!-- heart -->
   <path d="M560 380 C520 360 498 402 520 442 C535 472 560 502 575 522 C602 482 628 440 606 405 C592 380 572 374 560 380 Z" fill="#F8EAE6" stroke="#B7705A" stroke-width="4" stroke-linejoin="round"/>
   <path d="M350 548 C440 518 640 518 730 548" fill="none" stroke="#C9C6BA" stroke-width="4" stroke-dasharray="14 10"/>
-  <!-- liver, stomach -->
+  <!-- liver, stomach (clear of the left kidney) -->
   <path d="M330 566 C400 536 520 540 600 566 C640 580 620 644 560 658 C480 674 390 652 350 622 C330 604 322 580 330 566 Z" fill="#F7EFDD" stroke="#C9AE74" stroke-width="4" stroke-linejoin="round"/>
-  <path d="M624 580 C684 562 744 588 732 644 C724 692 662 702 637 668 C617 642 633 622 628 600 Z" fill="#F6EDE9" stroke="#C79A8E" stroke-width="4" stroke-linejoin="round"/>
-  <!-- intestines -->
-  <path d="M400 760 C480 728 600 728 680 758 C725 788 645 818 565 808 C470 796 400 826 420 858 C450 898 640 878 690 858" fill="none" stroke="#D9D5C8" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M400 760 C480 728 600 728 680 758 C725 788 645 818 565 808 C470 796 400 826 420 858 C450 898 640 878 690 858" fill="none" stroke="#E5E2D9" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- kidneys (urinary system, highlighted) -->
-  <path id="k" d="M0 -62 C-34 -66 -50 -30 -48 8 C-46 46 -24 66 4 62 C18 60 18 44 6 34 C-2 26 -2 10 6 2 C20 -10 26 -34 22 -48 C20 -58 12 -62 0 -62 Z" transform="translate(432 692)" fill="#B8CDB8" stroke="#35593A" stroke-width="5" stroke-linejoin="round"/>
-  <path d="M0 -62 C-34 -66 -50 -30 -48 8 C-46 46 -24 66 4 62 C18 60 18 44 6 34 C-2 26 -2 10 6 2 C20 -10 26 -34 22 -48 C20 -58 12 -62 0 -62 Z" transform="translate(648 682) scale(-1 1)" fill="#B8CDB8" stroke="#35593A" stroke-width="5" stroke-linejoin="round"/>
-  <!-- ureters, bladder -->
-  <g fill="none" stroke="#35593A" stroke-width="10" stroke-linecap="round">
-    <path d="M438 722 C470 786 500 866 512 946"/><path d="M642 712 C610 780 580 866 568 946"/>
+  <path d="M628 560 C684 546 736 566 728 612 C722 640 668 648 642 622 C624 606 636 592 632 580 Z" fill="#F6EDE9" stroke="#C79A8E" stroke-width="4" stroke-linejoin="round"/>
+  <!-- intestines, in front of the kidneys -->
+  <g transform="translate(0 18)">
+  <path d="M400 790 C480 758 600 758 680 788 C725 818 645 848 565 838 C470 826 400 856 420 888 C450 928 640 908 690 888" fill="none" stroke="#D9D5C8" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M400 790 C480 758 600 758 680 788 C725 818 645 848 565 838 C470 826 400 856 420 888 C450 928 640 908 690 888" fill="none" stroke="#E5E2D9" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
+
+  <!-- bladder, low in the pelvis, in front -->
   <path d="M540 940 C592 940 618 972 611 1004 C605 1032 576 1046 540 1046 C504 1046 475 1032 469 1004 C462 972 488 940 540 940 Z" fill="#B8CDB8" stroke="#35593A" stroke-width="5" stroke-linejoin="round"/>
   <rect x="0" y="1060" width="1080" height="130" fill="url(#fade)"/>
+
   <!-- labels -->
   <g font-size="44" font-weight="600">
     <text x="40" y="412" fill="#585B52">Lungs</text>
     <text x="40" y="606" fill="#585B52">Liver</text>
-    <text x="40" y="738" fill="#35593A">Kidney</text>
+    <text x="40" y="778" fill="#35593A">Kidney</text>
+    <text x="40" y="820" font-size="34" font-weight="500" fill="#35593A">(at the back)</text>
     <text x="808" y="448" fill="#585B52">Heart</text>
     <text x="808" y="624" fill="#585B52">Stomach</text>
-    <text x="808" y="796" fill="#585B52">Intestines</text>
+    <text x="808" y="836" fill="#585B52">Intestines</text>
     <text x="716" y="1010" fill="#35593A">Bladder</text>
   </g>
   <g stroke="#585B52" stroke-width="3" fill="none" stroke-linecap="round">
-    <path d="M172 398 L366 404"/><path d="M146 592 L344 596"/><path d="M200 724 L394 706"/>
-    <path d="M796 434 L612 430"/><path d="M796 610 L716 620"/><path d="M796 782 L698 800"/><path d="M704 996 L610 1000"/>
+    <path d="M172 398 L366 404"/><path d="M146 592 L344 596"/><path d="M200 764 L384 744"/>
+    <path d="M796 434 L612 430"/><path d="M796 610 L716 612"/><path d="M796 822 L698 846"/><path d="M704 996 L610 1000"/>
   </g>
-  <text x="40" y="1310" font-size="34" font-weight="500" fill="#585B52">Front view of the torso. Urinary organs in green.</text>
+  <text x="40" y="1274" font-size="34" font-weight="500" fill="#585B52">Front view of the torso. The kidneys sit at the back,</text>
+  <text x="40" y="1314" font-size="34" font-weight="500" fill="#585B52">behind the other organs. Urinary organs in green.</text>
 </svg>
