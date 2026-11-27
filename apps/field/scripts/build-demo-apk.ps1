@@ -62,6 +62,15 @@
   refused if set: decision D-15, blocked on the PV/DPDP signatory. Cannot be combined with
   -CoachingCheck. The APK is named ...-all-features.apk.
 
+.PARAMETER UsbCable
+  Local USB testing on a phone plugged into this laptop, with no shared Wi-Fi. It allows exactly one
+  address, -Ip 127.0.0.1 (any other -Ip is refused with this switch), which the address check would
+  otherwise refuse because it is not an adapter's address. The phone's 127.0.0.1 is the phone itself, so
+  the app reaches the stack ONLY while the cable is in and this is running:
+      adb reverse tcp:54321 tcp:54321
+  Unplug the cable and the app cannot reach anything. It is a bench aid, not a way to hand a demo to
+  anyone: the APK is named ...-usb-cable.apk so it cannot be mistaken for one. Every other check still runs.
+
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File apps\field\scripts\build-demo-apk.ps1 -Ip 192.168.1.15
 
@@ -79,6 +88,9 @@ param(
 
   # FE-W92. Every built feature on, for key day. See .PARAMETER AllFeatures.
   [switch]$AllFeatures,
+
+  # Local USB testing only. See .PARAMETER UsbCable.
+  [switch]$UsbCable,
 
   # W2-F A3. A CMake install directory (the one holding bin\cmake.exe) to use instead of searching.
   [string]$CmakeDir = ''
@@ -243,7 +255,15 @@ function Invoke-Checks {
       $adapter = Get-NetAdapter -InterfaceIndex $_.InterfaceIndex -ErrorAction SilentlyContinue
       $null -ne $adapter -and $adapter.Status -eq 'Up'
     })
-  if ($active.Count -eq 0) {
+  if ($UsbCable) {
+    # The one address this switch allows, and nothing else: a phone's own loopback, reached through adb reverse.
+    if ($Ip -ne '127.0.0.1') {
+      Write-Refusal "-UsbCable is only for -Ip 127.0.0.1 (the phone's own loopback, reached through adb reverse). Got $Ip."
+      $failures++
+    } else {
+      Write-Ok '-UsbCable: 127.0.0.1 is the phone itself; the app reaches the stack only through `adb reverse tcp:54321 tcp:54321` while the cable is in'
+    }
+  } elseif ($active.Count -eq 0) {
     Write-Refusal ("$Ip is not assigned to an active network adapter on this machine. The APK bakes " +
       "this address in, so a wrong one is a demo that cannot reach its server. Run ipconfig and " +
       "use the Wi-Fi adapter's IPv4 address.")
@@ -531,6 +551,7 @@ function Invoke-Build {
   $null = New-Item -ItemType Directory -Force -Path $DemoApkDir
   $date = Get-Date -Format 'yyyy-MM-dd'
   $suffix = if ($CoachingCheck) { '-coaching-check' } elseif ($AllFeatures) { '-all-features' } else { '' }
+  if ($UsbCable) { $suffix += '-usb-cable' }
   $target = Join-Path $DemoApkDir "field-force-demo-$Ip-$date-$commit$suffix.apk"
   if (Test-Path $target) { throw "$target already exists; not overwriting it. Move it aside yourself if you mean to replace it." }
   [IO.File]::Copy($apk, $target, $false)
@@ -548,6 +569,9 @@ function Invoke-Build {
   # Invariant culture: on this laptop's en-IN culture {0:N0} printed 102,073,371 as "10,20,73,371".
   Write-Host ([string]::Format([Globalization.CultureInfo]::InvariantCulture, '  size:   {0:N0} bytes ({1:N1} MB)', $size, ($size / 1MB)))
   Write-Host "  commit: $commit"
+  if ($UsbCable) {
+    Write-Host '  USB CABLE APK: it reaches the stack only through `adb reverse tcp:54321 tcp:54321` on a plugged-in phone. Not a demo to hand over.' -ForegroundColor Yellow
+  }
 }
 
 $code = 0
