@@ -29,6 +29,8 @@ export interface ColorTokens {
    * neither `textPrimary` nor this is a mistake.
    */
   readonly textSecondary: string;
+  /** The screen's one dark hero card. */
+  readonly hero: string;
   /** Primary action fill. */
   readonly accent: string;
   readonly accentPressed: string;
@@ -367,6 +369,7 @@ export const tokens: DesignTokens = {
     hairline: brandPalette.hairline,
     textPrimary: brandPalette.ink,
     textSecondary: brandPalette.muted,
+    hero: brandPalette.forest,
     accent: brandPalette.accent,
     accentPressed: brandPalette.accentPressed,
     onAccent: brandPalette.white,
@@ -396,7 +399,7 @@ export const tokens: DesignTokens = {
     brand: 'CormorantGaramond_500Medium',
   },
   space: { xxs: 2, xs: 4, sm: 8, md: 16, lg: 24, xl: 32 },
-  radius: { sm: 4, md: 8, well: 12, control: 16, card: 20, pill: 999 },
+  radius: { sm: 4, md: 8, well: 16, control: 20, card: 24, pill: 999 },
   typography: {
     figure: { size: 40, lineHeight: 44, weight: '600', letterSpacing: -1.8 },
     display: { size: 30, lineHeight: 34, weight: '600', letterSpacing: -1.05 },

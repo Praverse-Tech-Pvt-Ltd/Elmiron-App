@@ -24,31 +24,36 @@
 export const brandPalette = {
   // 01 — Ground
   /** Screen base. */
-  paper: '#FBFAF7',
+  paper: '#F3F6F1',
   /** Everything raised: cards, sheets, list rows. */
   card: '#FFFFFF',
   /** Recessed fill — inactive chips, secondary buttons, the offline state. */
-  wash: '#F1EFE8',
+  wash: '#E8EEE6',
   /** Pressed state for `wash`. */
-  washPressed: '#E5E2D9',
+  washPressed: '#DAE3D7',
   /** Primary type. */
-  ink: '#1F211C',
+  ink: '#16201A',
   /** Everything not primary. Phase 1 bans a third grey. */
-  muted: '#585B52',
+  muted: '#566158',
   /** Control edges only. */
-  border: '#8B8E84',
+  border: '#7C897D',
   /** Dividers inside a card. Decorative — no contrast obligation. */
-  hairline: '#F2F0E9',
+  hairline: '#E1E8DF',
 
   // 02 — Semantic
+  /**
+   * The one dark hero card on a screen. A deep forest green rather than the ink the hero used to be,
+   * so the dark card belongs to the green ground it sits on (the Celadon direction, approved).
+   */
+  forest: '#173626',
   /** Primary action fill, and success. */
   accent: '#35593A',
   /** Pressed state for `accent`. */
   accentPressed: '#2F5233',
   /** Tint behind a success message. */
-  successFill: '#E9F0E9',
+  successFill: '#E1EEE1',
   /** Pressed state for `successFill` — a selected row under a finger. Phase 1's `style-active`. */
-  successFillPressed: '#DDE7DC',
+  successFillPressed: '#D2E3D2',
   /**
    * The voice note's hold-to-record button (Phase 3 D7), with ink on it, and its pressed state.
    * Holding IS pressing, so the pressed value is what the MR sees for the whole recording.
@@ -64,8 +69,8 @@ export const brandPalette = {
   info: '#2A5570',
   infoFill: '#E7EFF4',
   /** Offline. A wash and a slate — deliberately not amber and not red. */
-  offlineFill: '#F1EFE8',
-  offlineEdge: '#B4B7AC',
+  offlineFill: '#E8EEE6',
+  offlineEdge: '#A9B5AA',
   /** Recording in progress. Terracotta by decision, not signal red. */
   recording: '#8A4A32',
   /**

@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
   // B1's hero: more room inside (20 × 24), a little more between its lines, and the deeper shadow
   // the design gives the one dark card on the screen.
   hero: {
-    backgroundColor: tokens.color.textPrimary,
+    backgroundColor: tokens.color.hero,
     paddingVertical: tokens.space.md + tokens.space.xs,
     paddingHorizontal: tokens.space.lg,
     gap: tokens.space.sm,

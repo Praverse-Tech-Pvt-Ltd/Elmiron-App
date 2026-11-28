@@ -48,8 +48,11 @@ export default function TabsLayout(): ReactNode {
           backgroundColor: tokens.color.surface,
           height: tokens.target.tabBar + insets.bottom,
           paddingTop: tokens.space.xs + 2,
-          borderTopWidth: 1,
-          borderTopColor: tokens.color.hairline,
+          // Celadon: the bar's top corners are rounded to match the cards, and the hairline rule is
+          // dropped, so the bar reads as a surface lifted off the page rather than a ruled strip.
+          borderTopWidth: 0,
+          borderTopLeftRadius: tokens.radius.card,
+          borderTopRightRadius: tokens.radius.card,
           ...elevationStyle('dock'),
         },
         // `FE-W177` / `FE-W179`. The label is drawn by `TabBarLabel`: the tappable step (14, not
