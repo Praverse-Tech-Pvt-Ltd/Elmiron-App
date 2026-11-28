@@ -81,7 +81,12 @@ describe('withIosRelease', () => {
 describe('app.json — the iOS app', () => {
   it('builds for iOS as well as Android, under the same identifier', () => {
     const { expo } = appJson();
-    expect(expo.platforms).toEqual(['android', 'ios']);
+    // `web` is the browser PREVIEW target (apps/field/vercel.json). It is not a store build: the store
+    // builds are exactly these two, and the identifiers below belong to them.
+    expect(expo.platforms.filter((platform: string) => platform !== 'web')).toEqual([
+      'android',
+      'ios',
+    ]);
     // The identifier is permanent once anything is published: one name for both stores.
     expect(expo.ios.bundleIdentifier).toBe(expo.android.package);
   });
