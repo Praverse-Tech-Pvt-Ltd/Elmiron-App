@@ -27,3 +27,12 @@ The loader resolves `Video:` and `Poster:` paths **relative to the course file**
     node services/api/scripts/load-course.mjs D:\elmiron-videos\elmiron-course.md --write --url <address> --key <publishable key> --email <admin email>
 
 Last check, 28 November 2026: "IC/BPS and Elmiron", 5 module(s), 19 lesson(s), 11 video(s), loadable.
+
+## The transcripts
+
+`ic-bps-and-elmiron-transcripts/` holds the automatic transcripts of the 8 complete conference videos the
+course was written from (one `.txt` per video, named after it). **They are machine-made: drug names and
+numbers may be misheard, so check the video before quoting one.** They are the client's conference
+speakers talking, including patient stories; keep the repository private and do not paste them into the
+app or any lesson (the course file already leaves out identifiable stories). Video 8 (Phenotyping) was cut
+off in the download and has no transcript.
