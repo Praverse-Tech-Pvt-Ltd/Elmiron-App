@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import type { StyleProp, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { fontFamilyFor, tokens } from '@fieldforce/ui-tokens';
 import { Icon } from './Icon';
@@ -36,8 +37,13 @@ export interface FloatingTabBarProps {
       {
         readonly options: {
           readonly title?: string | undefined;
-          /** `null` is expo-router's way to keep a route out of the bar. */
+          /** `null` is expo-router's way to keep a route out of the bar... */
           readonly href?: string | null | undefined;
+          /**
+           * ...but expo-router consumes `href` and hands the navigator `display: 'none'` here instead, so
+           * this is what actually arrives. Both are honoured: a tab declared hidden must never be drawn.
+           */
+          readonly tabBarItemStyle?: StyleProp<ViewStyle> | undefined;
         };
       }
     >
@@ -105,7 +111,12 @@ export const FloatingTabBar = ({
         {state.routes.map((route, index) => {
           const options = descriptors[route.key]?.options;
           const icon = ROUTE_ICON[route.name];
-          if (options === undefined || options.href === null || icon === undefined) return null;
+          if (options === undefined || icon === undefined) return null;
+          const itemStyle = options.tabBarItemStyle;
+          const hidden =
+            options.href === null ||
+            (itemStyle !== undefined && StyleSheet.flatten(itemStyle).display === 'none');
+          if (hidden) return null;
           const focused = state.index === index;
           const title = options.title ?? route.name;
           const onPress = (): void => {
