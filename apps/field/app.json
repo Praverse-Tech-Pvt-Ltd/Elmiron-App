@@ -7,7 +7,11 @@
     "userInterfaceStyle": "light",
     "icon": "./assets/icon.png",
     "scheme": "com.praversetech.fieldforce",
-    "platforms": ["android", "ios"],
+    "platforms": ["android", "ios", "web"],
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
     "ios": {
       "bundleIdentifier": "com.praversetech.fieldforce",
       "supportsTablet": false,

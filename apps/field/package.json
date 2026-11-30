@@ -9,6 +9,7 @@
     "start": "expo start",
     "android": "expo run:android",
     "export": "expo export --platform android",
+    "export:web": "expo export --platform web --output-dir dist",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint app src",
     "test": "vitest run && jest",
@@ -39,10 +40,12 @@
     "expo-task-manager": "~57.0.22",
     "expo-video": "~57.0.5",
     "react": "19.2.3",
+    "react-dom": "19.2.3",
     "react-native": "0.86.2",
     "react-native-maps": "1.27.2",
     "react-native-safe-area-context": "~5.7.0",
-    "react-native-screens": "~4.26.2"
+    "react-native-screens": "~4.26.2",
+    "react-native-web": "~0.21.4"
   },
   "devDependencies": {
     "@jest/globals": "^29.7.0",
