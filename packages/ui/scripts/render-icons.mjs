@@ -2,7 +2,7 @@
 /**
  * Renders Celadon's icon set to PNGs, with a headless Chrome or Edge already on the machine -- no
  * image library and no `react-native-svg` (a native module) is added to the project. It is the same
- * approach `apps/field/scripts/render-figures.mjs` takes for the lesson figures.
+ * approach `apps/field/scripts/crop-figures.mjs` takes for the lesson figures.
  *
  * The paths are the ones in the approved design file (`Elmiron Field Redesign.html`, the `IC` table),
  * drawn on its 24-unit grid with round caps and joins. Each icon is written twice:

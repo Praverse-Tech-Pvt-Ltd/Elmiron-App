@@ -3,8 +3,8 @@ import type { FigureKey } from './figure-keys';
 
 /**
  * The bundled pictures, by figure name. Kept apart from `figure-keys.ts` because `require` of an image
- * cannot load under the logic tests' node runner. The PNGs are made from the SVGs beside them by
- * `node apps/field/scripts/render-figures.mjs`.
+ * cannot load under the logic tests' node runner. The PNGs are crops of the illustrations in
+ * `assets/figures/source/`, made by `node apps/field/scripts/crop-figures.mjs`.
  */
 export const FIGURE_SOURCES: Readonly<Record<FigureKey, ImageSourcePropType>> = {
   /* eslint-disable @typescript-eslint/no-require-imports -- the bundler's way of naming an image */

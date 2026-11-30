@@ -52,13 +52,15 @@ These are standard anatomy. A clinician should still read them once.
 
 ## Figures
 
-Three pictures are drawn for the lessons (`apps/field/assets/figures/`). Confirm each is anatomically
-acceptable, then they ship in the app:
+Three illustrations are used in the lessons (`apps/field/assets/figures/`; the supplied originals are
+in `source/`, and the app bundles a crop of each with its title and reading time removed, because the
+lesson screen already shows those). Confirm each is anatomically acceptable, then they ship in the app:
 
 - `body-anatomy` (lesson 1)
 - `urinary-system` (lesson 2)
 - `bladder-wall-layers` (lesson 3)
 
-If a picture needs changing: edit its `.svg`, run `node apps/field/scripts/render-figures.mjs`, and
-rebuild the app. A figure is part of the app, not of the course, so a change reaches reps with the next
-app build and not with a course version.
+If a picture needs changing: replace its file in `source/`, adjust its rectangle in
+`apps/field/scripts/crop-figures.mjs`, run `node apps/field/scripts/crop-figures.mjs`, and rebuild the
+app. A figure is part of the app, not of the course, so a change reaches reps with the next app build
+and not with a course version.
