@@ -357,13 +357,16 @@ describe('BE-W158 — a rep’s day, shipped configuration', () => {
     await launch('home');
     expect(await lines('HOME', 'Next visit')).toEqual([
       'Today',
+      // Celadon: the date, from the server's clock in the territory's zone, on the title's line.
+      '9 Oct',
       // Dr Vikram Rao's check-in, 09:21Z — 14:51 in the territory's zone, from `my_shift_window`.
       'Started 14:51',
       ...REBUILT,
       'Next visit',
+      // Celadon: the time sits on a chip beside "Next visit", above the doctor's name.
+      'Scheduled 13:00',
       ASHA,
       'Main clinic, Pune',
-      'Scheduled 13:00',
       'Today',
       // UX polish: the progress card IS the way to the route; the footer keeps two actions.
       'See today’s route ›',
@@ -494,6 +497,7 @@ describe('BE-W158 — a rep’s day, shipped configuration', () => {
     await goTo('home');
     const finishedToday = [
       'Today',
+      '9 Oct',
       'Started 14:51',
       ...REBUILT,
       'That’s everyone on the plan',
@@ -571,16 +575,20 @@ describe('BE-W158 — a rep’s day, shipped configuration', () => {
       'All',
       'Not seen 30d',
       'On plan',
-      // Final UX pass: a doctor who is not overdue carries a neutral ring, not a green tick.
+      // Final UX pass: a doctor who is not overdue carries no chip at all. Celadon: each row starts
+      // with the doctor's initials on an avatar (decoration, hidden from screen readers).
       // `FE-W199`: all three are seen today, so they tie on the day and the one seen longest ago
       // leads -- Vikram Rao before Meera Iyer, where the name used to decide.
+      'VR',
       'Dr Vikram Rao (DEMO)',
       'Nephrology · Pune · today',
+      'MI',
       'Dr Meera Iyer (DEMO)',
       'Urology · Pune · today',
       // `BE-W165`, FIXED W2-E D. Read "yesterday" (marked UNTRUE), and so was FIRST — the list puts
       // the longest-unseen doctor first. Seen today at 17:41 on this phone, the most recent of the
       // three, so now last, and said so.
+      'AD',
       ASHA,
       'Urology · Pune · today',
       '3 doctors in your territory.',
