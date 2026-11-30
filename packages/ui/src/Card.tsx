@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { tokens } from '@fieldforce/ui-tokens';
+import { tokens, withAlpha } from '@fieldforce/ui-tokens';
+import { ContourMotif } from './ContourMotif';
 import { SurfaceContext } from './surface';
 import { elevationStyle } from './depth';
 
@@ -46,9 +47,13 @@ const styles = StyleSheet.create({
   // B1's hero: more room inside (20 × 24), a little more between its lines, and the deeper shadow
   // the design gives the one dark card on the screen.
   hero: {
-    backgroundColor: tokens.color.textPrimary,
-    paddingVertical: tokens.space.md + tokens.space.xs,
-    paddingHorizontal: tokens.space.lg,
+    backgroundColor: tokens.color.hero,
+    // Celadon: a 150-degree gradient from the lit corner to the deep one, with the contour lines
+    // drawn over it (below). `backgroundColor` stays as the fallback where a gradient cannot draw.
+    experimental_backgroundImage: `linear-gradient(150deg, ${tokens.color.heroLight}, ${tokens.color.heroDeep})`,
+    // The contour rings run off the card's edge on purpose.
+    overflow: 'hidden',
+    padding: tokens.space.md + tokens.space.xs,
     gap: tokens.space.sm,
     ...elevationStyle('raised'),
   },
@@ -69,7 +74,11 @@ const styles = StyleSheet.create({
     ...elevationStyle('flat'),
   },
   pressedDefault: { backgroundColor: tokens.color.wash },
-  pressedHero: { backgroundColor: tokens.color.accentPressed },
+  // Pressed: the whole card goes to the deep end of the gradient, so the press still darkens the fill.
+  pressedHero: {
+    backgroundColor: tokens.color.heroDeep,
+    experimental_backgroundImage: `linear-gradient(150deg, ${tokens.color.heroDeep}, ${tokens.color.heroDeep})`,
+  },
   pressedOffline: { backgroundColor: tokens.color.washPressed },
 });
 
@@ -86,9 +95,15 @@ const PRESSED = {
   quiet: styles.pressedOffline,
 } as const;
 
+/** The hero's contour lines: mint at 28%, the approved design's own tint. */
+const CONTOUR = withAlpha(tokens.color.mint, 0.28);
+
 export const Card = ({ children, tone = 'default', onPress }: CardProps): ReactNode => {
   const body = (
     <SurfaceContext.Provider value={tone === 'hero' ? 'hero' : 'paper'}>
+      {tone === 'hero' ? (
+        <ContourMotif color={CONTOUR} cx={300} cy={160} height={190} rings={6} width={358} />
+      ) : null}
       {children}
     </SurfaceContext.Provider>
   );

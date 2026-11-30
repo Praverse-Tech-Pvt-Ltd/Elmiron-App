@@ -29,6 +29,14 @@ export interface ColorTokens {
    * neither `textPrimary` nor this is a mistake.
    */
   readonly textSecondary: string;
+  /** The screen's one dark hero card. */
+  readonly hero: string;
+  /** The hero's lit and deep ends: its gradient runs from `heroLight` to `heroDeep` (Celadon). */
+  readonly heroLight: string;
+  readonly heroDeep: string;
+  /** Mint, for what sits on the hero (its chip and its contour lines), and the ink on that chip. */
+  readonly mint: string;
+  readonly onMint: string;
   /** Primary action fill. */
   readonly accent: string;
   readonly accentPressed: string;
@@ -103,6 +111,8 @@ export interface RadiusTokens {
   readonly control: number;
   /** Cards, sheets, the hero. Phase 1 §05. */
   readonly card: number;
+  /** Celadon's icon tiles and initials avatars: a 44pt square with a 14 corner. */
+  readonly tile: number;
   readonly pill: number;
 }
 
@@ -139,6 +149,12 @@ export interface FontTokens {
    * `packages/ui`'s own test asserts that no other component imports it.
    */
   readonly brand: string;
+  /**
+   * Bricolage Grotesque 600 — Celadon's display face: screen titles, the large line a screen is about
+   * and the big figures. Like `brand` it sits outside the weight map, so `fontFamilyFor` cannot
+   * return it: body and labels stay DM Sans, and only `Title`, `Display` and `Figure` reach for this.
+   */
+  readonly display: string;
 }
 
 export interface TypeStyle {
@@ -367,6 +383,11 @@ export const tokens: DesignTokens = {
     hairline: brandPalette.hairline,
     textPrimary: brandPalette.ink,
     textSecondary: brandPalette.muted,
+    hero: brandPalette.forest,
+    heroLight: brandPalette.forestLight,
+    heroDeep: brandPalette.forestDeep,
+    mint: brandPalette.mint,
+    onMint: brandPalette.onMint,
     accent: brandPalette.accent,
     accentPressed: brandPalette.accentPressed,
     onAccent: brandPalette.white,
@@ -394,13 +415,16 @@ export const tokens: DesignTokens = {
     '600': 'DMSans_600SemiBold',
     '700': 'DMSans_700Bold',
     brand: 'CormorantGaramond_500Medium',
+    display: 'BricolageGrotesque_600SemiBold',
   },
   space: { xxs: 2, xs: 4, sm: 8, md: 16, lg: 24, xl: 32 },
-  radius: { sm: 4, md: 8, well: 12, control: 16, card: 20, pill: 999 },
+  radius: { sm: 4, md: 8, well: 16, tile: 14, control: 20, card: 24, pill: 999 },
   typography: {
-    figure: { size: 40, lineHeight: 44, weight: '600', letterSpacing: -1.8 },
-    display: { size: 30, lineHeight: 34, weight: '600', letterSpacing: -1.05 },
-    title: { size: 27, lineHeight: 30, weight: '600', letterSpacing: -0.95 },
+    // Celadon sizes: the big figure 46/48, a screen's title 32/36, the large line a screen is about
+    // (the doctor's name on the hero) 27/31 — set in Bricolage Grotesque, tracked -.015em.
+    figure: { size: 46, lineHeight: 48, weight: '600', letterSpacing: -0.7 },
+    display: { size: 27, lineHeight: 31, weight: '600', letterSpacing: -0.4 },
+    title: { size: 32, lineHeight: 36, weight: '600', letterSpacing: -0.5 },
     heading: { size: 16.5, lineHeight: 22, weight: '600' },
     body: { size: 16, lineHeight: 24, weight: '400' },
     secondary: { size: 14.5, lineHeight: 21, weight: '400' },
@@ -685,5 +709,24 @@ export const requiredContrastPairs: readonly ContrastPair[] = [
     foreground: tokens.color.border,
     background: tokens.color.background,
     usage: 'non-text',
+  },
+  // Celadon's hero: white words on both ends of its gradient, and the ink on its mint chip.
+  {
+    name: 'white on the hero gradient, lit end',
+    foreground: tokens.color.onAccent,
+    background: tokens.color.heroLight,
+    usage: 'text',
+  },
+  {
+    name: 'white on the hero gradient, deep end',
+    foreground: tokens.color.onAccent,
+    background: tokens.color.heroDeep,
+    usage: 'text',
+  },
+  {
+    name: 'ink on the hero chip',
+    foreground: tokens.color.onMint,
+    background: tokens.color.mint,
+    usage: 'text',
   },
 ];

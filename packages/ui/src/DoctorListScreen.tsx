@@ -4,7 +4,10 @@ import { tokens } from '@fieldforce/ui-tokens';
 import { Pressable } from 'react-native';
 import { Banner } from './Banner';
 import { Label, TapLabel, Title } from './Text';
-import { ListItem } from './ListItem';
+import { Avatar, initialsOf } from './Avatar';
+import { Badge } from './Badge';
+import { ListGroup } from './ListGroup';
+import { ListRow } from './ListRow';
 import { Spinner } from './Spinner';
 import { EmptyState } from './EmptyState';
 import { SkeletonRows } from './Skeleton';
@@ -58,18 +61,20 @@ export interface DoctorListScreenProps {
 
 const styles = StyleSheet.create({
   count: { paddingTop: tokens.space.xs },
-  rows: { gap: tokens.space.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.sm },
   // A chip is a control, so it gets the touch floor rather than the size its text
   // happens to be — §04's rule applies to small things most.
+  // Celadon's filter: an outlined pill, filled with the accent when it is the one on.
   chip: {
     minHeight: tokens.target.floor,
     justifyContent: 'center',
     paddingHorizontal: tokens.space.md,
     borderRadius: tokens.radius.pill,
-    backgroundColor: tokens.color.wash,
+    borderWidth: 1.5,
+    borderColor: tokens.color.hairline,
+    backgroundColor: 'transparent',
   },
-  chipOn: { backgroundColor: tokens.color.accent },
+  chipOn: { backgroundColor: tokens.color.accent, borderColor: 'transparent' },
   chipPressed: { backgroundColor: tokens.color.washPressed },
 });
 
@@ -121,6 +126,7 @@ export const DoctorListScreen = ({
 
       <TextField
         autoCapitalize="none"
+        icon="search"
         label={t('doctors.searchLabel')}
         onChangeText={onQueryChange}
         onClear={() => {
@@ -159,7 +165,7 @@ export const DoctorListScreen = ({
                     <TapLabel>{filter.label}</TapLabel>
                   </SurfaceContext.Provider>
                 ) : (
-                  <TapLabel muted>{filter.label}</TapLabel>
+                  <TapLabel>{filter.label}</TapLabel>
                 )}
               </Pressable>
             );
@@ -179,28 +185,36 @@ export const DoctorListScreen = ({
         <EmptyState title={emptyMessage(query, filterLabel, total)} />
       ) : null}
 
-      <View style={styles.rows}>
-        {rows.map((row) => (
-          <ListItem
-            detail={`${row.detail} · ${row.lastSeenLabel}`}
-            key={row.id}
-            // Final UX pass: not overdue is NEUTRAL. A green tick read as "visited / done"; the row's
-            // own words (last seen, "Overdue") carry the meaning, unchanged.
-            status={row.overdue ? 'attention' : 'neutral'}
-            title={row.name}
-            // Spread rather than `meta={... : undefined}`: `exactOptionalPropertyTypes`
-            // treats an explicit undefined as a value, not as an absent prop.
-            {...(row.overdue ? { meta: t('doctors.overdue') } : {})}
-            {...(onOpenDoctor === undefined
-              ? {}
-              : {
-                  onPress: () => {
-                    onOpenDoctor(row.id);
-                  },
-                })}
-          />
-        ))}
-      </View>
+      {/*
+        Celadon: one white card holding every doctor, an initials avatar at the start of each row and
+        — only for an overdue doctor — a warm "Overdue" chip at the end. Overdue is still the only
+        coloured thing on the screen, and it is still said in words, so it never rests on the colour.
+      */}
+      {rows.length === 0 ? null : (
+        <ListGroup>
+          {rows.map((row) => (
+            <ListRow
+              chevron={false}
+              detail={`${row.detail} · ${row.lastSeenLabel}`}
+              key={row.id}
+              leading={<Avatar initials={initialsOf(row.name)} />}
+              title={row.name}
+              // Spread rather than `trailing={... : undefined}`: `exactOptionalPropertyTypes`
+              // treats an explicit undefined as a value, not as an absent prop.
+              {...(row.overdue
+                ? { trailing: <Badge icon="clock" label={t('doctors.overdue')} tone="attention" /> }
+                : {})}
+              {...(onOpenDoctor === undefined
+                ? {}
+                : {
+                    onPress: () => {
+                      onOpenDoctor(row.id);
+                    },
+                  })}
+            />
+          ))}
+        </ListGroup>
+      )}
 
       {total === undefined || loading ? null : (
         <View style={styles.count}>

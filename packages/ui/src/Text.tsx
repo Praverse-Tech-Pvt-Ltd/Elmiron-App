@@ -79,7 +79,8 @@ const styles = StyleSheet.create({
     fontSize: tokens.typography.figure.size,
     lineHeight: tokens.typography.figure.lineHeight,
     fontWeight: tokens.typography.figure.weight,
-    fontFamily: fontFamilyFor(tokens.typography.figure.weight),
+    // Celadon: the big figures are set in the display face.
+    fontFamily: tokens.font.display,
     flexShrink: 1,
     letterSpacing: tokens.typography.figure.letterSpacing,
     fontVariant: ['tabular-nums'],
@@ -94,7 +95,7 @@ const styles = StyleSheet.create({
     fontSize: tokens.typography.display.size,
     lineHeight: tokens.typography.display.lineHeight,
     fontWeight: tokens.typography.display.weight,
-    fontFamily: fontFamilyFor(tokens.typography.display.weight),
+    fontFamily: tokens.font.display,
     flexShrink: 1,
     letterSpacing: tokens.typography.display.letterSpacing,
   },
@@ -117,7 +118,7 @@ const styles = StyleSheet.create({
     fontSize: tokens.typography.title.size,
     lineHeight: tokens.typography.title.lineHeight,
     fontWeight: tokens.typography.title.weight,
-    fontFamily: fontFamilyFor(tokens.typography.title.weight),
+    fontFamily: tokens.font.display,
     flexShrink: 1,
     letterSpacing: tokens.typography.title.letterSpacing,
   },
@@ -150,6 +151,16 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   center: { textAlign: 'center' },
+  // Celadon's small-caps section label: "VISITS TODAY", "YOUR WORK". 12.5/600, tracked out.
+  eyebrow: {
+    fontSize: 12.5,
+    lineHeight: 17,
+    fontWeight: '600',
+    fontFamily: fontFamilyFor('600'),
+    letterSpacing: 0.9,
+    textTransform: 'uppercase',
+    flexShrink: 1,
+  },
   tappable: {
     fontSize: tokens.typography.tappable.size,
     lineHeight: tokens.typography.tappable.lineHeight,
@@ -280,6 +291,19 @@ export const Label = ({ children, muted = false, center = false }: TextProps): R
   const color = useSurfaceInk(muted);
   return (
     <RnText style={[styles.label, { color }, center ? styles.center : null]}>{children}</RnText>
+  );
+};
+
+/**
+ * Celadon's section label: small, bold, tracked-out capitals in the muted ink — "VISITS TODAY", "YOUR
+ * WORK", "THIS PHONE". It is `Label`'s job done the way the approved design draws it; the words are
+ * written in sentence case and drawn in capitals, so a screen reader still reads a word, not a spelled
+ * acronym.
+ */
+export const Eyebrow = ({ children, muted = true, center = false }: TextProps): ReactNode => {
+  const color = useSurfaceInk(muted);
+  return (
+    <RnText style={[styles.eyebrow, { color }, center ? styles.center : null]}>{children}</RnText>
   );
 };
 

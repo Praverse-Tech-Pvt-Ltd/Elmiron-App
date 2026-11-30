@@ -6,7 +6,10 @@ import { Badge } from './Badge';
 import { BodyText, Display, Figure, Heading, Label, Secondary } from './Text';
 import { Button } from './Button';
 import { Card } from './Card';
+import { Icon } from './Icon';
+import type { IconName } from './Icon';
 import { RecordingIndicator } from './RecordingIndicator';
+import { elevationStyle } from './depth';
 import { Screen } from './Screen';
 import { Spinner } from './Spinner';
 import { useT } from './i18n';
@@ -191,46 +194,36 @@ const styles = StyleSheet.create({
    * row's spare width is shared out equally -- so a cell is as wide as its label needs, and still
    * no wider when its step is done. The label is "With doctor", and the side padding is `xxs`.
    */
-  steps: { flexDirection: 'row', gap: tokens.space.xs },
-  step: {
-    flexGrow: 1,
-    flexShrink: 1,
-    flexBasis: 'auto',
-    flexDirection: 'row',
+  // Celadon: four equal columns — icon tile over its word — with a thin line running behind the tiles.
+  steps: { flexDirection: 'row' },
+  stepsLine: {
+    position: 'absolute',
+    left: '12.5%',
+    right: '12.5%',
+    top: 20,
+    height: 2,
+    backgroundColor: tokens.color.wash,
+  },
+  step: { flex: 1, alignItems: 'center', gap: tokens.space.sm },
+  stepTile: {
+    width: 42,
+    height: 42,
+    borderRadius: tokens.radius.tile,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: tokens.space.xxs,
-    borderRadius: tokens.radius.well,
-    borderWidth: 1,
-    paddingHorizontal: tokens.space.xxs,
-    paddingVertical: tokens.space.xs,
   },
-  // The accent's own wash, not `infoFill`: the blue was the one colour on the visit from outside
-  // its palette. A finished step and the step the rep is on share the wash; the current one is
-  // told apart by its accent edge, a finished one by its tick.
-  stepDone: { backgroundColor: tokens.color.successFill, borderColor: tokens.color.successFill },
-  stepNow: { backgroundColor: tokens.color.successFill, borderColor: tokens.color.accent },
-  stepLater: { backgroundColor: tokens.color.background, borderColor: tokens.color.hairline },
+  stepDone: { backgroundColor: tokens.color.successFill },
+  stepNow: { backgroundColor: tokens.color.accent, ...elevationStyle('accent') },
+  stepLater: { backgroundColor: tokens.color.wash },
   stepText: {
-    fontSize: tokens.typography.label.size,
-    lineHeight: tokens.typography.label.lineHeight,
+    fontSize: 13,
+    lineHeight: 17,
     fontWeight: '600',
     fontFamily: fontFamilyFor('600'),
     textAlign: 'center',
     flexShrink: 1,
   },
-  // `FE-W198`. Room for the tick in every state, so finishing a step never widens its cell.
-  tickSlot: { width: 7, alignItems: 'center' },
-  // A tick drawn in Views (two strokes of a turned box), never a font glyph: `TabIcon`'s reason.
-  tick: {
-    width: 5,
-    height: 9,
-    borderRightWidth: 2,
-    borderBottomWidth: 2,
-    borderColor: tokens.color.accent,
-    transform: [{ rotate: '45deg' }],
-    marginBottom: 2,
-  },
+  directionsRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   // `FE-W180`. Pulled left by the screen's gutter and no further, so the pressed fill reaches the
   // screen's edge and stops there. It was pulled back by the button's whole 24pt padding to line
   // the label up with the name above — which, against a 16pt gutter, drew the pressed fill 8pt off
@@ -265,25 +258,50 @@ const STAGE_WORDS_PENDING: Record<VisitScreenProps['stage'], TextKey> = {
 
 type StepState = 'done' | 'now' | 'later';
 
-/** `FE-W190`. One step of the visit, drawn at a width its state cannot change. */
+/** Which icon each step wears, in the order the visit goes: in, with the doctor, out, report. */
+const STEP_ICON: Readonly<Record<string, IconName>> = {
+  'visit.stepCheckIn': 'login',
+  'visit.stepWithDoctor': 'steth',
+  'visit.stepCheckOut': 'logout',
+  'visit.stepReport': 'doc',
+};
+
+/**
+ * One step of the visit, as Celadon draws it: an icon on a square tile with its word beneath. The
+ * step the rep is on is the accent tile with a white icon; a finished one is the soft green with the
+ * accent icon; one still to come is the recessed wash. The state is also in the words a screen reader
+ * hears (`spoken`), so the colour never carries it alone.
+ */
 const StepCell = ({
+  icon,
   label,
   state,
   spoken,
 }: {
+  readonly icon: IconName;
   readonly label: string;
   readonly state: StepState;
   readonly spoken: string;
 }): ReactNode => (
-  <View
-    accessible
-    accessibilityLabel={spoken}
-    style={[
-      styles.step,
-      state === 'done' ? styles.stepDone : state === 'now' ? styles.stepNow : styles.stepLater,
-    ]}
-  >
-    <View style={styles.tickSlot}>{state === 'done' ? <View style={styles.tick} /> : null}</View>
+  <View accessible accessibilityLabel={spoken} style={styles.step}>
+    <View
+      style={[
+        styles.stepTile,
+        state === 'done' ? styles.stepDone : state === 'now' ? styles.stepNow : styles.stepLater,
+      ]}
+    >
+      <Icon
+        color={
+          state === 'now'
+            ? tokens.color.onAccent
+            : state === 'done'
+              ? tokens.color.accent
+              : tokens.color.textSecondary
+        }
+        name={icon}
+        size={24}
+      />
+    </View>
     <Text
       style={[
         styles.stepText,
@@ -378,6 +396,12 @@ export const VisitScreen = ({
             label={busy ? t('visit.findingPosition') : actionLabel}
             loading={busy}
             onPress={onAction}
+            // Celadon: the check-in wears the pin, the check-out the arrow leaving a door.
+            {...(stage === 'before'
+              ? { icon: 'pin' as const }
+              : stage === 'during'
+                ? { icon: 'logout' as const }
+                : {})}
           />
         )}
       </>
@@ -423,7 +447,12 @@ export const VisitScreen = ({
 
       <View style={styles.head}>
         <Display>{doctorName}</Display>
-        {clinic === null ? null : <Secondary>{clinic}</Secondary>}
+        {clinic === null ? null : (
+          <View style={styles.directionsRow}>
+            <Icon color={tokens.color.textSecondary} name="pin" size={16} small />
+            <Secondary>{clinic}</Secondary>
+          </View>
+        )}
         {unplanned === null ? null : (
           <>
             <Badge label={t('visit.unplanned')} tone="info" />
@@ -432,27 +461,36 @@ export const VisitScreen = ({
         )}
         {onOpenDirections === undefined ? null : (
           <View style={styles.directions}>
-            <Button label={t('visit.directions')} onPress={onOpenDirections} variant="quiet" />
+            <Button
+              icon="nav"
+              label={t('visit.directions')}
+              onPress={onOpenDirections}
+              variant="quiet"
+            />
           </View>
         )}
       </View>
 
-      <View accessibilityLabel={t('visit.progress')} style={styles.steps}>
-        {steps.map((step) => (
-          <StepCell
-            key={step.key}
-            label={step.label}
-            spoken={
-              step.state === 'done'
-                ? t('visit.stepDone', { step: step.label })
-                : step.state === 'now'
-                  ? t('visit.stepNow', { step: step.label })
-                  : step.label
-            }
-            state={step.state}
-          />
-        ))}
-      </View>
+      <Card>
+        <View accessibilityLabel={t('visit.progress')} style={styles.steps}>
+          <View pointerEvents="none" style={styles.stepsLine} />
+          {steps.map((step) => (
+            <StepCell
+              icon={STEP_ICON[step.key] ?? 'doc'}
+              key={step.key}
+              label={step.label}
+              spoken={
+                step.state === 'done'
+                  ? t('visit.stepDone', { step: step.label })
+                  : step.state === 'now'
+                    ? t('visit.stepNow', { step: step.label })
+                    : step.label
+              }
+              state={step.state}
+            />
+          ))}
+        </View>
+      </Card>
 
       {actionFailure === null ? null : (
         <Banner detail={actionFailure.detail} title={actionFailure.title} tone="critical" />
