@@ -3,8 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { tokens } from '@fieldforce/ui-tokens';
 import { BodyText, Secondary } from './Text';
 import { Button } from './Button';
-import { StatusGlyph, STATUS_COLOR, STATUS_FILL } from './StatusGlyph';
-import { elevationStyle } from './depth';
+import { StatusGlyph, STATUS_FILL } from './StatusGlyph';
 import { SurfaceContext } from './surface';
 
 /**
@@ -50,9 +49,9 @@ const KIND = {
 } as const;
 
 const styles = StyleSheet.create({
+  // Celadon: a tinted, rounded panel with no accent edge — the tint and the glyph carry the kind.
   base: {
     borderRadius: tokens.radius.well,
-    borderLeftWidth: 4,
     padding: tokens.space.md,
   },
   // `FE-W179`. Top-aligned, with the glyph centred on the title's first line: a title that wraps
@@ -60,10 +59,7 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: tokens.space.sm },
   // `FE-W189`. The title, the detail and the action are one column beside the glyph.
   words: { flex: 1, gap: tokens.space.xs },
-  offline: { borderStyle: 'dashed', borderWidth: 1, borderLeftWidth: 4 },
-  // FE-W101. `info` is the one banner on the white card ground rather than a tint; the row shadow
-  // gives it the same edge on the page a card has. The tinted tones need none.
-  raised: elevationStyle('hairline'),
+  offline: { borderStyle: 'dashed', borderWidth: 1 },
   /**
    * `FE-W198`. The action's LABEL in the words' column, and no extra floor under it. The quiet
    * button keeps its 24pt side padding and its 52pt height (the tap floor, untouched), so its label
@@ -88,12 +84,8 @@ export const Banner = ({ tone, title, detail, action }: BannerProps): ReactNode 
     accessible
     style={[
       styles.base,
-      {
-        backgroundColor: tone === 'info' ? tokens.color.surface : STATUS_FILL[KIND[tone]],
-        borderLeftColor: STATUS_COLOR[KIND[tone]],
-      },
+      { backgroundColor: STATUS_FILL[KIND[tone]] },
       tone === 'offline' ? [styles.offline, { borderColor: tokens.color.offlineEdge }] : null,
-      tone === 'info' ? styles.raised : null,
     ]}
   >
     {/*

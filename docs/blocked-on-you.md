@@ -203,6 +203,12 @@
 > | ~~**30 September 2026, 23:59 IST**~~ | ~~`CONTRACT_I3_DEADLINE`~~ — **RESOLVED 22 Sep: AI layer kept (`C7`); the test now checks the real `TranscriptV1` contract, not a date (MR-50 B)** | — |
 > | **6 November 2026** | `5.9` — the UCPMP sample cap decision (warns from 16 October) | 51 |
 >
+> **Update, 30 November 2026: the 6 November date was passed with the cap still unset, and has been moved to 1 January 2027**
+> by migration `20261130000100_ucpmp_cap_decision_deferred_to_2027_01_01.sql`, on the project owner's instruction. Nothing else
+> changed: no cap value was chosen, `enforce_ucpmp_sample_cap()` is still inert, and the question is still open. The check now
+> warns from 11 December 2026 and fails CI from 1 January 2027 unless the cap is set or the date is moved again by a new row.
+> Every other "6 November" in this file describes the original date.
+>
 > ### The 30 September one has NO warning period, and that is the difference
 >
 > `5.9`'s mechanism (`check:decision-debt`) has **three states** — clear, warn, fail — and the

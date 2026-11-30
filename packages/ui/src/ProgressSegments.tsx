@@ -22,13 +22,14 @@ export interface ProgressSegmentsProps {
 export const MAX_SEGMENTS = 12;
 
 const styles = StyleSheet.create({
-  strip: { flexDirection: 'row', gap: 3, height: 6 },
-  segment: { flex: 1, borderRadius: 3, backgroundColor: tokens.color.washPressed },
+  // Celadon: thicker (8) with a wider gap (6), the unfilled segments on the recessed wash.
+  strip: { flexDirection: 'row', gap: 6, height: 8 },
+  segment: { flex: 1, borderRadius: 8, backgroundColor: tokens.color.wash },
   on: { backgroundColor: tokens.color.accent },
   track: {
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: tokens.color.washPressed,
+    height: 8,
+    borderRadius: 8,
+    backgroundColor: tokens.color.wash,
     flexDirection: 'row',
     overflow: 'hidden',
   },

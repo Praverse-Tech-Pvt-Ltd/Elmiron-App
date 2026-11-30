@@ -185,7 +185,9 @@ describe('the doctor profile', () => {
   it('shows the visit history as the MR’s own record of going', async () => {
     await render(<DoctorProfileScreen {...profile()} />);
     expect(screen.getByText('3 Jul')).toBeTruthy();
-    expect(screen.getByText('9 min · declined recording')).toBeTruthy();
+    // Celadon: the consent outcome is the row's detail line and the duration is the chip at its end.
+    expect(screen.getByText('declined recording')).toBeTruthy();
+    expect(screen.getByText('9 min')).toBeTruthy();
   });
 
   it('does not dress a declined recording as a problem', async () => {

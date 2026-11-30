@@ -93,7 +93,9 @@ describe('app/learning — W2-F B', () => {
       ),
     });
     await render(<LearningList backend={backend} />);
-    expect(await screen.findByText('Not started · Due 15 Oct')).toBeTruthy();
+    // Celadon: how far on is the row's line, and the due date is the chip beneath it.
+    expect(await screen.findByText('Not started')).toBeTruthy();
+    expect(screen.getByText('Due 15 Oct')).toBeTruthy();
     expect(screen.getByText('Finished 7 Oct')).toBeTruthy();
     await fireEvent.press(screen.getByText('Storage basics'));
     expect(mockPush).toHaveBeenCalledWith('/learning/c1');

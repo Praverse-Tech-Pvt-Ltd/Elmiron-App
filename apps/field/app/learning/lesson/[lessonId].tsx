@@ -2,9 +2,11 @@ import { useCallback, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import type { CompleteLessonResponse } from '@fieldforce/core';
-import { LessonScreen, Screen, t, useLanguage } from '@fieldforce/ui';
+import { LessonFigure, LessonScreen, Screen, t, useLanguage } from '@fieldforce/ui';
 import type { LessonView } from '@fieldforce/ui';
 import { learningEnabled, lessonTutorEnabled } from '../../../src/features';
+import { FIGURES, splitFigures } from '../../../src/learning/figure-keys';
+import { FIGURE_SOURCES } from '../../../src/learning/figure-images';
 import { LessonTutor } from '../../../src/learning/lesson-tutor';
 import { LessonVideo } from '../../../src/learning/lesson-video';
 import { appLearningBackend } from '../../../src/learning/backend';
@@ -81,6 +83,11 @@ export const Lesson = ({
   const stamp = (iso: string): string =>
     t('learning.stamp', { time: clockIn(iso, zone), date: dayMonthIn(iso, zone) });
 
+  // A lesson names its diagrams on `Figure:` lines; they are drawn above its text, and the lines are
+  // taken out of it. A lesson that names none is exactly as it was.
+  const split =
+    loaded.kind === 'loaded' && loaded.lesson !== null ? splitFigures(loaded.lesson.body) : null;
+
   const view: LessonView =
     loaded.kind === 'loading'
       ? { kind: 'loading' }
@@ -97,15 +104,28 @@ export const Lesson = ({
           : {
               kind: 'reading',
               title: loaded.lesson.title,
-              body: loaded.lesson.body,
+              body: split === null ? loaded.lesson.body : split.text,
               minutes:
                 loaded.lesson.estimatedMinutes === null
                   ? null
                   : t('learning.minutes', { count: loaded.lesson.estimatedMinutes }),
               // `FE-W127` — a lesson with a clip shows it above its text; a text-only lesson is unchanged.
               media:
-                loaded.lesson.video === null ? null : (
-                  <LessonVideo video={loaded.lesson.video} videoUrl={videoUrl} />
+                loaded.lesson.video === null &&
+                (split === null || split.figures.length === 0) ? null : (
+                  <>
+                    {(split?.figures ?? []).map((key) => (
+                      <LessonFigure
+                        key={key}
+                        aspectRatio={FIGURES[key].aspectRatio}
+                        description={FIGURES[key].description}
+                        source={FIGURE_SOURCES[key]}
+                      />
+                    ))}
+                    {loaded.lesson.video === null ? null : (
+                      <LessonVideo video={loaded.lesson.video} videoUrl={videoUrl} />
+                    )}
+                  </>
                 ),
               // The server's stamp: from this finish if it just came back, else from the read.
               finished:

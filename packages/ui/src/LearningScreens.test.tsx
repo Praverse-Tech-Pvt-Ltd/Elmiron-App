@@ -91,11 +91,12 @@ describe('UX polish — a lesson reads as the author wrote it', () => {
     );
     expect(screen.getByText('Opening paragraph.')).toBeTruthy();
     expect(screen.getByText('Dosing')).toBeTruthy();
-    // `FE-W184`. The mark and the point are separate texts in a row, so a wrapped point hangs
-    // under its own first word instead of running back under the "•".
+    // `FE-W184`. The mark and the point are separate elements in a row, so a wrapped point hangs
+    // under its own first word instead of running back under the mark. Celadon draws the mark as an
+    // accent dot (a view, hidden from screen readers), so there is no "•" to find — and none in the text.
     expect(screen.getByText('Take with food')).toBeTruthy();
     expect(screen.getByText('Once daily')).toBeTruthy();
-    expect(screen.getAllByText('•')).toHaveLength(2);
+    expect(screen.queryByText('•')).toBeNull();
     expect(screen.getByText('Closing.')).toBeTruthy();
   });
 

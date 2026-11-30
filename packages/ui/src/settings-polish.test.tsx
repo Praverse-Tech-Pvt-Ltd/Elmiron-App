@@ -43,7 +43,10 @@ describe('Me (FE-W192)', () => {
       />,
     );
     expect(screen.getByText('On')).toBeTruthy();
-    expect(screen.getByText('›')).toBeTruthy();
+    // Celadon: the way in is a chevron icon (an image, hidden from screen readers), not a "›" character;
+    // the row itself is still a pressable button that opens the setting.
+    expect(screen.queryByText('›')).toBeNull();
+    expect(screen.getByRole('button')).toBeTruthy();
   });
 });
 

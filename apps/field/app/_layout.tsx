@@ -6,6 +6,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { CormorantGaramond_500Medium } from '@expo-google-fonts/cormorant-garamond';
+import { BricolageGrotesque_600SemiBold } from '@expo-google-fonts/bricolage-grotesque';
 import {
   DMSans_400Regular,
   DMSans_500Medium,
@@ -48,6 +49,8 @@ const FACES = {
   // because `useFonts` registers everything in one call, not because the brand
   // line is part of the working scale.
   CormorantGaramond_500Medium,
+  // Celadon's display face (titles, the doctor's name on the hero, the big figures). One weight.
+  BricolageGrotesque_600SemiBold,
 };
 
 /**

@@ -4,6 +4,8 @@ import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from '
 import type { StyleProp, ViewStyle } from 'react-native';
 import { fontFamilyFor, tokens } from '@fieldforce/ui-tokens';
 import { Secondary } from './Text';
+import { Icon } from './Icon';
+import type { IconName } from './Icon';
 import { elevationStyle } from './depth';
 
 /**
@@ -42,6 +44,8 @@ interface ButtonBase {
   readonly loading?: boolean;
   /** Shown in place of `label` while loading. Defaults to the label. */
   readonly loadingLabel?: string;
+  /** Celadon: a line icon before the label ("I am here, check in", "Add an unplanned visit"). */
+  readonly icon?: IconName;
 }
 
 export type ButtonProps = ButtonBase &
@@ -165,6 +169,7 @@ export const Button = ({
   disabled = false,
   loading = false,
   loadingLabel,
+  icon,
   note,
 }: ButtonProps): ReactNode => {
   const [focused, setFocused] = useState(false);
@@ -207,7 +212,21 @@ export const Button = ({
               color={variant === 'primary' ? tokens.color.onAccent : tokens.color.accent}
               size="small"
             />
-          ) : null}
+          ) : icon === undefined ? null : (
+            <Icon
+              color={
+                variant === 'primary'
+                  ? tokens.color.onAccent
+                  : variant === 'destructive'
+                    ? tokens.color.critical
+                    : variant === 'quiet'
+                      ? tokens.color.accent
+                      : tokens.color.textPrimary
+              }
+              name={icon}
+              size={24}
+            />
+          )}
           <Text style={[styles.label, INK[variant]]}>
             {loading ? (loadingLabel ?? label) : label}
           </Text>

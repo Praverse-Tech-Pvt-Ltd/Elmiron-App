@@ -2,8 +2,10 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { tokens } from '@fieldforce/ui-tokens';
 import { Badge } from './Badge';
-import { BodyText, Label, Secondary, Title } from './Text';
-import { Card } from './Card';
+import { Eyebrow, Label, Secondary, Title } from './Text';
+import type { IconName } from './Icon';
+import { ListGroup } from './ListGroup';
+import { ListRow } from './ListRow';
 import { useT } from './i18n';
 
 /**
@@ -64,10 +66,25 @@ export interface SettingsScreenProps {
 
 const styles = StyleSheet.create({
   group: { gap: tokens.space.sm },
-  row: { flexDirection: 'row', gap: tokens.space.sm, alignItems: 'center' },
-  rowText: { flex: 1, gap: tokens.space.xxs },
   intro: { gap: tokens.space.xxs },
 });
+
+/** The icon on each row's tile, by the row's id. A row with no entry wears the document glyph. */
+const ROW_ICON: Readonly<Record<string, IconName>> = {
+  mileage: 'gauge',
+  'day-end': 'flag',
+  assistant: 'chat',
+  practice: 'bot',
+  'product-qa': 'book',
+  learning: 'grad',
+  'wifi-only': 'wifi',
+  'warn-over': 'info',
+  'consent-language': 'globe',
+  'live-tracking': 'target',
+  location: 'pin',
+  battery: 'battery',
+  transparency: 'eye',
+};
 
 /**
  * UX polish: the same promise, in plain words. It read "Not yet — this setting does not control
@@ -88,17 +105,31 @@ export const SettingsScreen = ({ groups, lead, signedInAs }: SettingsScreenProps
       </View>
       {lead}
 
+      {/*
+        Celadon: each group is one white card of rows, each with a green icon tile, under a small-caps
+        heading. A destination has a chevron (›), not a green tick: a tick read as "done". The rule
+        about unbuilt settings is unchanged — a `not-yet` row says so, wears the grey tile and cannot
+        be pressed.
+      */}
       {groups.map((group) => (
         <View key={group.heading} style={styles.group}>
-          <Label muted>{group.heading}</Label>
-          {group.rows.map((row) => {
-            const press = row.state === 'available' ? row.onPress : undefined;
-            // A destination is a row with a way in (›), not a green tick: a tick read as "done".
-            const body = (
-              <View style={styles.row}>
-                <View style={styles.rowText}>
-                  <BodyText>{row.title}</BodyText>
-                  {row.detail === '' ? null : <Secondary>{row.detail}</Secondary>}
+          <Eyebrow>{group.heading}</Eyebrow>
+          <ListGroup>
+            {group.rows.map((row) => {
+              const press = row.state === 'available' ? row.onPress : undefined;
+              return (
+                <ListRow
+                  chevron={press !== undefined}
+                  icon={ROW_ICON[row.id] ?? 'doc'}
+                  iconMuted={row.state === 'not-yet'}
+                  key={row.id}
+                  title={row.title}
+                  {...(row.detail === '' ? {} : { detail: row.detail })}
+                  {...(press === undefined ? {} : { onPress: press })}
+                  {...(row.value === undefined
+                    ? {}
+                    : { trailing: <Secondary>{row.value}</Secondary> })}
+                >
                   {row.state === 'not-yet' ? (
                     <>
                       <Badge label={t('settings.comingLater')} tone="neutral" />
@@ -108,22 +139,10 @@ export const SettingsScreen = ({ groups, lead, signedInAs }: SettingsScreenProps
                   {row.state === 'chosen' ? (
                     <Badge label={t('settings.inUse')} tone="success" />
                   ) : null}
-                </View>
-                {row.value === undefined ? null : <BodyText muted>{row.value}</BodyText>}
-                {press === undefined ? null : <BodyText muted>›</BodyText>}
-              </View>
-            );
-
-            return press !== undefined ? (
-              <Card key={row.id} onPress={press}>
-                {body}
-              </Card>
-            ) : (
-              <Card key={row.id} tone="quiet">
-                {body}
-              </Card>
-            );
-          })}
+                </ListRow>
+              );
+            })}
+          </ListGroup>
         </View>
       ))}
     </>

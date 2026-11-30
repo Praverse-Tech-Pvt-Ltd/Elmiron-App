@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { tokens } from '@fieldforce/ui-tokens';
-import { BodyText, Display, Figure, Label, Secondary, Title } from './Text';
+import { StyleSheet, Text, View } from 'react-native';
+import { fontFamilyFor, tokens } from '@fieldforce/ui-tokens';
+import { BodyText, Display, Eyebrow, Figure, Label, Secondary, Title } from './Text';
+import { Badge } from './Badge';
+import { Icon } from './Icon';
 import { EmptyState } from './EmptyState';
 import { FadeIn } from './FadeIn';
 import { ProgressSegments } from './ProgressSegments';
@@ -63,8 +65,14 @@ export interface TodayNextVisit {
 }
 
 export interface TodayScreenProps {
-  /** "Thursday" — the caller formats it; the device locale is the caller's problem. */
+  /** "Today" — the caller formats it; the device locale is the caller's problem. */
   readonly dayLabel: string;
+  /**
+   * Celadon: the date, on the right of the title ("30 Nov"). Formatted by the caller, in the
+   * territory's zone. Null, or left out, until the server's clock has arrived — the screen then shows
+   * the title alone rather than a date this phone's own clock guessed at.
+   */
+  readonly dateLabel?: string | null;
   /** "Started 8:55 · South Mumbai", or null before the first visit begins. */
   readonly startedLabel: string | null;
   /**
@@ -185,16 +193,39 @@ export interface TodayScreenProps {
 const styles = StyleSheet.create({
   // FE-W102. A little air under the day's title before the first card, as B1 sets it.
   head: { gap: tokens.space.xxs, paddingBottom: tokens.space.xs },
+  // Celadon: "Today" on the left and the date on the right, on one baseline.
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: tokens.space.md,
+  },
   strip: { paddingTop: tokens.space.sm },
   progress: { flexDirection: 'row', alignItems: 'baseline', gap: tokens.space.sm },
-  heroLines: { gap: tokens.space.xxs },
+  heroLines: { gap: tokens.space.xs },
+  // The hero's top line: the kind of visit on the left, the scheduled time on a mint chip on the right.
+  heroHead: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: tokens.space.sm,
+  },
+  heroClinic: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   // The single primary action is pinned rather than scrolled to: §04 puts it inside
   // the bottom reach zone, where a thumb already is.
-  progressLink: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
+  progressLink: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  routeText: {
+    fontSize: 15,
+    lineHeight: 21,
+    fontWeight: '600',
+    fontFamily: fontFamilyFor('600'),
+    color: tokens.color.accent,
+  },
 });
 
 export const TodayScreen = ({
   dayLabel,
+  dateLabel = null,
   startedLabel,
   dayAsOfLabel = null,
   planned,
@@ -252,6 +283,7 @@ export const TodayScreen = ({
       ) : null}
       {onAddUnplannedVisit === undefined ? null : (
         <Button
+          icon="plus"
           label={t('today.addUnplanned')}
           onPress={onAddUnplannedVisit}
           variant={next === null ? 'secondary' : 'quiet'}
@@ -268,7 +300,10 @@ export const TodayScreen = ({
   return (
     <Screen scrollable footer={footer}>
       <View style={styles.head}>
-        <Title>{dayLabel}</Title>
+        <View style={styles.titleRow}>
+          <Title>{dayLabel}</Title>
+          {dateLabel === null ? null : <Secondary>{dateLabel}</Secondary>}
+        </View>
         {/* FE-W102. B1 sets these at 14.5 under the title — `Secondary`, not a field label. */}
         {dayAsOfLabel === null ? null : <Secondary>{dayAsOfLabel}</Secondary>}
         {startedLabel === null ? null : <Secondary>{startedLabel}</Secondary>}
@@ -340,9 +375,15 @@ export const TodayScreen = ({
               tone="hero"
               {...(onStartNextVisit === undefined ? {} : { onPress: onStartNextVisit })}
             >
-              <Label>
-                {next.inProgress === true ? t('today.inProgress') : t('today.nextVisit')}
-              </Label>
+              {/* Celadon: the kind of visit on the left, when it is on a mint chip on the right. */}
+              <View style={styles.heroHead}>
+                <Label>
+                  {next.inProgress === true ? t('today.inProgress') : t('today.nextVisit')}
+                </Label>
+                {next.scheduledLabel === null ? null : (
+                  <Badge icon="clock" label={next.scheduledLabel} tone="hero" />
+                )}
+              </View>
               <View style={styles.heroLines}>
                 {/*
                   FE-W102. B1 sets the doctor at 29/600, tracked in: the next visit is the largest
@@ -350,7 +391,10 @@ export const TodayScreen = ({
                 */}
                 <Display>{next.doctorName}</Display>
                 {next.clinic !== null ? (
-                  <BodyText>{next.clinic}</BodyText>
+                  <View style={styles.heroClinic}>
+                    <Icon name="pin" size={16} small />
+                    <BodyText>{next.clinic}</BodyText>
+                  </View>
                 ) : next.clinicPending ? (
                   // MR-14 B4. The address is expected and has not arrived. Said plainly,
                   // because silence here reads as "this visit has no clinic" -- and the one
@@ -358,7 +402,6 @@ export const TodayScreen = ({
                   // wrong address, never an empty one dressed up as an answer.
                   <BodyText>{t('today.addressSyncing')}</BodyText>
                 ) : null}
-                {next.scheduledLabel === null ? null : <BodyText>{next.scheduledLabel}</BodyText>}
               </View>
             </Card>
           )}
@@ -369,12 +412,14 @@ export const TodayScreen = ({
         <FadeIn index={1}>
           <Card {...(routePress === undefined ? {} : { onPress: routePress })}>
             <View style={styles.progressLink}>
-              <Label muted>{t('today.progressLabel')}</Label>
+              <Eyebrow>{t('today.progressLabel')}</Eyebrow>
               {/*
                 `FE-W177`. The words that say the card is pressable, so at least the tappable floor:
                 the prose step (14.5), as the caption under the figure is. It was `Label`'s 13.5.
+                Celadon draws them in the accent with a chevron.
               */}
-              {routeOpen ? <Secondary>{t('today.seeRoute')}</Secondary> : null}
+              {/* The catalogue's own words already end in the arrow ("See today’s route ›"). */}
+              {routeOpen ? <Text style={styles.routeText}>{t('today.seeRoute')}</Text> : null}
             </View>
             <View style={styles.progress}>
               <Figure>{t('common.nOfM', { n: done + notMet, m: planned })}</Figure>

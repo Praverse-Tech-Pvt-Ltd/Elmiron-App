@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { fontFamilyFor, tokens } from '@fieldforce/ui-tokens';
 import { Label, Secondary } from './Text';
+import { Icon } from './Icon';
+import type { IconName } from './Icon';
 import { useT } from './i18n';
 
 /**
@@ -45,9 +47,12 @@ export interface TextFieldProps {
    * because a 60pt single line hides everything but the last few words of a real note.
    */
   readonly multiline?: boolean;
+  /** Celadon: a line icon inside the field, before the text — the search glyph on a search field. */
+  readonly icon?: IconName;
 }
 
 const styles = StyleSheet.create({
+  lead: { marginRight: 10 },
   group: { gap: tokens.space.xs },
   field: {
     flexDirection: 'row',
@@ -114,6 +119,7 @@ export const TextField = ({
   help,
   onClear,
   multiline = false,
+  icon,
 }: TextFieldProps): ReactNode => {
   const { t } = useT();
   const [focused, setFocused] = useState(false);
@@ -140,6 +146,11 @@ export const TextField = ({
           editable ? null : styles.disabled,
         ]}
       >
+        {icon === undefined ? null : (
+          <View style={styles.lead}>
+            <Icon color={tokens.color.textSecondary} name={icon} size={24} />
+          </View>
+        )}
         <TextInput
           accessibilityLabel={label}
           autoCapitalize={autoCapitalize}

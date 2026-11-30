@@ -2,10 +2,14 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { tokens } from '@fieldforce/ui-tokens';
 import { Banner } from './Banner';
-import { BodyText, Figure, Label, Secondary, Title } from './Text';
+import { BodyText, Eyebrow, Figure, Label, Secondary, Title } from './Text';
+import { Avatar, initialsOf } from './Avatar';
+import { Badge } from './Badge';
 import { Button } from './Button';
 import { Card } from './Card';
-import { ListItem } from './ListItem';
+import { Icon } from './Icon';
+import { ListGroup } from './ListGroup';
+import { ListRow } from './ListRow';
 import { Spinner } from './Spinner';
 import { useT } from './i18n';
 
@@ -67,12 +71,14 @@ export interface DoctorProfileScreenProps {
 }
 
 const styles = StyleSheet.create({
-  head: { gap: tokens.space.xxs },
+  headRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  head: { flex: 1, gap: tokens.space.xxs },
   since: { flexDirection: 'row', alignItems: 'baseline', gap: tokens.space.sm },
-  rows: { gap: tokens.space.sm },
+  bestHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   // The boundary is a card of its own so it cannot be mistaken for a caption on the
   // list above it.
-  boundary: { gap: tokens.space.xs },
+  boundary: { flexDirection: 'row', alignItems: 'flex-start', gap: tokens.space.sm },
+  boundaryText: { flex: 1 },
 });
 
 export const DoctorProfileScreen = ({
@@ -98,14 +104,18 @@ export const DoctorProfileScreen = ({
         `FE-W190`. The doctor is what this screen is, so the name is its `Title`, as a visit's is
         its `Display`; `Heading` is for a thing ON a screen. The line under a title is `Secondary`.
       */}
-      <View style={styles.head}>
-        <Title>{name}</Title>
-        <Secondary>{detail}</Secondary>
+      <View style={styles.headRow}>
+        <Avatar initials={initialsOf(name)} large />
+        <View style={styles.head}>
+          <Title>{name}</Title>
+          <Secondary>{detail}</Secondary>
+        </View>
       </View>
 
       {loading ? <Spinner label={t('doctors.loadingHistory')} /> : null}
 
-      <Card>
+      {/* Celadon: the one dark hero on the page — when you last saw them, as the big figure. */}
+      <Card tone="hero">
         <Label muted>{t('doctors.sinceLastVisit')}</Label>
         {inVisitNow ? (
           <BodyText>
@@ -134,30 +144,38 @@ export const DoctorProfileScreen = ({
 
       {availability === null ? null : (
         <Card>
-          <Label muted>{t('doctors.bestTime')}</Label>
+          <View style={styles.bestHead}>
+            <Icon color={tokens.color.accent} name="clock" size={24} />
+            <Eyebrow>{t('doctors.bestTime')}</Eyebrow>
+          </View>
           <BodyText>{availability}</BodyText>
         </Card>
       )}
 
       {recentVisits.length === 0 ? null : (
         <>
-          <Label muted>{t('doctors.lastVisits')}</Label>
-          <View style={styles.rows}>
-            {recentVisits.map((visit) => (
-              <ListItem
-                detail={[visit.durationLabel, visit.consentLabel]
-                  .filter((part): part is string => part !== null)
-                  .join(' · ')}
-                key={visit.id}
-                // Every row here is a visit that happened. `success` is the state of
-                // the visit, not a verdict on the consent outcome — a doctor who
-                // declined recording is not a worse visit, and §02 forbids dressing
-                // a normal state as a failure.
-                status="success"
-                title={visit.dateLabel}
-              />
-            ))}
-          </View>
+          <Eyebrow>{t('doctors.lastVisits')}</Eyebrow>
+          <ListGroup>
+            {recentVisits.map((visit) => {
+              const duration = visit.durationLabel;
+              const consent = visit.consentLabel;
+              return (
+                <ListRow
+                  chevron={false}
+                  // Every row here is a visit that happened. The tick is the state of the visit,
+                  // not a verdict on the consent outcome — a doctor who declined recording is not
+                  // a worse visit, and §02 forbids dressing a normal state as a failure.
+                  key={visit.id}
+                  leading={<Icon color={tokens.color.accent} name="cal" size={24} />}
+                  title={visit.dateLabel}
+                  {...(consent === null ? {} : { detail: consent })}
+                  {...(duration === null
+                    ? {}
+                    : { trailing: <Badge icon="tick" label={duration} tone="success" /> })}
+                />
+              );
+            })}
+          </ListGroup>
         </>
       )}
 
@@ -167,7 +185,10 @@ export const DoctorProfileScreen = ({
       */}
       <Card tone="quiet">
         <View style={styles.boundary}>
-          <BodyText>{boundary}</BodyText>
+          <Icon color={tokens.color.textSecondary} name="lock" size={24} />
+          <View style={styles.boundaryText}>
+            <BodyText>{boundary}</BodyText>
+          </View>
         </View>
       </Card>
 
