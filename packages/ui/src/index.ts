@@ -131,6 +131,7 @@ export type { ToastAction, ToastProps } from './Toast';
 export {
   BodyText,
   Display,
+  Eyebrow,
   Figure,
   Heading,
   Label,
@@ -145,6 +146,18 @@ export type { BadgeProps, BadgeTone } from './Badge';
 export type { TextProps } from './Text';
 export { ListRow } from './ListRow';
 export type { ListRowProps } from './ListRow';
+export { ListGroup } from './ListGroup';
+export type { ListGroupProps } from './ListGroup';
+export { FloatingTabBar } from './FloatingTabBar';
+export type { FloatingTabBarProps, FloatingTabRoute } from './FloatingTabBar';
+export { Icon, ICON_NAMES } from './Icon';
+export type { IconName, IconProps } from './Icon';
+export { IconTile } from './IconTile';
+export type { IconTileProps } from './IconTile';
+export { Avatar, initialsOf } from './Avatar';
+export type { AvatarProps } from './Avatar';
+export { ContourMotif } from './ContourMotif';
+export type { ContourMotifProps } from './ContourMotif';
 export { MileageScreen } from './MileageScreen';
 export type { MileageDayRow, MileageScreenProps } from './MileageScreen';
 export { NoticeText } from './NoticeText';

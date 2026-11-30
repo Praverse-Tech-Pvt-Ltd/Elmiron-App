@@ -209,7 +209,8 @@ describe('placeholders and decoration stay out of the accessibility tree', () =>
     await render(<ProgressSegments filled={2} total={5} />);
     const json = JSON.stringify(screen.toJSON());
     expect(json.split(tokens.color.accent).length - 1).toBe(2);
-    expect(json.split(tokens.color.washPressed).length - 1).toBe(5);
+    // Celadon: the unfilled segments sit on the recessed wash.
+    expect(json.split(tokens.color.wash).length - 1).toBe(5);
     expect(json).toContain('"importantForAccessibility":"no-hide-descendants"');
   });
 

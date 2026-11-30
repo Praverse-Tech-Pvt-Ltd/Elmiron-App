@@ -46,6 +46,18 @@ export const brandPalette = {
    * so the dark card belongs to the green ground it sits on (the Celadon direction, approved).
    */
   forest: '#173626',
+  /**
+   * The hero's two ends, as the approved Celadon file draws it: a lit corner at the top-left and a
+   * deep one at the bottom-right of a 150-degree gradient. `forest` is the flat fallback between them.
+   */
+  forestLight: '#1F4A2E',
+  forestDeep: '#0F2A1A',
+  /**
+   * Mint, for what sits ON the hero: the chip and the contour lines drawn in it. `onMint` is the ink
+   * on the chip.
+   */
+  mint: '#8FD1A0',
+  onMint: '#0A2314',
   /** Primary action fill, and success. */
   accent: '#35593A',
   /** Pressed state for `accent`. */
@@ -61,13 +73,13 @@ export const brandPalette = {
   sage: '#B8CDB8',
   sagePressed: '#9EB89E',
   /** Attention — "battery saver is on". Not a failure. */
-  attention: '#7A5510',
-  attentionFill: '#F7EFDD',
+  attention: '#7A4A00',
+  attentionFill: '#FBEBCB',
   /** Genuine failures only. See the note on `critical` in `tokens.ts`. */
   critical: '#9C3B26',
   criticalFill: '#F8EAE6',
-  info: '#2A5570',
-  infoFill: '#E7EFF4',
+  info: '#1F4E73',
+  infoFill: '#E3EEF8',
   /** Offline. A wash and a slate — deliberately not amber and not red. */
   offlineFill: '#E8EEE6',
   offlineEdge: '#A9B5AA',

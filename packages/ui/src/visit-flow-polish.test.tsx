@@ -42,32 +42,30 @@ const visit = (over: Partial<VisitScreenProps> = {}): VisitScreenProps => ({
 });
 
 describe('the visit’s steps hold their width (FE-W190, QA 19 and 39)', () => {
-  it('draws four cells sized to their words, whatever their state', async () => {
+  it('draws four equal columns, whatever their state', async () => {
     await render(<VisitScreen {...visit({ stage: 'after', actionLabel: null })} />);
     const cells = ['Check in', 'With doctor', 'Check out', 'Report'].map(
       (label) => screen.getByText(label).parent,
     );
-    // `FE-W198`. Its words plus an equal share of the spare width -- not four equal cells, which
-    // wrapped "With the doctor" at 360dp while "Report" sat in a cell twice its width.
+    // Celadon: an icon tile over its word, four equal columns. The icons carry the steps, so no
+    // label has to be widened to fit a mark, and no cell is wider than its neighbour.
     for (const cell of cells) {
-      expect(flat(cell)['flexGrow']).toBe(1);
-      expect(flat(cell)['flexBasis']).toBe('auto');
+      expect(flat(cell)['flex']).toBe(1);
     }
-    // The tick is drawn, never written: no "✓ " is added to a label to widen it.
+    // No tick is written into a label.
     expect(screen.queryByText(/✓/u)).toBeNull();
   });
 
-  it('FE-W198: every state reserves the tick’s room, so finishing a step never widens it', async () => {
+  it('FE-W198: every state draws its tile at one size, so finishing a step never moves it', async () => {
     await render(<VisitScreen {...visit({ stage: 'during' })} />);
-    // "Check in" is done (tick drawn), "Report" is later (no tick): the slot is there for both.
-    const done = screen.getByText('Check in').parent;
-    const later = screen.getByText('Report').parent;
-    const slotWidth = (cell: Node | null): unknown => {
-      const first = cell?.children[0];
+    // "Check in" is done, "With doctor" is now, "Report" is later: the same 42pt tile for all three.
+    const tileWidth = (label: string): unknown => {
+      const first = screen.getByText(label).parent?.children[0];
       return first === undefined || typeof first === 'string' ? undefined : flat(first)['width'];
     };
-    expect(slotWidth(done)).toBe(7);
-    expect(slotWidth(later)).toBe(7);
+    expect(tileWidth('Check in')).toBe(42);
+    expect(tileWidth('With doctor')).toBe(42);
+    expect(tileWidth('Report')).toBe(42);
   });
 
   it('says which steps are done and which is now, to a screen reader', async () => {
@@ -77,12 +75,16 @@ describe('the visit’s steps hold their width (FE-W190, QA 19 and 39)', () => {
     expect(screen.getByLabelText('Report')).toBeTruthy();
   });
 
-  it('marks the current step with the accent’s own wash and edge, not the info blue', async () => {
+  it('marks the current step with the accent tile, a finished one soft green, the rest recessed — never the info blue', async () => {
     await render(<VisitScreen {...visit()} />);
-    const now = flat(screen.getByText('With doctor').parent);
-    expect(now['backgroundColor']).toBe(tokens.color.successFill);
-    expect(now['borderColor']).toBe(tokens.color.accent);
-    expect(now['backgroundColor']).not.toBe(tokens.color.infoFill);
+    const tile = (label: string): Record<string, unknown> => {
+      const first = screen.getByText(label).parent?.children[0];
+      return first === undefined || typeof first === 'string' ? {} : flat(first);
+    };
+    expect(tile('With doctor')['backgroundColor']).toBe(tokens.color.accent);
+    expect(tile('Check in')['backgroundColor']).toBe(tokens.color.successFill);
+    expect(tile('Report')['backgroundColor']).toBe(tokens.color.wash);
+    expect(tile('With doctor')['backgroundColor']).not.toBe(tokens.color.infoFill);
   });
 });
 

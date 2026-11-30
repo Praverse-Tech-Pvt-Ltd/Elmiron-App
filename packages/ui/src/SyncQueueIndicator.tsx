@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { tokens } from '@fieldforce/ui-tokens';
-import { BodyText, Label } from './Text';
+import { Heading, Label } from './Text';
 import { StatusGlyph } from './StatusGlyph';
 import type { StatusKind } from './StatusGlyph';
 import { elevationStyle } from './depth';
@@ -110,12 +110,15 @@ const styles = StyleSheet.create({
     // `FE-W179`. Room above and below a message that wraps to two lines; at one line the 52pt
     // minimum height still decides, so the chip is unchanged.
     paddingVertical: tokens.space.sm,
-    borderRadius: tokens.radius.control,
+    // Celadon: a tinted, rounded panel like a banner — green for "everything sent", blue while sending.
+    borderRadius: tokens.radius.well,
     backgroundColor: tokens.color.surface,
     minHeight: tokens.target.secondary,
-    // FE-W101. B1's sync row carries the row shadow, so it sits on the page like the cards above.
-    ...elevationStyle('hairline'),
+    ...elevationStyle('flat'),
   },
+  good: { backgroundColor: tokens.color.successFill },
+  goodPressed: { backgroundColor: tokens.color.successFillPressed },
+  sending: { backgroundColor: tokens.color.infoFill },
   failed: { backgroundColor: tokens.color.criticalFill },
   offline: {
     backgroundColor: tokens.color.offlineFill,
@@ -137,9 +140,17 @@ const styles = StyleSheet.create({
 /** The chip's ground, pressed or not. Exported so the press can be asserted (see `ListItem`). */
 export const syncQueueStyle = (status: StatusKind, pressed: boolean): StyleProp<ViewStyle> => [
   styles.base,
+  status === 'success' ? styles.good : null,
+  status === 'info' ? styles.sending : null,
   status === 'critical' ? styles.failed : null,
   status === 'offline' ? styles.offline : null,
-  pressed ? (status === 'offline' ? styles.offlinePressed : styles.pressed) : null,
+  pressed
+    ? status === 'offline'
+      ? styles.offlinePressed
+      : status === 'success'
+        ? styles.goodPressed
+        : styles.pressed
+    : null,
 ];
 
 export const SyncQueueIndicator = ({
@@ -161,7 +172,7 @@ export const SyncQueueIndicator = ({
       <View style={styles.says}>
         <StatusGlyph kind={status} lineHeight={tokens.typography.body.lineHeight} />
         <View style={styles.message}>
-          <BodyText>{message}</BodyText>
+          <Heading>{message}</Heading>
         </View>
       </View>
       {trailing === '' ? null : <Label muted>{trailing}</Label>}

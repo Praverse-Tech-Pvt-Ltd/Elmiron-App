@@ -265,6 +265,9 @@ const MrToday = (): ReactNode => {
   return (
     <TodayScreen
       dayLabel={t('today.title')}
+      // Celadon: the date beside the title, from the server's clock in the territory's zone — never
+      // this phone's own clock, which is what the rest of this screen is careful not to trust.
+      dateLabel={serverTime === null ? null : dayMonthIn(serverTime, zone)}
       startedLabel={
         startedAt === null ? null : t('today.started', { time: clockIn(startedAt, zone) })
       }

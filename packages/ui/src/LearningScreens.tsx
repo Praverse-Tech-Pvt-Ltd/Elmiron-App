@@ -2,9 +2,11 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { tokens } from '@fieldforce/ui-tokens';
 import { Banner } from './Banner';
-import { BodyText, Heading, Secondary, Title } from './Text';
+import { BodyText, Eyebrow, Heading, Secondary, Title } from './Text';
+import { Badge } from './Badge';
 import { Button } from './Button';
 import { Card } from './Card';
+import { ListGroup } from './ListGroup';
 import { ListRow } from './ListRow';
 import { Spinner } from './Spinner';
 import { useT } from './i18n';
@@ -32,9 +34,17 @@ const styles = StyleSheet.create({
   bullets: { gap: tokens.space.xs },
   // `FE-W184`. A bullet is a row: the mark in its own column and the text beside it, so a point
   // that wraps hangs under its own first word rather than back under the mark.
-  bullet: { flexDirection: 'row', gap: tokens.space.sm },
+  bullet: { flexDirection: 'row', gap: 12 },
   bulletText: { flex: 1 },
-  head: { gap: tokens.space.xxs },
+  // Celadon's bullet: an 8pt accent dot, lined up with the first line of text.
+  dot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: tokens.color.accent,
+    marginTop: 8,
+  },
+  head: { gap: tokens.space.xs },
   list: { gap: tokens.space.sm },
   section: { gap: tokens.space.xs, paddingTop: tokens.space.sm },
   foot: { gap: tokens.space.sm, paddingTop: tokens.space.md },
@@ -106,13 +116,17 @@ export const LearningListScreen = ({ view }: { readonly view: LearningListView }
       ) : null}
       {view.kind === 'loaded' && view.courses.length > 0 ? (
         <View style={styles.list}>
+          {/* Celadon: a card per course — a book tile, the title, how far on, and a blue due-date chip. */}
           {view.courses.map((course) => (
             <ListRow
-              detail={course.due === null ? course.line : `${course.line} · ${course.due}`}
+              detail={course.line}
+              icon="book"
               key={course.id}
               onPress={course.onOpen}
               title={course.title}
-            />
+            >
+              {course.due === null ? null : <Badge icon="cal" label={course.due} tone="info" />}
+            </ListRow>
           ))}
         </View>
       ) : null}
@@ -228,15 +242,17 @@ export const CourseScreen = ({ view }: { readonly view: CourseView }): ReactNode
           </View>
           {view.sections.map((section) => (
             <View key={section.title} style={styles.section}>
-              <Heading>{section.title}</Heading>
-              {section.lessons.map((lesson) => (
-                <ListRow
-                  detail={lesson.detail}
-                  key={lesson.id}
-                  onPress={lesson.onOpen}
-                  title={lesson.title}
-                />
-              ))}
+              <Eyebrow>{section.title}</Eyebrow>
+              <ListGroup>
+                {section.lessons.map((lesson) => (
+                  <ListRow
+                    detail={lesson.detail}
+                    key={lesson.id}
+                    onPress={lesson.onOpen}
+                    title={lesson.title}
+                  />
+                ))}
+              </ListGroup>
             </View>
           ))}
         </>
@@ -301,7 +317,11 @@ export const LessonBody = ({ body }: { readonly body: string }): ReactNode => (
             <View key={key} style={styles.bullets}>
               {lines.map((line) => (
                 <View key={line} style={styles.bullet}>
-                  <BodyText>•</BodyText>
+                  <View
+                    accessibilityElementsHidden
+                    importantForAccessibility="no-hide-descendants"
+                    style={styles.dot}
+                  />
                   <View style={styles.bulletText}>
                     <BodyText>{line.replace(/^\s*[-•]\s+/u, '')}</BodyText>
                   </View>
@@ -336,7 +356,7 @@ export const LessonScreen = ({ view }: { readonly view: LessonView }): ReactNode
         <>
           <View style={styles.head}>
             <Title>{view.title}</Title>
-            {view.minutes === null ? null : <Secondary>{view.minutes}</Secondary>}
+            {view.minutes === null ? null : <Badge icon="clock" label={view.minutes} />}
           </View>
           {view.media ?? null}
           <LessonBody body={view.body} />
