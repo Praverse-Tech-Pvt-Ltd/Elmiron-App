@@ -136,6 +136,13 @@ export const LearningListScreen = ({ view }: { readonly view: LearningListView }
 
 // ---------------------------------------------------------------------------
 
+/** `FE-W221` — a quiz as a row: its title, one line of facts, and what opening it does. */
+export interface QuizEntry {
+  readonly title: string;
+  readonly detail: string;
+  readonly onOpen: () => void;
+}
+
 export type CourseView =
   | { readonly kind: 'loading' }
   | { readonly kind: 'not_found' }
@@ -162,8 +169,12 @@ export type CourseView =
       readonly total: number;
       /** The server's completion stamp, already formatted, or null while not finished. */
       readonly finished: string | null;
+      /** `FE-W221`. The check at the end of the course, when it has one. */
+      readonly finalQuiz?: QuizEntry | null;
       readonly sections: readonly {
         readonly title: string;
+        /** `FE-W221`. This module's own check, when it has one. */
+        readonly quiz?: QuizEntry | null;
         readonly lessons: readonly {
           readonly id: string;
           readonly title: string;
@@ -252,9 +263,30 @@ export const CourseScreen = ({ view }: { readonly view: CourseView }): ReactNode
                     title={lesson.title}
                   />
                 ))}
+                {section.quiz === undefined || section.quiz === null ? null : (
+                  <ListRow
+                    detail={section.quiz.detail}
+                    icon="target"
+                    onPress={section.quiz.onOpen}
+                    title={section.quiz.title}
+                  />
+                )}
               </ListGroup>
             </View>
           ))}
+          {view.finalQuiz === undefined || view.finalQuiz === null ? null : (
+            <View style={styles.section}>
+              <Eyebrow>{t('learning.courseCheck')}</Eyebrow>
+              <ListGroup>
+                <ListRow
+                  detail={view.finalQuiz.detail}
+                  icon="grad"
+                  onPress={view.finalQuiz.onOpen}
+                  title={view.finalQuiz.title}
+                />
+              </ListGroup>
+            </View>
+          )}
         </>
       );
   }
@@ -281,6 +313,8 @@ export type LessonView =
       readonly onFinish: () => void;
       /** What happened to the last attempt to record a finish, in the rep's words, or null. */
       readonly notice: string | null;
+      /** `FE-W221`. This lesson's own "check yourself", when it has one. */
+      readonly check?: QuizEntry | null;
     }
   | Failure;
 
@@ -375,6 +409,19 @@ export const LessonScreen = ({ view }: { readonly view: LessonView }): ReactNode
             )}
             {view.notice === null ? null : <Secondary>{view.notice}</Secondary>}
           </View>
+          {view.check === undefined || view.check === null ? null : (
+            <View style={styles.section}>
+              <Eyebrow>{t('learning.checkYourself')}</Eyebrow>
+              <ListGroup>
+                <ListRow
+                  detail={view.check.detail}
+                  icon="target"
+                  onPress={view.check.onOpen}
+                  title={view.check.title}
+                />
+              </ListGroup>
+            </View>
+          )}
         </>
       );
   }

@@ -3,7 +3,9 @@
 # (D:\elmiron-videos\src). Loads as a DRAFT through services/api/scripts/load-course.mjs.
 # BEFORE PUBLISHING: (1) lesson "Taking it, and safety" — check its wording against the Indian
 # prescribing information leaflet; (2) confirm the instilled product's brand name (written here as
-# "Elmiron Instill"); (3) set "product:" once Elmiron is in the catalogue (blank loads for now).
+# "Elmiron Instill"); (3) set "product:" once Elmiron is in the catalogue (blank loads for now);
+# (4) the :::quiz questions were drafted from the lesson text and are UNREVIEWED: a medical or
+# regulatory reviewer must approve every question and explanation before reps rely on them.
 course: IC/BPS and Elmiron
 market: India
 product:
@@ -96,6 +98,20 @@ Elmiron works by restoring the GAG layer. If you understand the lining, you unde
 
 How long must symptoms last before a doctor considers IC/BPS? What does the GAG layer do?
 
+
+:::quiz lesson Check yourself
+pass: 80
+? How long must symptoms last before bladder pain syndrome fits the definition?
+- About one week
++ More than three months
+- About one month
+> The definition says chronic: symptoms have lasted more than three months. Discomfort for a week or a month is not this condition.
+? What does the GAG layer do?
+- It stores urine until it is passed
+- It fights bladder infections
++ It is a thin protective coating that keeps urine away from the bladder wall
+> The GAG layer sits on top of the bladder lining and keeps urine, and everything in it, away from the bladder wall. In IC/BPS it is damaged or thin in places.
+:::
 ### Telling it apart from recurrent UTI and overactive bladder
 
 minutes: 6
@@ -139,6 +155,20 @@ When a doctor says "I treat lots of recurrent UTI" or "my OAB patients aren't re
 
 Which symptom separates IC/BPS from overactive bladder? Why can a "recurrent UTI" actually be IC/BPS?
 
+
+:::quiz lesson Check yourself
+pass: 80
+? Which symptom separates IC/BPS from overactive bladder?
+- Needing to pass urine often
++ Pain, pressure or discomfort
+- Needing to pass urine urgently
+> Overactive bladder also causes frequency and urgency. The difference is pain: OAB has none, IC/BPS does.
+? A patient has been treated for "recurrent UTI" for years. Her latest culture is sterile and the pain continues. What is the rule of thumb?
++ Think beyond UTI
+- Repeat the antibiotic course
+- Assume the pain is psychological
+> If the culture is sterile and the pain is still there, think beyond UTI. The severe episodes may be flares of IC/BPS.
+:::
 ### How a doctor suspects it in clinic
 
 minutes: 4
@@ -175,6 +205,48 @@ You can hand the doctor this question in under a minute. It is the most practica
 
 What question about burning helps a doctor tell IC/BPS from a UTI? Name two things the doctor checks on examination.
 
+
+:::quiz lesson Check yourself
+pass: 80
+? Which question helps a doctor tell IC/BPS from a simple infection?
+- How much water do you drink in a day?
++ When does it burn: all the time, or only when urine is passing?
+- Have you had antibiotics before?
+> If she says it burns all the time, even when she is not passing urine, something other than a simple infection is going on.
+? Which of these is a step in the clinic work-up?
++ Tenderness over the bladder on examination
+- An MRI of the brain
+- A bone scan
+> The doctor presses on the front wall of the vagina, or above the pubic bone, and checks for bladder tenderness. The diagnosis is mainly clinical.
+:::
+
+:::quiz module Module check: the disease
+pass: 70
+? A speaker described an IC/BPS patient who was only 16. What does that show?
+- IC/BPS only affects teenagers
++ Age alone never rules it out
+- IC/BPS is always inherited
+> Patients are picked up from their teens to old age, so age alone never rules it out.
+@ Telling it apart from recurrent UTI and overactive bladder
+? How is IC/BPS mainly diagnosed in clinic?
++ By listening and examining
+- By a blood test
+- By a biopsy
+> The diagnosis is mainly clinical: it is made by listening and examining, not by an expensive test.
+@ How a doctor suspects it in clinic
+? Which description fits what IC/BPS patients commonly describe?
++ Pain that builds as the bladder fills and eases after passing urine
+- Pain that is worst just after passing urine
+- Pain only at night
+> Pressure builds as the bladder fills and is relieved by passing urine, so patients go often to stay ahead of the pain.
+@ Telling it apart from recurrent UTI and overactive bladder
+? Why do many "recurrent UTIs" turn out to be something else?
+- Antibiotics never work
++ Poor urine samples, and a flare of IC/BPS mistaken for infection
+- Because women get fewer infections than men
+> Many samples are contaminated because patients are never shown a clean-catch midstream sample, and the severe flares of IC/BPS are treated as infections.
+@ Telling it apart from recurrent UTI and overactive bladder
+:::
 ## Diagnosis: what cystoscopy shows
 
 ### The three pictures inside the bladder
@@ -217,6 +289,20 @@ Elmiron is for bladder-centric disease. When a doctor says "I did a cystoscopy a
 
 Name the three things a cystoscopy can show in bladder-centric disease. Why might a patient with a Hunner lesion not complain of pain?
 
+
+:::quiz lesson Check yourself
+pass: 80
+? Which cystoscopy finding looks like a central ulcer with red, inflamed vessels radiating from it?
+- Glomerulations
+- No lesion
++ A Hunner lesion
+> A Hunner lesion, named after Guy Hunner, who described it in 1915. It means severe, progressive disease.
+? Why might a patient with a Hunner lesion complain little?
+- The lesion is painless
++ She passes urine every half hour, so her bladder never stretches
+- Hunner lesions only occur in young women
+> Some patients empty the bladder very often so it never stretches. A doctor treating "overactive bladder" may find a Hunner lesion this way.
+:::
 ### Why cystoscopy matters: diagnosis, treatment, follow-up
 
 minutes: 4
@@ -246,6 +332,34 @@ The follow-up cystoscopy is a natural reason for a return visit: "Doctor, your p
 
 Why aren't glomerulations alone enough to diagnose IC/BPS? What does a follow-up cystoscopy help the doctor decide?
 
+
+:::quiz module Module check: diagnosis
+pass: 70
+? What does a Hunner lesion mean?
+- A harmless finding
++ Severe, progressive disease
+- An old infection
+> A Hunner lesion means severe, progressive disease. More appear as the bladder fills, and over time they join and scar the bladder.
+@ The three pictures inside the bladder
+? What is hydrodistension?
+- A drug put into the bladder
++ Stretching the bladder gently with fluid under anaesthesia
+- A scan of the kidneys
+> Done carefully, it calms the bladder’s pain nerves, and patients often feel better for some time.
+@ Why cystoscopy matters: diagnosis, treatment, follow-up
+? Do doctors need a biopsy to confirm a Hunner lesion?
+- Yes, always
++ No, they are so typical that no biopsy is needed
+- Only in young patients
+> Hunner lesions are so typical that a biopsy is not needed to confirm them.
+@ Why cystoscopy matters: diagnosis, treatment, follow-up
+? What do the speakers say about a "negative" cystoscopy?
+- It rules out IC/BPS completely
++ It still proves something, like a negative laparoscopy in infertility
+- It should be repeated the next day
+> Doctors were told not to be shy about a negative cystoscopy. The diagnosis is made in the clinic, and cystoscopy sorts the patient into a phenotype.
+@ The three pictures inside the bladder
+:::
 ## Elmiron
 
 ### What Elmiron is and how it works
@@ -284,6 +398,20 @@ Your one-line explanation for any doctor is: "Elmiron rebuilds the bladder's pro
 
 In one sentence, how does Elmiron help the bladder lining? Why does only a small part of an oral dose reach the bladder?
 
+
+:::quiz lesson Check yourself
+pass: 80
+? Which one-line explanation of Elmiron is right?
+- It kills the bacteria in urine
+- It relaxes the bladder muscle
++ It rebuilds the bladder's protective GAG layer and calms the inflammation
+> That is the one-line explanation to give any doctor: Elmiron rebuilds the bladder's protective GAG layer and calms the inflammation.
+? When taken by mouth, about how much of the dose reaches the bladder in active form?
++ About 6%
+- About 60%
+- Nearly all of it
+> Only about 6% reaches the bladder in active form. That is why it is given carefully, why it takes time to work, and why Elmiron Instill was developed.
+:::
 ### Who Elmiron is for
 
 minutes: 5
@@ -320,6 +448,25 @@ This lesson gives you your answer to the most common objection, "I heard it does
 
 Why did early studies give mixed results for Elmiron? Why do some patients stop taking it, and what keeps them on it?
 
+
+:::quiz lesson Check yourself
+pass: 80
+? Who is Elmiron for?
+- Any patient with pelvic pain
++ Patients with bladder-centric disease
+- Patients with overactive bladder and no pain
+> Elmiron is for bladder-centric disease, where the bladder lining itself is damaged. The speakers do not use it for pain that does not come from the bladder.
+? Why did the early studies give mixed results?
++ PPS was given to every patient with bladder pain, without sorting them by phenotype
+- The studies were too short to show any effect
+- The dose used was too high
+> Patients whose pain had nothing to do with the bladder lining were included, so the average looked modest. Sorting by phenotype gave much better results.
+? Why do some patients stop taking Elmiron?
+- It cannot be taken with food
++ Elmiron is given alone and their other symptoms are left untreated
+- It has to be taken every hour
+> A patient who still has pain, burning and painful urgency loses faith and stops. Combining Elmiron with treatment for the other symptoms keeps patients on therapy.
+:::
 ### Taking it, and safety
 
 minutes: 4
@@ -349,6 +496,20 @@ A doctor trusts a rep who answers safety questions straight from the label, incl
 
 Which eye condition must you know about, and where do you find what to tell a doctor about it? Where do you get the dose from?
 
+
+:::quiz lesson Check yourself
+pass: 80
+? A doctor asks you about the dose. Where do you get the answer?
+- From memory
+- From what another doctor told you
++ From the prescribing information approved for India
+> Answer dose, side-effect and safety questions only from the Elmiron prescribing information, and show the doctor the exact words.
+? A doctor asks about eye risk. What do you do?
+- Say the risk is not real
++ Open the prescribing information and show what it says about pigmentary maculopathy
+- Change the subject to hair loss
+> Never say the risk is not real. Show the doctor the section on pigmentary maculopathy and the eye examinations the label sets out.
+:::
 ### Elmiron Instill: putting the medicine into the bladder
 
 minutes: 5
@@ -395,6 +556,48 @@ Instill gives you a next step for the doctor whose patient is "on Elmiron but no
 
 Which patients is Elmiron Instill meant for? What did the first 12 Indian patients experience?
 
+
+:::quiz lesson Check yourself
+pass: 80
+? Which patients is Elmiron Instill meant for?
++ Patients with bladder-centric disease who are not responding well enough to oral Elmiron
+- Any patient who cannot swallow capsules
+- Patients with pelvic pain that does not come from the bladder
+> Choose these patients with care: a good drug should not be wasted on the wrong patient.
+? How is Elmiron Instill used with oral Elmiron?
+- Instead of it
++ Together with it
+- Only after oral Elmiron has been stopped
+> Instill is used together with oral Elmiron, not instead of it.
+:::
+
+:::quiz module Module check: Elmiron
+pass: 70
+? What is Elmiron?
++ Pentosan polysulfate sodium (PPS)
+- An antibiotic
+- A painkiller
+> Elmiron is pentosan polysulfate sodium, often shortened to PPS.
+@ What Elmiron is and how it works
+? What is PPS made from?
++ Beechwood
+- Bone
+- Seaweed
+> It is a semi-synthetic sugar molecule (a hemicellulose) from beechwood.
+@ What Elmiron is and how it works
+? How is Elmiron Instill given?
+- By mouth
++ Directly into the bladder through a thin tube
+- By injection into the arm
+> It is given through a catheter straight onto the damaged lining, and very little is absorbed into the rest of the body.
+@ Elmiron Instill: putting the medicine into the bladder
+? How is oral Elmiron taken?
++ On an empty stomach, before food
+- With a large meal
+- Only at bedtime, with milk
+> It is taken by mouth on an empty stomach, before food. For exact dose and timing, read the prescribing information.
+@ Taking it, and safety
+:::
 ## What doctors are saying
 
 ### Voices from the conference
@@ -729,3 +932,84 @@ Note what the doctor said and which objection came up. Next time, start from the
 # Check yourself
 
 Run the five steps aloud for a gynaecologist in a tier-2 city. What concrete next step will you ask for at the end?
+
+
+:::quiz module Module check: selling Elmiron
+pass: 70
+? Which specialty is your first priority for IC/BPS, and why?
++ Gynaecologists, because women with urinary and pelvic complaints go to them first
+- Dermatologists, because they see the most patients
+- Cardiologists, because they prescribe the most
+> The speakers said again and again that gynaecologists will find these patients.
+@ Who to call on, and why
+? What should you not do when positioning Elmiron?
++ Quote the dose or safety from memory
+- Combine it with other treatment in the message
+- Mention follow-up cystoscopy
+> Use the prescribing information for dose and safety. Do not promote Elmiron outside its approved use, and do not promise results for every patient.
+@ Positioning Elmiron and Elmiron Instill
+? What keeps a patient on Elmiron?
++ Her pain being treated alongside it, and knowing it takes time
+- Stopping it at the first flare
+- Taking it only when she has pain
+> Set expectations from the first prescription: it takes time, take it correctly, treat the rest too, and a flare is not failure.
+@ Keeping the patient on therapy
+? How should you open a conversation with a doctor?
+- With the price
++ With the doctor's own patient: women whose reports are normal but who keep coming back with bladder pain
+- With the dose
+> Don't open with the product. Open with the doctor's own patient.
+@ Opening the conversation: the missed patient
+:::
+
+:::quiz final Final check
+pass: 80
+? How long must symptoms last before IC/BPS is considered?
++ More than three months
+- About two weeks
+- Exactly one month
+> Chronic means more than three months. A week or a month of discomfort is not this condition.
+@ What IC/BPS is: the definition and the bladder lining
+? A patient has pain, a sterile urine culture and has been treated many times for "UTI". What should you help the doctor think of?
+- Another course of antibiotics
++ IC/BPS
+- Nothing: the reports are normal
+> If the culture is sterile and the pain is still there, think beyond UTI.
+@ Telling it apart from recurrent UTI and overactive bladder
+? Which line best explains how Elmiron works?
++ It rebuilds the bladder's protective GAG layer and calms the inflammation
+- It kills bladder bacteria
+- It numbs the pain nerves
+> PPS is very close in structure to the bladder’s own GAG layer, and it coats the damaged lining.
+@ What Elmiron is and how it works
+? Which patient is Elmiron not for?
+- A patient with pain and urinary symptoms and Hunner lesions
++ A patient with pelvic pain that does not come from the bladder
+- A "recurrent UTI" patient with sterile cultures and pain
+> The speakers did not use Elmiron for pelvic pain that does not come from the bladder. Recommending it for the wrong patient means a disappointed patient and a doctor who stops prescribing.
+@ Who Elmiron is for
+? A doctor asks about the eye risk. What do you do?
+- Give your own opinion
++ Show the doctor what the prescribing information says about pigmentary maculopathy
+- Say the risk is not real
+> Never say the risk is not real. Show the exact words from the label.
+@ Taking it, and safety
+? How is Elmiron Instill used?
++ Together with oral Elmiron, for bladder-centric disease not responding well enough
+- Instead of oral Elmiron for every patient
+- Only for patients with no symptoms
+> Instill is for bladder-centric disease not responding well enough to oral Elmiron, and is used together with it.
+@ Elmiron Instill: putting the medicine into the bladder
+? A doctor says "old guidelines said it doesn’t work". What is the best reply?
++ Those early studies gave it to every patient with bladder pain, without sorting them; sorted by phenotype the results are much better
+- Agree, and change the subject
+- Say the guidelines were wrong about everything
+> The speakers compared it to paracetamol: give it to everybody and it looks like it does not work. Give it to the right patient and it works well.
+@ Handling objections
+? A doctor asks a medical question you cannot answer. What do you do?
+- Guess, to keep the visit moving
++ Say so, and come back with the answer
+- Say it is not a good question
+> Never guess about a medical question. Say so, and come back with the answer.
+@ Handling objections
+:::

@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Redirect, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { CourseScreen, Screen, t, useLanguage } from '@fieldforce/ui';
-import type { CourseView } from '@fieldforce/ui';
+import type { CourseView, QuizEntry } from '@fieldforce/ui';
 import { learningEnabled } from '../../src/features';
 import { appLearningBackend } from '../../src/learning/backend';
 import type { CoursePreview, LearningBackend, OutlineRows } from '../../src/learning/live';
@@ -101,6 +101,18 @@ export const Course = ({
     );
   };
 
+  // `FE-W221`. A quiz row opens the quiz for THIS enrolment: the attempt is the rep's own.
+  const openQuiz = (
+    quiz: { readonly id: string; readonly title: string; readonly detail: string },
+    enrolmentId: string,
+  ): QuizEntry => ({
+    title: quiz.title,
+    detail: quiz.detail,
+    onOpen: () => {
+      router.push(`/learning/quiz/${quiz.id}?enrolment=${enrolmentId}`);
+    },
+  });
+
   const viewOf = (): CourseView => {
     if (loaded.kind === 'loading') return { kind: 'loading' };
     if (loaded.kind === 'failed') {
@@ -139,8 +151,10 @@ export const Course = ({
       done: outline.done,
       total: outline.total,
       finished: state.completedAt === null ? null : dayMonthIn(state.completedAt, zone),
+      finalQuiz: outline.finalQuiz === null ? null : openQuiz(outline.finalQuiz, state.enrolmentId),
       sections: outline.sections.map((section) => ({
         title: section.title,
+        quiz: section.quiz === null ? null : openQuiz(section.quiz, state.enrolmentId),
         lessons: section.lessons.map((lesson) => ({
           id: lesson.id,
           title: lesson.title,

@@ -69,7 +69,9 @@ export type { PendingSyncItem, PendingSyncSectionProps } from './PendingSyncSect
 export { ProductQaScreen } from './ProductQaScreen';
 export type { ProductQaScreenProps, ProductQaView } from './ProductQaScreen';
 export { CourseScreen, LearningListScreen, LessonScreen } from './LearningScreens';
-export type { CourseView, LearningListView, LessonView } from './LearningScreens';
+export type { CourseView, LearningListView, LessonView, QuizEntry } from './LearningScreens';
+export { QuizScreen } from './QuizScreens';
+export type { QuizLessonLink, QuizOptionState, QuizOptionView, QuizView } from './QuizScreens';
 export { LessonFigure } from './LessonFigure';
 export { LessonVideoFrame } from './LessonVideoFrame';
 export type { LessonVideoFrameView } from './LessonVideoFrame';

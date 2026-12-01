@@ -19,6 +19,7 @@ export * from './sync.js';
 export * from './manager.js';
 export * from './catalogue.js';
 export * from './lms.js';
+export * from './quiz.js';
 export * from './planning.js';
 export * from './live-tracking.js';
 export * from './work-day.js';

@@ -261,6 +261,14 @@ describe.skipIf(!reachable)('D2 — a restrictive tenant boundary cannot be wide
         'planning_territory_grants',
         'product_markets',
         'products',
+        // `BE-W222` (`20261201000100`): a quiz, its questions, options and key, and a rep's attempts
+        // and answers, each carry the company of the course version they belong to.
+        'quiz_attempt_answers',
+        'quiz_attempts',
+        'quiz_options',
+        'quiz_question_keys',
+        'quiz_questions',
+        'quizzes',
         'recordings',
         'samples_and_inputs',
         'sync_batches',

@@ -184,6 +184,8 @@ describe.skipIf(!reachable)('W2-F B5 — the learning screens’ own transport, 
     expect(outline.sections).toEqual([
       {
         title: 'Keeping stock',
+        // `FE-W221`: a module with no quiz says so.
+        quiz: null,
         lessons: [
           { id: lessonIds[0], title: `Lesson 1 ${runId}`, minutes: 5, done: false },
           { id: lessonIds[1], title: `Lesson 2 ${runId}`, minutes: 5, done: false },

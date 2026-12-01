@@ -3,7 +3,14 @@ import type { CompleteLessonResponse } from '@fieldforce/core';
 import { t } from '@fieldforce/ui/i18n';
 import { dayMonthOfDate } from '../today/territory-day';
 import { durationLabel } from '../today/duration';
-import type { AssignmentRow, CoursePreview, EnrolmentRow, OutlineRows, VersionRow } from './live';
+import type {
+  AssignmentRow,
+  CoursePreview,
+  EnrolmentRow,
+  OutlineRows,
+  QuizSummary,
+  VersionRow,
+} from './live';
 
 /*
  * `FE-W183`. Every sentence below is read from the catalogue (`learning.*`) when it is asked for,
@@ -180,8 +187,36 @@ export const myCourseItems = (
     return { courseId: a.courseId, title: a.courseTitle, due: dueLabel(a.dueOn), line };
   });
 
+/** `FE-W221` — a quiz as a row says it: its title, and one line true of what the server holds. */
+export interface QuizRowView {
+  readonly id: string;
+  readonly title: string;
+  readonly detail: string;
+}
+
+/**
+ * `FE-W221` — "5 questions · pass mark 80% · Passed with 100%". The best result is the rep's own, the
+ * server's, and appears only when there is a finished attempt; nothing is inferred.
+ */
+export const quizRow = (quiz: QuizSummary): QuizRowView => ({
+  id: quiz.id,
+  title: quiz.title,
+  detail: [
+    t('learning.quizFacts', { count: quiz.questionCount, pass: quiz.passPercent }),
+    quiz.best === null
+      ? null
+      : quiz.best.passed
+        ? t('learning.quizBestPassed', { percent: quiz.best.percent })
+        : t('learning.quizBestNot', { percent: quiz.best.percent }),
+  ]
+    .filter((part): part is string => part !== null)
+    .join(' · '),
+});
+
 export interface OutlineSection {
   readonly title: string;
+  /** `FE-W221`. This module's own check, when it has one. */
+  readonly quiz: QuizRowView | null;
   readonly lessons: readonly {
     readonly id: string;
     readonly title: string;
@@ -193,11 +228,21 @@ export interface OutlineSection {
 /** Modules in order, each with its lessons in order; `done` only where the server holds a completion. */
 export const outlineSections = (
   rows: OutlineRows,
-): { sections: OutlineSection[]; done: number; total: number } => {
+): {
+  sections: OutlineSection[];
+  /** `FE-W221`. The check at the end of the course, when it has one. */
+  finalQuiz: QuizRowView | null;
+  done: number;
+  total: number;
+} => {
+  const quizzes = (rows.quizzes ?? []).filter((q) => q.questionCount > 0);
   const sections = [...rows.modules]
     .sort((a, b) => a.position - b.position)
     .map((m) => ({
       title: m.title,
+      quiz: ((q) => (q === undefined ? null : quizRow(q)))(
+        quizzes.find((x) => x.kind === 'module' && x.moduleId === m.id),
+      ),
       lessons: rows.lessons
         .filter((l) => l.moduleId === m.id)
         .sort((a, b) => a.position - b.position)
@@ -210,5 +255,6 @@ export const outlineSections = (
     }));
   const total = rows.lessons.length;
   const done = rows.lessons.filter((l) => rows.completedLessonIds.has(l.id)).length;
-  return { sections, done, total };
+  const final = quizzes.find((q) => q.kind === 'final');
+  return { sections, finalQuiz: final === undefined ? null : quizRow(final), done, total };
 };

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Redirect, useLocalSearchParams } from 'expo-router';
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import type { CompleteLessonResponse } from '@fieldforce/core';
 import { LessonFigure, LessonScreen, Screen, t, useLanguage } from '@fieldforce/ui';
 import type { LessonView } from '@fieldforce/ui';
@@ -10,8 +10,8 @@ import { FIGURE_SOURCES } from '../../../src/learning/figure-images';
 import { LessonTutor } from '../../../src/learning/lesson-tutor';
 import { LessonVideo } from '../../../src/learning/lesson-video';
 import { appLearningBackend } from '../../../src/learning/backend';
-import type { LearningBackend, LessonRow } from '../../../src/learning/live';
-import { failureKind, finishNotice } from '../../../src/learning/view';
+import type { LearningBackend, LessonRow, QuizSummary } from '../../../src/learning/live';
+import { failureKind, finishNotice, quizRow } from '../../../src/learning/view';
 import { useBack } from '../../../src/navigation/back';
 import { usePulledStore } from '../../../src/sync/pulled-store';
 import { clockIn, dayMonthIn } from '../../../src/today/territory-day';
@@ -40,12 +40,16 @@ export const Lesson = ({
   // `FE-W183`. The screen's own words follow the app's language; a language change repaints it.
   useLanguage();
   const back = useBack();
+  const router = useRouter();
   const { zone } = usePulledStore();
   const [loaded, setLoaded] = useState<Loaded>({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [recording, setRecording] = useState(false);
   const [recorded, setRecorded] = useState<CompleteLessonResponse | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  // `FE-W221`. This lesson's own check, when it has one. It never blocks the lesson: a server with
+  // no quizzes, or one that does not answer, simply shows no check.
+  const [check, setCheck] = useState<QuizSummary | null>(null);
   // Stable, so the player's poster is signed once per lesson, not on every re-render.
   const videoUrl = useCallback((path: string) => backend.videoUrl(path), [backend]);
 
@@ -57,6 +61,21 @@ export const Lesson = ({
       },
       (error: unknown) => {
         if (live) setLoaded({ kind: 'failed', failure: failureKind(error) });
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [backend, enrolmentId, lessonId, attempt]);
+
+  useEffect(() => {
+    let live = true;
+    backend.lessonQuiz(lessonId, enrolmentId).then(
+      (quiz) => {
+        if (live) setCheck(quiz !== null && quiz.questionCount > 0 ? quiz : null);
+      },
+      () => {
+        if (live) setCheck(null);
       },
     );
     return () => {
@@ -137,6 +156,15 @@ export const Lesson = ({
               recording,
               onFinish: finish,
               notice,
+              check:
+                check === null
+                  ? null
+                  : {
+                      ...quizRow(check),
+                      onOpen: () => {
+                        router.push(`/learning/quiz/${check.id}?enrolment=${enrolmentId}`);
+                      },
+                    },
             };
 
   // `FE-W188`. A pushed screen draws its own way back.
