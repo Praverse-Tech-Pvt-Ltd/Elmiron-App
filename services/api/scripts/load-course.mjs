@@ -73,8 +73,81 @@ import {
 } from './content-loader.mjs';
 import { LIMIT_BYTES, findTool, playabilityProblems, probeFile } from './trim-video.mjs';
 
+// `BE-W223` — mirrors `packages/core/src/field/quiz.ts` (QUIZ_KINDS, QUIZ_MAX_OPTIONS,
+// QUIZ_DEFAULT_PASS_PERCENT); a script does not import the built package.
+const QUIZ_KINDS = ['lesson', 'module', 'final'];
+const QUIZ_TITLES = { lesson: 'Check yourself', module: 'Module check', final: 'Final check' };
+const QUIZ_MAX_OPTIONS = 6;
+const QUIZ_DEFAULT_PASS_PERCENT = 80;
+
+/**
+ * Each question may name the lesson it tests (`@ Lesson title`); a lesson's own quiz defaults to that
+ * lesson. The title must name exactly one lesson of the course. Sets `question.lessonTitle` to the lesson's own
+ * title (or null).
+ */
+const resolveQuizLessons = (course, problems) => {
+  const all = course.modules.flatMap((m) => m.lessons);
+  const quizzes = [
+    ...all.filter((l) => l.quiz !== undefined).map((l) => l.quiz),
+    ...course.modules.filter((m) => m.quiz !== undefined).map((m) => m.quiz),
+    ...(course.finalQuiz === undefined ? [] : [course.finalQuiz]),
+  ];
+  for (const quiz of quizzes) {
+    for (const q of quiz.questions) {
+      const title = q.lessonTitle ?? quiz.ownerTitle;
+      q.lessonTitle = null;
+      if (title === null) continue;
+      const hits = all.filter((l) => l.title.toLowerCase() === title.toLowerCase());
+      // The lesson's own title, spelt as in the file, so the writer can look its id up.
+      if (hits.length === 1) q.lessonTitle = hits[0].title;
+      else
+        problems.push({
+          code: hits.length === 0 ? 'quiz_unknown_lesson' : 'quiz_ambiguous_lesson',
+          line: q.line,
+          detail:
+            hits.length === 0
+              ? `"${title}" (the lesson a question tests) is not a lesson of this course`
+              : `"${title}" names more than one lesson; rename one so the question can point at a single lesson`,
+        });
+    }
+  }
+};
+
+/** How many quizzes and questions a parsed course carries. */
+export const countQuizzes = (course) => {
+  const quizzes = [
+    ...course.modules.flatMap((m) =>
+      m.lessons.filter((l) => l.quiz !== undefined).map((l) => l.quiz),
+    ),
+    ...course.modules.filter((m) => m.quiz !== undefined).map((m) => m.quiz),
+    ...(course.finalQuiz === undefined ? [] : [course.finalQuiz]),
+  ];
+  return {
+    quizzes: quizzes.length,
+    questions: quizzes.reduce((n, q) => n + q.questions.length, 0),
+  };
+};
+
 /**
  * Parse and check a course file. Pure: every refusal, by line. No network.
+ *
+ * `BE-W223` — a lesson, module or the whole course may carry a quiz:
+ *
+ *   :::quiz lesson Check yourself      (or: module <title>, or: final <title>)
+ *   pass: 80                           (optional; whole percent 1-100; default 80)
+ *   ? What does BPS stand for?         (a question; may continue on following lines)
+ *   + Bladder pain syndrome            (the correct option — exactly one + per question)
+ *   - Benign prostate syndrome         (a wrong option — two to six options in all)
+ *   > Why: shown to the rep after they answer. (the explanation; required)
+ *   @ Lesson title                     (optional: the lesson to revisit if they get it wrong)
+ *   :::
+ *
+ * A `lesson` quiz sits inside its `###` lesson; a `module` quiz after a `##` heading (conventionally
+ * after the module's last lesson); the `final` quiz anywhere. One quiz per lesson, module and course.
+ * Refusals: quiz_bad_kind, quiz_outside_lesson, quiz_outside_module, quiz_duplicate, quiz_unclosed,
+ * quiz_no_questions, quiz_bad_pass, quiz_stray_text, question_empty, question_needs_two_options,
+ * question_too_many_options, question_needs_one_correct, question_multiple_correct,
+ * question_duplicate_option, question_no_explanation, quiz_unknown_lesson, quiz_ambiguous_lesson.
  * @param {string} text
  */
 export const checkCourse = (text) => {
@@ -107,6 +180,157 @@ export const checkCourse = (text) => {
   const lines = body.split('\n');
   let module = null;
   let lesson = null;
+  // `BE-W223` — a `:::quiz` block being read: its quiz object, the question being built, and where it
+  // attaches. Blocks are taken out of the lesson text; they never reach `lesson.body`.
+  let block = null;
+  const closeQuestion = (b) => {
+    const q = b.cur;
+    if (q === null) return;
+    b.cur = null;
+    const where = `question ${String(b.quiz.questions.length + 1)} of "${b.quiz.title}"`;
+    const bad = (code, detail) =>
+      problems.push({ code, line: q.line, detail: `${where}: ${detail}` });
+    if (q.prompt === '') bad('question_empty', 'has no text after the ?');
+    if (q.options.length < 2)
+      bad('question_needs_two_options', 'needs at least two options (lines starting + or -)');
+    if (q.options.length > QUIZ_MAX_OPTIONS)
+      bad(
+        'question_too_many_options',
+        `has ${String(q.options.length)} options; the most is ${String(QUIZ_MAX_OPTIONS)}`,
+      );
+    const right = q.options.filter((o) => o.correct).length;
+    if (q.options.length >= 2 && right === 0)
+      bad('question_needs_one_correct', 'has no correct option (mark exactly one with +)');
+    if (right > 1)
+      bad('question_multiple_correct', 'has more than one + option; exactly one is correct');
+    const labels = q.options.map((o) => o.label.toLowerCase());
+    if (new Set(labels).size !== labels.length)
+      bad('question_duplicate_option', 'has two options with the same text');
+    if (q.explanation === '')
+      bad(
+        'question_no_explanation',
+        'has no explanation (a line starting >) — the rep is shown it after answering',
+      );
+    b.quiz.questions.push(q);
+  };
+  const openQuiz = (raw, line) => {
+    const m = /^:::quiz(?:\s+(\S+))?\s*(.*)$/iu.exec(raw.trim());
+    const kind = (m?.[1] ?? '').toLowerCase();
+    if (!QUIZ_KINDS.includes(kind)) {
+      problems.push({
+        code: 'quiz_bad_kind',
+        line,
+        detail: 'a :::quiz block must say lesson, module or final: ":::quiz module Module 1 check"',
+      });
+      return { skip: true, line };
+    }
+    const title = (m?.[2] ?? '').trim() || QUIZ_TITLES[kind];
+    const quiz = {
+      kind,
+      title,
+      passPercent: QUIZ_DEFAULT_PASS_PERCENT,
+      line,
+      questions: [],
+      ownerTitle: null,
+    };
+    const dup = (what) =>
+      problems.push({
+        code: 'quiz_duplicate',
+        line,
+        detail: `${what} already has a quiz — one per ${kind}`,
+      });
+    if (kind === 'lesson') {
+      if (lesson === null || lesson.orphan === true)
+        problems.push({
+          code: 'quiz_outside_lesson',
+          line,
+          detail: 'a ":::quiz lesson" block must sit inside a ### lesson',
+        });
+      else if (lesson.quiz !== undefined) dup(`"${lesson.title}"`);
+      else {
+        lesson.quiz = quiz;
+        quiz.ownerTitle = lesson.title;
+      }
+    } else if (kind === 'module') {
+      if (module === null)
+        problems.push({
+          code: 'quiz_outside_module',
+          line,
+          detail: 'a ":::quiz module" block must come after a ## module heading',
+        });
+      else if (module.quiz !== undefined) dup(`"${module.title}"`);
+      else module.quiz = quiz;
+    } else if (course.finalQuiz !== undefined) dup('the course');
+    else course.finalQuiz = quiz;
+    return { quiz, cur: null, line, skip: false };
+  };
+  const quizLine = (raw, line, b) => {
+    const text = raw.trim();
+    if (text === ':::') {
+      if (!b.skip) {
+        closeQuestion(b);
+        if (b.quiz.questions.length === 0)
+          problems.push({
+            code: 'quiz_no_questions',
+            line: b.line,
+            detail: `"${b.quiz.title}" has no questions (lines starting ?)`,
+          });
+      }
+      return null;
+    }
+    if (b.skip || text === '') return b;
+    const pass = /^pass:\s*(.*)$/iu.exec(text);
+    if (pass !== null && b.cur === null && b.quiz.questions.length === 0) {
+      const n = Number(pass[1]);
+      if (!Number.isInteger(n) || n < 1 || n > 100)
+        problems.push({
+          code: 'quiz_bad_pass',
+          line,
+          detail: `"${pass[1]}" is not a whole pass mark from 1 to 100`,
+        });
+      else b.quiz.passPercent = n;
+      return b;
+    }
+    if (text.startsWith('?')) {
+      closeQuestion(b);
+      b.cur = {
+        prompt: text.slice(1).trim(),
+        options: [],
+        explanation: '',
+        lessonTitle: null,
+        line,
+      };
+      return b;
+    }
+    const option = /^([+-])\s+(.+)$/u.exec(text);
+    if (option !== null && b.cur !== null) {
+      b.cur.options.push({ label: option[2].trim(), correct: option[1] === '+' });
+      return b;
+    }
+    if (text.startsWith('>') && b.cur !== null) {
+      const more = text.slice(1).trim();
+      b.cur.explanation = b.cur.explanation === '' ? more : `${b.cur.explanation} ${more}`.trim();
+      return b;
+    }
+    if (text.startsWith('@') && b.cur !== null) {
+      b.cur.lessonTitle = text.slice(1).trim();
+      return b;
+    }
+    if (b.cur !== null && b.cur.options.length === 0 && b.cur.explanation === '') {
+      b.cur.prompt = `${b.cur.prompt} ${text}`.trim();
+      return b;
+    }
+    if (b.cur !== null && b.cur.explanation !== '') {
+      b.cur.explanation = `${b.cur.explanation} ${text}`.trim();
+      return b;
+    }
+    problems.push({
+      code: 'quiz_stray_text',
+      line,
+      detail: `unexpected line in a quiz block: "${text.slice(0, 40)}" (a question starts ?, an option + or -, an explanation >)`,
+    });
+    return b;
+  };
   const close = () => {
     if (lesson !== null) {
       lesson.body = lesson.body.join('\n').trim();
@@ -121,6 +345,22 @@ export const checkCourse = (text) => {
   };
   lines.forEach((raw, i) => {
     const line = bodyStartLine + i;
+    if (block !== null && /^#{2,3}\s/u.test(raw)) {
+      // A heading inside a quiz block: the block was never closed. Report it, close it, read the heading.
+      problems.push({
+        code: 'quiz_unclosed',
+        line: block.line,
+        detail: 'a :::quiz block is not closed with a ::: line before the next heading',
+      });
+      if (!block.skip) closeQuestion(block);
+      block = null;
+    } else if (block !== null) {
+      block = quizLine(raw, line, block);
+      return;
+    } else if (/^:::quiz\b/iu.test(raw.trim())) {
+      block = openQuiz(raw, line);
+      return;
+    }
     const m2 = /^##\s+(.*)$/u.exec(raw);
     const m3 = /^###\s+(.*)$/u.exec(raw);
     if (m3 !== null) {
@@ -226,6 +466,15 @@ export const checkCourse = (text) => {
     }
   });
   close();
+  if (block !== null) {
+    problems.push({
+      code: 'quiz_unclosed',
+      line: block.line,
+      detail: 'a :::quiz block is not closed with a ::: line before the end of the file',
+    });
+    if (!block.skip) closeQuestion(block);
+  }
+  resolveQuizLessons(course, problems);
 
   if (course.modules.length === 0)
     problems.push({
@@ -465,6 +714,10 @@ export const loadCourse = async (course, { url, apiKey, email, password, fetchIm
 
   const written = [];
   let videos = 0;
+  // `BE-W223` — ids of what was written, so the quizzes can name their module and lessons.
+  const moduleIds = new Map();
+  const lessonIds = new Map();
+  let quizzes = 0;
   try {
     const courseId = existing?.id ?? (await rest.insert('courses', { title: course.title })).id;
     if (existing === undefined) written.push(`courses?id=eq.${courseId}`);
@@ -491,6 +744,7 @@ export const loadCourse = async (course, { url, apiKey, email, password, fetchIm
         title: m.title,
       });
       written.unshift(`course_modules?id=eq.${mod.id}`);
+      moduleIds.set(mi, mod.id);
       for (const [li, l] of m.lessons.entries()) {
         const lesson = await rest.insert('lessons', {
           module_id: mod.id,
@@ -502,6 +756,7 @@ export const loadCourse = async (course, { url, apiKey, email, password, fetchIm
           estimated_minutes: l.minutes,
         });
         written.unshift(`lessons?id=eq.${lesson.id}`);
+        lessonIds.set(l.title.toLowerCase(), lesson.id);
         if ((l.video ?? null) !== null) {
           // `BE-W210` — the clip (and poster) into THIS lesson's folder of THIS draft, then the lesson
           // names them. The database refuses a name whose object is not in the bucket.
@@ -541,6 +796,68 @@ export const loadCourse = async (course, { url, apiKey, email, password, fetchIm
         }
       }
     }
+    // `BE-W223` — quizzes, after every lesson exists. Each is written quiz -> questions -> options -> key
+    // (the key last: it points at one of the options). `written` is walked newest-first on a failure,
+    // so a half-written quiz is removed before the lessons it points at.
+    const quizJobs = [
+      ...course.modules.flatMap((m) =>
+        m.lessons
+          .filter((l) => l.quiz !== undefined)
+          .map((l) => ({
+            quiz: l.quiz,
+            lessonId: lessonIds.get(l.title.toLowerCase()),
+            moduleId: null,
+          })),
+      ),
+      ...course.modules
+        .map((m, mi) => ({ quiz: m.quiz, lessonId: null, moduleId: moduleIds.get(mi) }))
+        .filter((j) => j.quiz !== undefined),
+      ...(course.finalQuiz === undefined
+        ? []
+        : [{ quiz: course.finalQuiz, lessonId: null, moduleId: null }]),
+    ];
+    for (const job of quizJobs) {
+      const quizRow = await rest.insert('quizzes', {
+        course_version_id: version.id,
+        organisation_id: me.organisation_id,
+        kind: job.quiz.kind,
+        module_id: job.moduleId,
+        lesson_id: job.lessonId,
+        title: job.quiz.title,
+        pass_percent: job.quiz.passPercent,
+      });
+      written.unshift(`quizzes?id=eq.${quizRow.id}`);
+      for (const [qi, q] of job.quiz.questions.entries()) {
+        const questionRow = await rest.insert('quiz_questions', {
+          quiz_id: quizRow.id,
+          organisation_id: me.organisation_id,
+          position: qi + 1,
+          prompt: q.prompt,
+          lesson_id:
+            q.lessonTitle === null ? null : (lessonIds.get(q.lessonTitle.toLowerCase()) ?? null),
+        });
+        written.unshift(`quiz_questions?id=eq.${questionRow.id}`);
+        let correctOptionId = null;
+        for (const [oi, o] of q.options.entries()) {
+          const optionRow = await rest.insert('quiz_options', {
+            question_id: questionRow.id,
+            organisation_id: me.organisation_id,
+            position: oi + 1,
+            label: o.label,
+          });
+          written.unshift(`quiz_options?id=eq.${optionRow.id}`);
+          if (o.correct) correctOptionId = optionRow.id;
+        }
+        await rest.insert('quiz_question_keys', {
+          question_id: questionRow.id,
+          organisation_id: me.organisation_id,
+          correct_option_id: correctOptionId,
+          explanation: q.explanation,
+        });
+        written.unshift(`quiz_question_keys?question_id=eq.${questionRow.id}`);
+      }
+      quizzes += 1;
+    }
     // Read back what the server holds, under the same admin: it must be a draft.
     const [held] = await rest.get(
       `course_versions?select=id,version_number,status&id=eq.${version.id}`,
@@ -554,6 +871,7 @@ export const loadCourse = async (course, { url, apiKey, email, password, fetchIm
       modules: course.modules.length,
       lessons: course.modules.reduce((n, m) => n + m.lessons.length, 0),
       videos,
+      quizzes,
     };
   } catch (error) {
     // Draft rows only; an admin may delete them (the grants allow it on a draft's modules and lessons).
@@ -603,9 +921,14 @@ if (
     process.exit(1);
   }
   const clips = media.clips === 0 ? '' : `, ${String(media.clips)} video(s)`;
+  const quizCount = countQuizzes(course);
+  const quizNote =
+    quizCount.quizzes === 0
+      ? ''
+      : `, ${String(quizCount.quizzes)} quiz(zes) with ${String(quizCount.questions)} question(s)`;
   if (!args.includes('--write')) {
     console.log(
-      `${file} is loadable: "${course.title}", ${String(course.modules.length)} module(s), ${String(lessons)} lesson(s)${clips}. Nothing written (no --write).`,
+      `${file} is loadable: "${course.title}", ${String(course.modules.length)} module(s), ${String(lessons)} lesson(s)${clips}${quizNote}. Nothing written (no --write).`,
     );
     process.exit(0);
   }
@@ -624,7 +947,7 @@ if (
       password,
     });
     console.log(
-      `DRAFT written: "${course.title}" version ${String(out.versionNumber)}, ${String(out.modules)} module(s), ${String(out.lessons)} lesson(s)${out.videos === 0 ? '' : `, ${String(out.videos)} video(s) uploaded`}. When it has been read — and any clinical content approved by the client's medical/regulatory reviewer — publish it in the console (Courses) or with content-step.mjs publish-course "${course.title}".`,
+      `DRAFT written: "${course.title}" version ${String(out.versionNumber)}, ${String(out.modules)} module(s), ${String(out.lessons)} lesson(s)${out.videos === 0 ? '' : `, ${String(out.videos)} video(s) uploaded`}${out.quizzes === 0 ? '' : `, ${String(out.quizzes)} quiz(zes)`}. When it has been read — and any clinical content approved by the client's medical/regulatory reviewer — publish it in the console (Courses) or with content-step.mjs publish-course "${course.title}".`,
     );
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));

@@ -1,11 +1,18 @@
 import {
+  AnswerQuizQuestionResponseSchema,
   CompleteLessonResponseSchema,
   LMS_RPC,
   LessonVideoUrlError,
+  QUIZ_RPC,
   StartCourseVersionResponseSchema,
   createLessonVideoSignedUrl,
 } from '@fieldforce/core';
-import type { CompleteLessonResponse, StartCourseVersionResponse } from '@fieldforce/core';
+import type {
+  AnswerQuizQuestionResponse,
+  CompleteLessonResponse,
+  QuizKind,
+  StartCourseVersionResponse,
+} from '@fieldforce/core';
 import { LiveRequestError, callRpc, selectRows } from '../live-rest';
 import type { LiveConnection } from '../live-rest';
 
@@ -63,6 +70,46 @@ export interface OutlineRows {
   }[];
   /** The lesson ids this enrolment has completed, as the server holds them. */
   readonly completedLessonIds: ReadonlySet<string>;
+  /**
+   * `FE-W221` / `BE-W222` — this version's quizzes, with the rep's best finished attempt of each.
+   * Absent (or empty) on a server that has no quizzes; the outline is then exactly as before.
+   */
+  readonly quizzes?: readonly QuizSummary[];
+}
+
+/** `FE-W221` — a quiz as the outline lists it. */
+export interface QuizSummary {
+  readonly id: string;
+  readonly kind: QuizKind;
+  readonly moduleId: string | null;
+  readonly lessonId: string | null;
+  readonly title: string;
+  readonly passPercent: number;
+  readonly questionCount: number;
+  /** The rep's best finished attempt of this quiz, or null when they have none. */
+  readonly best: { readonly percent: number; readonly passed: boolean } | null;
+}
+
+/** `FE-W221` — one quiz to take: its questions and their options. NEVER the answer key. */
+export interface QuizDetail {
+  readonly id: string;
+  readonly versionId: string;
+  readonly kind: QuizKind;
+  readonly title: string;
+  readonly passPercent: number;
+  readonly questions: readonly {
+    readonly id: string;
+    readonly position: number;
+    readonly prompt: string;
+    /** The lesson this question tests (for "revisit"), with its title, or null. */
+    readonly lessonId: string | null;
+    readonly lessonTitle: string | null;
+    readonly options: readonly {
+      readonly id: string;
+      readonly position: number;
+      readonly label: string;
+    }[];
+  }[];
 }
 
 /**
@@ -118,6 +165,21 @@ export interface LearningBackend {
   outline(versionId: string, enrolmentId: string): Promise<OutlineRows>;
   /** One lesson in full, with whether this enrolment has completed it; null if not readable. */
   lesson(lessonId: string, enrolmentId: string): Promise<LessonRow | null>;
+  /** `FE-W221`. One quiz's questions and options, or null if the rep cannot read it. */
+  quiz(quizId: string): Promise<QuizDetail | null>;
+  /**
+   * `FE-W221` / `BE-W222`. Answer ONE question: the server grades it, locks it and returns the right
+   * option and why. A null `attemptId` starts an attempt; the answer that completes it carries the score.
+   */
+  answerQuiz(input: {
+    readonly enrolmentId: string;
+    readonly quizId: string;
+    readonly attemptId: string | null;
+    readonly questionId: string;
+    readonly optionId: string;
+  }): Promise<AnswerQuizQuestionResponse>;
+  /** `FE-W221`. A lesson's own check, as the lesson screen offers it; null when it has none. */
+  lessonQuiz(lessonId: string, enrolmentId: string): Promise<QuizSummary | null>;
   start(versionId: string): Promise<StartCourseVersionResponse>;
   complete(enrolmentId: string, lessonId: string): Promise<CompleteLessonResponse>;
   /**
@@ -138,6 +200,46 @@ const one = (value: unknown): Record<string, unknown> | null => {
   return typeof row === 'object' && row !== null ? (row as Record<string, unknown>) : null;
 };
 const inList = (ids: readonly string[]): string => `in.(${ids.join(',')})`;
+
+const QUIZ_KIND_VALUES: readonly QuizKind[] = ['lesson', 'module', 'final'];
+const quizKind = (value: unknown): QuizKind =>
+  QUIZ_KIND_VALUES.find((kind) => kind === value) ?? 'lesson';
+
+const QUIZ_SUMMARY_COLUMNS = 'id,kind,module_id,lesson_id,title,pass_percent,quiz_questions(count)';
+
+/** The quizzes matching a filter, each with the rep's best finished attempt of it for this enrolment. */
+const quizSummaries = async (
+  c: LiveConnection,
+  filter: string,
+  enrolmentId: string,
+): Promise<readonly QuizSummary[]> => {
+  const [quizzes, attempts] = await Promise.all([
+    selectRows(c, `quizzes?select=${QUIZ_SUMMARY_COLUMNS}&${filter}&order=created_at`),
+    selectRows(
+      c,
+      `quiz_attempts?select=quiz_id,percent,passed&enrolment_id=eq.${enrolmentId}&finished_at=not.is.null`,
+    ),
+  ]);
+  return quizzes.map((r): QuizSummary => {
+    const id = text(r['id']);
+    const mine = attempts.filter((a) => text(a['quiz_id']) === id);
+    const percents = mine.map((a) => intOrNull(a['percent']) ?? 0);
+    return {
+      id,
+      kind: quizKind(r['kind']),
+      moduleId: textOrNull(r['module_id']),
+      lessonId: textOrNull(r['lesson_id']),
+      title: text(r['title']),
+      passPercent: intOrNull(r['pass_percent']) ?? 80,
+      // PostgREST answers an embedded count as `[{ count: n }]`.
+      questionCount: intOrNull(one(r['quiz_questions'])?.['count']) ?? 0,
+      best:
+        mine.length === 0
+          ? null
+          : { percent: Math.max(...percents), passed: mine.some((a) => a['passed'] === true) },
+    };
+  });
+};
 
 const VERSION_COLUMNS = 'id,course_id,version_number,title,summary,status,markets(name)';
 
@@ -228,7 +330,7 @@ export const createLiveLearningBackend = (c: LiveConnection): LearningBackend =>
   },
 
   outline: async (versionId, enrolmentId) => {
-    const [modules, lessons, completions] = await Promise.all([
+    const [modules, lessons, completions, quizzes] = await Promise.all([
       selectRows(
         c,
         `course_modules?select=id,position,title&course_version_id=eq.${versionId}&order=position`,
@@ -239,6 +341,11 @@ export const createLiveLearningBackend = (c: LiveConnection): LearningBackend =>
         `lessons?select=id,module_id,position,title,estimated_minutes&course_version_id=eq.${versionId}&order=position`,
       ),
       selectRows(c, `lesson_completions?select=lesson_id&enrolment_id=eq.${enrolmentId}`),
+      // A server without quizzes (an older database) answers an error here; the outline is then
+      // simply the lessons, exactly as before.
+      quizSummaries(c, `course_version_id=eq.${versionId}`, enrolmentId).catch(
+        () => [] as readonly QuizSummary[],
+      ),
     ]);
     return {
       modules: modules.map((r) => ({
@@ -254,8 +361,60 @@ export const createLiveLearningBackend = (c: LiveConnection): LearningBackend =>
         estimatedMinutes: intOrNull(r['estimated_minutes']),
       })),
       completedLessonIds: new Set(completions.map((r) => text(r['lesson_id']))),
+      quizzes,
     };
   },
+
+  lessonQuiz: async (lessonId, enrolmentId) =>
+    (
+      await quizSummaries(c, `lesson_id=eq.${lessonId}`, enrolmentId).catch(
+        () => [] as readonly QuizSummary[],
+      )
+    )[0] ?? null,
+
+  quiz: async (quizId) => {
+    const [row] = await selectRows(
+      c,
+      `quizzes?select=id,course_version_id,kind,title,pass_percent,quiz_questions(id,position,prompt,lesson_id,lessons(title),quiz_options(id,position,label))&id=eq.${quizId}`,
+    );
+    if (row === undefined) return null;
+    const records = (value: unknown): Record<string, unknown>[] =>
+      Array.isArray(value) ? (value as Record<string, unknown>[]) : [];
+    return {
+      id: text(row['id']),
+      versionId: text(row['course_version_id']),
+      kind: quizKind(row['kind']),
+      title: text(row['title']),
+      passPercent: intOrNull(row['pass_percent']) ?? 80,
+      questions: records(row['quiz_questions'])
+        .map((q) => ({
+          id: text(q['id']),
+          position: intOrNull(q['position']) ?? 0,
+          prompt: text(q['prompt']),
+          lessonId: textOrNull(q['lesson_id']),
+          lessonTitle: textOrNull(one(q['lessons'])?.['title']),
+          options: records(q['quiz_options'])
+            .map((o) => ({
+              id: text(o['id']),
+              position: intOrNull(o['position']) ?? 0,
+              label: text(o['label']),
+            }))
+            .sort((a, b) => a.position - b.position),
+        }))
+        .sort((a, b) => a.position - b.position),
+    };
+  },
+
+  answerQuiz: async ({ enrolmentId, quizId, attemptId, questionId, optionId }) =>
+    AnswerQuizQuestionResponseSchema.parse(
+      await callRpc(c, QUIZ_RPC.answerQuizQuestion, {
+        p_enrolment_id: enrolmentId,
+        p_quiz_id: quizId,
+        p_attempt_id: attemptId,
+        p_question_id: questionId,
+        p_option_id: optionId,
+      }),
+    ),
 
   lesson: async (lessonId, enrolmentId) => {
     const [row] = await selectRows(

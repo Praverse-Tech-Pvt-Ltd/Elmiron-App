@@ -11,15 +11,39 @@ export interface MediaRef {
   durationSeconds?: number | null;
 }
 
+/** `BE-W223` — one `:::quiz` block. */
+export interface ParsedQuiz {
+  kind: 'lesson' | 'module' | 'final';
+  title: string;
+  passPercent: number;
+  line: number;
+  /** The lesson a `lesson` quiz follows (its title), else null. */
+  ownerTitle: string | null;
+  questions: {
+    prompt: string;
+    options: { label: string; correct: boolean }[];
+    explanation: string;
+    /** The lesson this question tests (a lesson's own title), or null. */
+    lessonTitle: string | null;
+    line: number;
+  }[];
+}
+
 export interface ParsedCourse {
   title: string;
   market: string;
   product: string;
   summary: string;
+  /** `BE-W223` — the course's final quiz, if the file has one. */
+  finalQuiz?: ParsedQuiz;
   modules: {
     title: string;
     line: number;
+    /** `BE-W223` — the module's quiz, if any. */
+    quiz?: ParsedQuiz;
     lessons: {
+      /** `BE-W223` — the lesson's own quiz, if any. */
+      quiz?: ParsedQuiz;
       title: string;
       minutes: number | null;
       video: MediaRef | null;
@@ -29,6 +53,7 @@ export interface ParsedCourse {
     }[];
   }[];
 }
+export declare const countQuizzes: (course: ParsedCourse) => { quizzes: number; questions: number };
 export declare const checkCourse: (text: string) => { course: ParsedCourse; problems: Problem[] };
 export declare const checkCourseMedia: (
   course: ParsedCourse,
@@ -57,4 +82,5 @@ export declare const loadCourse: (
   modules: number;
   lessons: number;
   videos: number;
+  quizzes: number;
 }>;

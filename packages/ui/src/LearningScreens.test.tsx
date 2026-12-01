@@ -167,4 +167,86 @@ describe('a course before it is started (FE-W193)', () => {
     expect(screen.getByText('Storage basics')).toBeTruthy();
     expect(screen.getByText('Start this course')).toBeTruthy();
   });
+  it('FE-W221: a module check and the course check are rows that open their quiz; none, none', async () => {
+    const onModule = jest.fn();
+    const onFinal = jest.fn();
+    const base = {
+      kind: 'outline' as const,
+      title: 'Storage basics',
+      done: 0,
+      total: 1,
+      finished: null,
+    };
+    const { rerender } = await render(
+      <CourseScreen
+        view={{
+          ...base,
+          finalQuiz: {
+            title: 'Final check',
+            detail: '10 questions · pass mark 80%',
+            onOpen: onFinal,
+          },
+          sections: [
+            {
+              title: 'Module one',
+              quiz: {
+                title: 'Module check',
+                detail: '5 questions · pass mark 80%',
+                onOpen: onModule,
+              },
+              lessons: [{ id: 'l1', title: 'A', detail: 'To do', onOpen: noop }],
+            },
+          ],
+        }}
+      />,
+    );
+    await fireEvent.press(screen.getByText('Module check'));
+    await fireEvent.press(screen.getByText('Final check'));
+    expect(onModule).toHaveBeenCalledTimes(1);
+    expect(onFinal).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Course check')).toBeTruthy();
+    await rerender(
+      <CourseScreen
+        view={{
+          ...base,
+          sections: [
+            {
+              title: 'Module one',
+              lessons: [{ id: 'l1', title: 'A', detail: 'To do', onOpen: noop }],
+            },
+          ],
+        }}
+      />,
+    );
+    expect(screen.queryByText('Course check')).toBeNull();
+    expect(screen.queryByText('Module check')).toBeNull();
+  });
+
+  it('FE-W221: a lesson with a check offers it under the finish button; one without is as before', async () => {
+    const onOpen = jest.fn();
+    const reading = {
+      kind: 'reading' as const,
+      title: 'Phenotyping',
+      body: 'Read this.',
+      minutes: null,
+      finished: null,
+      recording: false,
+      onFinish: noop,
+      notice: null,
+    };
+    const { rerender } = await render(
+      <LessonScreen
+        view={{
+          ...reading,
+          check: { title: 'Phenotyping check', detail: '3 questions · pass mark 80%', onOpen },
+        }}
+      />,
+    );
+    expect(screen.getByText('I have finished this lesson')).toBeTruthy();
+    expect(screen.getByText('Check yourself')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Phenotyping check'));
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    await rerender(<LessonScreen view={reading} />);
+    expect(screen.queryByText('3 questions · pass mark 80%')).toBeNull();
+  });
 });

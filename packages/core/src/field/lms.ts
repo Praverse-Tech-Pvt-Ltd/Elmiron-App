@@ -23,6 +23,10 @@ import { IsoDateSchema, IsoDateTimeSchema, UuidSchema } from '../shared/primitiv
  * `.ai-collab/constraints.md` forbids a score on the manager surface. Whether training
  * assessments are exempt is decision X2 (`docs/ai-platform/phase-a-recon.md`); until it is made,
  * `contract.test.ts` holds these schemas to it.
+ *
+ * Quizzes and their scores are in `quiz.ts` (`BE-W222`), on decision C27: a score is the rep's and the
+ * company admin's, never a manager's. They are kept out of THIS file so that holding these schemas to
+ * "no score" stays true.
  */
 
 export const COURSE_VERSION_STATUSES = ['draft', 'published', 'retired'] as const;

@@ -67,6 +67,9 @@ const backendWith = (over: Partial<LearningBackend>): LearningBackend => ({
   lesson: jest.fn(async () => Promise.resolve(null)),
   start: jest.fn(async () => Promise.reject(new Error('not expected'))),
   complete: jest.fn(async () => Promise.reject(new Error('not expected'))),
+  quiz: jest.fn(async () => Promise.resolve(null)),
+  answerQuiz: jest.fn(async () => Promise.reject(new Error('not expected'))),
+  lessonQuiz: jest.fn(async () => Promise.resolve(null)),
   videoUrl: jest.fn(async () => Promise.reject(new Error('not expected'))),
   ...over,
 });
