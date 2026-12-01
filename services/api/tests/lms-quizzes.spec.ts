@@ -237,7 +237,7 @@ describe.skipIf(!reachable)('BE-W222 — authoring and publishing a quiz', () =>
 
   it('a rep, a manager and another company write no quiz content', async () => {
     await inRolledBackTransaction(async (client) => {
-      const b = await publishedWithQuiz(client, world.users.admin);
+      const b = await draftWithQuiz(client, world.users.admin);
       for (const user of [world.users.puneMr, world.users.westManager, world.users.rivalAdmin]) {
         await asUser(client, user);
         expect(
