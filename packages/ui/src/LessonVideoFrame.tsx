@@ -52,7 +52,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  fill: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
+  /**
+   * Fills the 16:9 frame. The explicit `100%` width and height are not redundant with the four
+   * insets: on native, insets stretch a view, but in a browser the player is a `<video>`, a
+   * replaced element, and an absolutely positioned replaced element with `auto` size keeps its
+   * INTRINSIC size however its insets are set. A 960x540 clip then sat 960x540 inside a 343x193
+   * frame that clips it: the top-left corner of the picture (black for a clip that fades in) and
+   * none of the controls, which sit at the bottom edge — a black box on a phone's browser.
+   */
+  fill: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    width: '100%',
+    height: '100%',
+  },
   play: {
     width: tokens.target.primary,
     height: tokens.target.primary,
