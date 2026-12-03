@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { tokens } from '@fieldforce/ui-tokens';
+import type { DesignTokens } from '@fieldforce/ui-tokens';
 import { BodyText, Label, Secondary } from './Text';
 import { elevationStyle } from './depth';
 import { useT } from './i18n';
+import { makeStyles, useTheme } from './theme';
 
 /**
  * `FE-W133` — a setting the MR turns on or off: C4's row, title and detail on the left, the switch
@@ -34,7 +36,7 @@ const TRACK_WIDTH = 50;
 const TRACK_HEIGHT = 30;
 const THUMB = 24;
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -43,10 +45,10 @@ const styles = StyleSheet.create({
     paddingVertical: tokens.space.sm,
     paddingHorizontal: tokens.space.md,
     borderRadius: tokens.radius.card,
-    backgroundColor: tokens.color.surface,
-    ...elevationStyle('card'),
+    backgroundColor: theme.color.surface,
+    ...elevationStyle('card', theme.elevation),
   },
-  pressed: { backgroundColor: tokens.color.wash },
+  pressed: { backgroundColor: theme.color.wash },
   text: { flex: 1, gap: tokens.space.xxs },
   // `FE-W192`. The word sits BESIDE the track, on its line, not under it: under it, "On" read as a
   // caption for the next row's title, and it made the row a line taller than its text needed.
@@ -58,11 +60,11 @@ const styles = StyleSheet.create({
     padding: (TRACK_HEIGHT - THUMB) / 2,
     flexDirection: 'row',
   },
-  trackOn: { backgroundColor: tokens.color.accent, justifyContent: 'flex-end' },
+  trackOn: { backgroundColor: theme.color.accent, justifyContent: 'flex-end' },
   trackOff: {
-    backgroundColor: tokens.color.washPressed,
+    backgroundColor: theme.color.washPressed,
     borderWidth: 1,
-    borderColor: tokens.color.border,
+    borderColor: theme.color.border,
     justifyContent: 'flex-start',
     alignItems: 'center',
   },
@@ -70,7 +72,7 @@ const styles = StyleSheet.create({
     width: THUMB,
     height: THUMB,
     borderRadius: THUMB / 2,
-    backgroundColor: tokens.color.onAccent,
+    backgroundColor: theme.color.onAccent,
   },
   // The off thumb sits inside a 1pt edge, so it is 2pt smaller to keep the same gap.
   thumbOff: {
@@ -78,15 +80,18 @@ const styles = StyleSheet.create({
     height: THUMB - 2,
     borderRadius: (THUMB - 2) / 2,
     borderWidth: 1,
-    borderColor: tokens.color.border,
+    borderColor: theme.color.border,
   },
-});
+}));
 
 /** The track's style, exported so a test can assert on/off without reading pixels. */
-export const switchTrackStyle = (value: boolean): StyleProp<ViewStyle> => [
-  styles.track,
-  value ? styles.trackOn : styles.trackOff,
-];
+export const switchTrackStyle = (
+  value: boolean,
+  theme: DesignTokens = tokens,
+): StyleProp<ViewStyle> => {
+  const styles = useStyles.forTheme(theme);
+  return [styles.track, value ? styles.trackOn : styles.trackOff];
+};
 
 export const SwitchRow = ({
   title,
@@ -96,6 +101,8 @@ export const SwitchRow = ({
   disabled = false,
 }: SwitchRowProps): ReactNode => {
   const { t } = useT();
+  const theme = useTheme();
+  const styles = useStyles();
   return (
     <Pressable
       accessibilityRole="switch"
@@ -113,7 +120,7 @@ export const SwitchRow = ({
       </View>
       <View style={styles.control}>
         <Label muted>{value ? t('common.on') : t('common.off')}</Label>
-        <View style={switchTrackStyle(value)}>
+        <View style={switchTrackStyle(value, theme)}>
           <View style={[styles.thumb, value ? null : styles.thumbOff]} />
         </View>
       </View>

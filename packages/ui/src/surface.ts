@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import { tokens } from '@fieldforce/ui-tokens';
+import { useTheme } from './theme';
 
 /**
  * Which ground the text is sitting on.
@@ -30,11 +30,14 @@ export const SurfaceContext = createContext<Surface>('paper');
 /** The ink for the current surface. `muted` picks the secondary tone. */
 export const useSurfaceInk = (muted: boolean): string => {
   const surface = useContext(SurfaceContext);
+  const theme = useTheme();
   if (surface === 'hero' || surface === 'accent') {
     // §01 puts white on the ink hero at 16.25:1. There is no second tone on a hero
     // — a muted white is a grey on near-black, and Phase 1 bans a third grey — so
     // muted copy keeps the same white and steps down by size and weight instead.
-    return tokens.color.onAccent;
+    // Two names, not one: in dark the primary's label is dark ink on a mint fill (`onAccent`) while
+    // the hero's words stay light (`onHero`). In light both are white.
+    return surface === 'hero' ? theme.color.onHero : theme.color.onAccent;
   }
-  return muted ? tokens.color.textSecondary : tokens.color.textPrimary;
+  return muted ? theme.color.textSecondary : theme.color.textPrimary;
 };

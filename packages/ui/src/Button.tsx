@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, Text, View } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { fontFamilyFor, tokens } from '@fieldforce/ui-tokens';
+import type { DesignTokens } from '@fieldforce/ui-tokens';
 import { Secondary } from './Text';
 import { Icon } from './Icon';
 import type { IconName } from './Icon';
 import { elevationStyle } from './depth';
+import { makeStyles, useTheme } from './theme';
 
 /**
  * Phase 1 §05, the whole button.
@@ -65,7 +67,7 @@ export type ButtonProps = ButtonBase &
       }
   );
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   group: { gap: tokens.space.xs },
   // The ring lives on a wrapper that always reserves its 3px, transparent when
   // unfocused, so focus does not reflow the layout. §05: ring 3px, offset 3.
@@ -79,7 +81,7 @@ const styles = StyleSheet.create({
     // where they were, so the spacing between stacked buttons is unchanged. No reflow on focus.
     marginHorizontal: -6,
   },
-  ringFocused: { borderColor: tokens.color.accent },
+  ringFocused: { borderColor: theme.color.accent },
   base: {
     borderRadius: tokens.radius.control,
     paddingHorizontal: tokens.space.lg,
@@ -93,18 +95,18 @@ const styles = StyleSheet.create({
   // The glow does not change on press (§05: press darkens the fill, nothing more) and is dropped
   // when disabled, where a lifted button would contradict the reason line beneath it.
   primary: {
-    backgroundColor: tokens.color.accent,
+    backgroundColor: theme.color.accent,
     minHeight: tokens.target.primary,
-    ...elevationStyle('accent'),
+    ...elevationStyle('accent', theme.elevation),
   },
-  primaryPressed: { backgroundColor: tokens.color.accentPressed },
-  secondary: { backgroundColor: tokens.color.wash, minHeight: tokens.target.secondary },
-  secondaryPressed: { backgroundColor: tokens.color.washPressed },
+  primaryPressed: { backgroundColor: theme.color.accentPressed },
+  secondary: { backgroundColor: theme.color.wash, minHeight: tokens.target.secondary },
+  secondaryPressed: { backgroundColor: theme.color.washPressed },
   quiet: { backgroundColor: 'transparent', minHeight: tokens.target.secondary },
-  quietPressed: { backgroundColor: tokens.color.wash },
+  quietPressed: { backgroundColor: theme.color.wash },
   destructive: { backgroundColor: 'transparent', minHeight: tokens.target.secondary },
-  destructivePressed: { backgroundColor: tokens.color.criticalFill },
-  disabled: { opacity: 0.5, ...elevationStyle('flat') },
+  destructivePressed: { backgroundColor: theme.color.criticalFill },
+  disabled: { opacity: 0.5, ...elevationStyle('flat', theme.elevation) },
   label: {
     fontSize: tokens.typography.control.size,
     lineHeight: tokens.typography.control.lineHeight,
@@ -114,25 +116,11 @@ const styles = StyleSheet.create({
     // name makes the label wrap.
     textAlign: 'center',
   },
-  onAccent: { color: tokens.color.onAccent },
-  onWash: { color: tokens.color.textPrimary },
-  onQuiet: { color: tokens.color.accent },
-  onDestructive: { color: tokens.color.critical },
-});
-
-const FILL = {
-  primary: styles.primary,
-  secondary: styles.secondary,
-  quiet: styles.quiet,
-  destructive: styles.destructive,
-} as const;
-
-const PRESSED = {
-  primary: styles.primaryPressed,
-  secondary: styles.secondaryPressed,
-  quiet: styles.quietPressed,
-  destructive: styles.destructivePressed,
-} as const;
+  onAccent: { color: theme.color.onAccent },
+  onWash: { color: theme.color.textPrimary },
+  onQuiet: { color: theme.color.accent },
+  onDestructive: { color: theme.color.critical },
+}));
 
 /**
  * The resolved style for a variant in a given state, as a function rather than
@@ -144,23 +132,35 @@ const PRESSED = {
  * driven by the responder system, which a test cannot flip without simulating a
  * touch stream. Pulling it out here makes "pressed primary is #2F5233" a claim the
  * suite can check directly, on the same code path the component renders through.
+ *
+ * `theme` is the active theme's tokens; left out it is the light set, which is what a caller
+ * outside a theme (a test) wants.
  */
 export const buttonStyle = (
   variant: ButtonVariant,
   state: { readonly pressed: boolean; readonly disabled: boolean },
-): StyleProp<ViewStyle> => [
-  styles.base,
-  FILL[variant],
-  state.pressed ? PRESSED[variant] : null,
-  state.disabled ? styles.disabled : null,
-];
-
-const INK = {
-  primary: styles.onAccent,
-  secondary: styles.onWash,
-  quiet: styles.onQuiet,
-  destructive: styles.onDestructive,
-} as const;
+  theme: DesignTokens = tokens,
+): StyleProp<ViewStyle> => {
+  const styles = useStyles.forTheme(theme);
+  const fill = {
+    primary: styles.primary,
+    secondary: styles.secondary,
+    quiet: styles.quiet,
+    destructive: styles.destructive,
+  }[variant];
+  const pressed = {
+    primary: styles.primaryPressed,
+    secondary: styles.secondaryPressed,
+    quiet: styles.quietPressed,
+    destructive: styles.destructivePressed,
+  }[variant];
+  return [
+    styles.base,
+    fill,
+    state.pressed ? pressed : null,
+    state.disabled ? styles.disabled : null,
+  ];
+};
 
 export const Button = ({
   label,
@@ -172,6 +172,14 @@ export const Button = ({
   icon,
   note,
 }: ButtonProps): ReactNode => {
+  const theme = useTheme();
+  const styles = useStyles();
+  const ink = {
+    primary: styles.onAccent,
+    secondary: styles.onWash,
+    quiet: styles.onQuiet,
+    destructive: styles.onDestructive,
+  }[variant];
   const [focused, setFocused] = useState(false);
   const inert = disabled || loading;
 
@@ -205,31 +213,29 @@ export const Button = ({
             setFocused(true);
           }}
           onPress={onPress}
-          style={({ pressed }) => buttonStyle(variant, { pressed, disabled })}
+          style={({ pressed }) => buttonStyle(variant, { pressed, disabled }, theme)}
         >
           {loading ? (
             <ActivityIndicator
-              color={variant === 'primary' ? tokens.color.onAccent : tokens.color.accent}
+              color={variant === 'primary' ? theme.color.onAccent : theme.color.accent}
               size="small"
             />
           ) : icon === undefined ? null : (
             <Icon
               color={
                 variant === 'primary'
-                  ? tokens.color.onAccent
+                  ? theme.color.onAccent
                   : variant === 'destructive'
-                    ? tokens.color.critical
+                    ? theme.color.critical
                     : variant === 'quiet'
-                      ? tokens.color.accent
-                      : tokens.color.textPrimary
+                      ? theme.color.accent
+                      : theme.color.textPrimary
               }
               name={icon}
               size={24}
             />
           )}
-          <Text style={[styles.label, INK[variant]]}>
-            {loading ? (loadingLabel ?? label) : label}
-          </Text>
+          <Text style={[styles.label, ink]}>{loading ? (loadingLabel ?? label) : label}</Text>
         </Pressable>
       </View>
       {/*

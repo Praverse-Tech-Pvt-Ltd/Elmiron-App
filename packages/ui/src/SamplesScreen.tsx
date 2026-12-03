@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { tokens } from '@fieldforce/ui-tokens';
 import { Banner } from './Banner';
 import { BodyText, Figure, Label, Secondary, Title } from './Text';
@@ -11,6 +11,7 @@ import { Spinner } from './Spinner';
 import { Stepper } from './Stepper';
 import { TextField } from './TextField';
 import { useT } from './i18n';
+import { makeStyles } from './theme';
 import type { TextKey } from './i18n';
 
 /**
@@ -118,19 +119,19 @@ const KIND_OPTIONS: readonly { readonly value: SampleLineKind; readonly label: T
   { value: 'input', label: 'samples.kindInput' },
 ];
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   head: { gap: tokens.space.xxs },
   lines: { gap: tokens.space.md },
   meter: { flexDirection: 'row', alignItems: 'baseline', gap: tokens.space.sm },
   track: {
     height: tokens.space.sm,
     borderRadius: tokens.radius.sm,
-    backgroundColor: tokens.color.wash,
+    backgroundColor: theme.color.wash,
     overflow: 'hidden',
   },
-  fill: { height: '100%', backgroundColor: tokens.color.accent },
+  fill: { height: '100%', backgroundColor: theme.color.accent },
   foot: { gap: tokens.space.sm },
-});
+}));
 
 /** Clamped, because a server that reports 13 of 12 must not draw past the track. */
 const fillWidth = (cap: SamplesCap): `${number}%` => {
@@ -157,6 +158,7 @@ export const SamplesScreen = ({
   onBack,
 }: SamplesScreenProps): ReactNode => {
   const { t } = useT();
+  const styles = useStyles();
   const back = onBack === undefined ? {} : { onBack };
   if (failure !== null) {
     return (

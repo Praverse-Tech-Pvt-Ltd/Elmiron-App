@@ -1,9 +1,10 @@
 import { Children, Fragment, isValidElement } from 'react';
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { tokens } from '@fieldforce/ui-tokens';
 import { ListGroupContext } from './ListRow';
 import { elevationStyle } from './depth';
+import { makeStyles } from './theme';
 
 /**
  * Celadon's list: one white, rounded card holding every row of a list, with a hairline between rows,
@@ -16,17 +17,18 @@ export interface ListGroupProps {
   readonly children: ReactNode;
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   group: {
-    backgroundColor: tokens.color.surface,
+    backgroundColor: theme.color.surface,
     borderRadius: tokens.radius.card,
     overflow: 'hidden',
-    ...elevationStyle('card'),
+    ...elevationStyle('card', theme.elevation),
   },
-  rule: { height: 1, backgroundColor: tokens.color.hairline },
-});
+  rule: { height: 1, backgroundColor: theme.color.hairline },
+}));
 
 export const ListGroup = ({ children }: ListGroupProps): ReactNode => {
+  const styles = useStyles();
   const rows = Children.toArray(children);
   return (
     <View style={styles.group}>

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { tokens } from '@fieldforce/ui-tokens';
 import { Button } from './Button';
 import { Banner } from './Banner';
@@ -7,6 +7,7 @@ import { Card } from './Card';
 import { Spinner } from './Spinner';
 import { BodyText, Figure, Label, Secondary, Title } from './Text';
 import { t, useLanguage } from './i18n';
+import { makeStyles } from './theme';
 
 /**
  * FE-D17 — the feedback on one AI Doctor practice session.
@@ -65,7 +66,7 @@ export interface PracticeAnalysisScreenProps {
 export const practiceAiNote = (): string => t('practice.aiNote');
 export const practiceVisibilityNote = (): string => t('practice.visibilityNote');
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   stack: { gap: tokens.space.md },
   group: { gap: tokens.space.xs },
   overall: { flexDirection: 'row', alignItems: 'baseline', gap: tokens.space.sm },
@@ -75,11 +76,11 @@ const styles = StyleSheet.create({
     gap: tokens.space.sm,
     paddingVertical: tokens.space.xs,
     borderBottomWidth: 1,
-    borderBottomColor: tokens.color.border,
+    borderBottomColor: theme.color.border,
   },
   // `FE-W179`. The area's name takes the room and wraps; its score keeps its width.
   dimensionName: { flex: 1 },
-});
+}));
 
 const Findings = ({
   heading,
@@ -87,8 +88,9 @@ const Findings = ({
 }: {
   heading: string;
   rows: readonly PracticeFindingRow[];
-}): ReactNode =>
-  rows.length === 0 ? null : (
+}): ReactNode => {
+  const styles = useStyles();
+  return rows.length === 0 ? null : (
     <View style={styles.group}>
       {/* `FE-W178`. A section header: muted 13.5, as the designs draw every one. */}
       <Label muted>{heading}</Label>
@@ -104,6 +106,7 @@ const Findings = ({
       ))}
     </View>
   );
+};
 
 export const PracticeAnalysisScreen = ({
   sample,
@@ -121,6 +124,7 @@ export const PracticeAnalysisScreen = ({
   failure = null,
 }: PracticeAnalysisScreenProps): ReactNode => {
   useLanguage();
+  const styles = useStyles();
   if (failure !== null) {
     return <Banner detail={failure.detail} title={failure.title} tone="critical" />;
   }

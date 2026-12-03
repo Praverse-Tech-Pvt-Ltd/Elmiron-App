@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, TextInput, View } from 'react-native';
 import { fontFamilyFor, tokens } from '@fieldforce/ui-tokens';
 import { Label, Secondary } from './Text';
 import { Icon } from './Icon';
 import type { IconName } from './Icon';
 import { useT } from './i18n';
+import { makeStyles, useTheme } from './theme';
 
 /**
  * Phase 1 §05: 60pt, a 19pt value, and a label that is always visible.
@@ -51,34 +52,34 @@ export interface TextFieldProps {
   readonly icon?: IconName;
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   lead: { marginRight: 10 },
   group: { gap: tokens.space.xs },
   field: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: tokens.color.border,
+    borderColor: theme.color.border,
     borderRadius: tokens.radius.control,
     paddingHorizontal: tokens.space.md,
-    backgroundColor: tokens.color.surface,
+    backgroundColor: theme.color.surface,
     minHeight: tokens.target.primary,
   },
   // Focus thickens the same edge rather than adding a ring outside it, so the
   // field does not shift the layout of a form when the keyboard opens. The two extra points of
   // edge are taken back out of the padding, or the value would jump sideways on focus.
   focused: {
-    borderColor: tokens.color.accent,
+    borderColor: theme.color.accent,
     borderWidth: 3,
     paddingHorizontal: tokens.space.md - 2,
   },
   multiline: { alignItems: 'flex-start', minHeight: tokens.target.primary * 2 },
   multilineInput: { textAlignVertical: 'top', minHeight: tokens.target.primary * 2 - 2 },
-  errored: { borderColor: tokens.color.critical },
-  disabled: { backgroundColor: tokens.color.wash, opacity: 0.7 },
+  errored: { borderColor: theme.color.critical },
+  disabled: { backgroundColor: theme.color.wash, opacity: 0.7 },
   input: {
     flex: 1,
-    color: tokens.color.textPrimary,
+    color: theme.color.textPrimary,
     fontSize: tokens.typography.value.size,
     fontFamily: fontFamilyFor(tokens.typography.value.weight),
     lineHeight: tokens.typography.value.lineHeight,
@@ -93,18 +94,18 @@ const styles = StyleSheet.create({
     borderRadius: tokens.radius.pill,
   },
   // `FE-W184`. §05: a press darkens the fill — it never fades. This faded the ✕ to half.
-  clearPressed: { backgroundColor: tokens.color.wash },
-  clearGlyph: { fontSize: 18, color: tokens.color.textSecondary },
+  clearPressed: { backgroundColor: theme.color.wash },
+  clearGlyph: { fontSize: 18, color: theme.color.textSecondary },
   // `FE-W178`. The correction is a sentence, in the same slot as the help line, so it is set at
   // the same prose step; the label weight keeps it a step firmer than the help it replaces.
   error: {
-    color: tokens.color.critical,
+    color: theme.color.critical,
     fontSize: tokens.typography.secondary.size,
     lineHeight: tokens.typography.secondary.lineHeight,
     fontWeight: tokens.typography.label.weight,
     fontFamily: fontFamilyFor(tokens.typography.label.weight),
   },
-});
+}));
 
 export const TextField = ({
   label,
@@ -122,6 +123,8 @@ export const TextField = ({
   icon,
 }: TextFieldProps): ReactNode => {
   const { t } = useT();
+  const theme = useTheme();
+  const styles = useStyles();
   const [focused, setFocused] = useState(false);
 
   return (
@@ -148,7 +151,7 @@ export const TextField = ({
       >
         {icon === undefined ? null : (
           <View style={styles.lead}>
-            <Icon color={tokens.color.textSecondary} name={icon} size={24} />
+            <Icon color={theme.color.textSecondary} name={icon} size={24} />
           </View>
         )}
         <TextInput

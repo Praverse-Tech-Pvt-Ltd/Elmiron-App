@@ -1,7 +1,15 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useRouter } from 'expo-router';
-import { Banner, Button, Label, Screen, SettingsScreen, useT } from '@fieldforce/ui';
+import {
+  Banner,
+  Button,
+  Label,
+  Screen,
+  SettingsScreen,
+  useT,
+  useThemePreference,
+} from '@fieldforce/ui';
 import {
   assistantEnabled,
   practiceEnabled,
@@ -17,6 +25,7 @@ import { onDataPrefsChanged, readDataPrefs } from '../../src/settings/data-prefs
 import type { DataPrefs } from '../../src/settings/data-prefs';
 import { signedInWho } from '../../src/settings/signed-in';
 import { chooseAppLanguage } from '../../src/settings/language-pref';
+import { chooseAppTheme } from '../../src/settings/theme-pref';
 import {
   queueUnreadable,
   loadQueueState,
@@ -55,11 +64,15 @@ export default function Me(): ReactNode {
       stop();
     };
   }, []);
+  // Subscribed: choosing a look below repaints this screen, the "In use" row included.
+  const themePreference = useThemePreference();
   const who = signedInWho(session?.user);
   const version = readAppVersion();
   const [signOutFailed, setSignOutFailed] = useState(false);
   /** `FE-W142`. The language took effect but the phone could not keep it; it lasts until restart. */
   const [languageUnsaved, setLanguageUnsaved] = useState(false);
+  /** The look took effect but the phone could not keep it; it lasts until restart, then Light. */
+  const [themeUnsaved, setThemeUnsaved] = useState(false);
   /**
    * MR-49 / `FE-W61`. What this MR has not sent, read BEFORE they sign out. Their queue now
    * stays under their account when they do; this is where they are told so, rather than the
@@ -146,6 +159,13 @@ export default function Me(): ReactNode {
                 setLanguageUnsaved(outcome === 'unsaved');
               });
             },
+            // Every look is always on offer, so there is no refusal to handle: an unsaved choice is
+            // said, under the rows, as the language's is.
+            onChooseTheme: (preference) => {
+              void chooseAppTheme(preference).then((outcome) => {
+                setThemeUnsaved(outcome === 'unsaved');
+              });
+            },
             // FE-D15 / W2-G A. Only with the assistant flag on; off, the row does not exist.
             ...(assistantEnabled
               ? {
@@ -187,7 +207,7 @@ export default function Me(): ReactNode {
                 }
               : {}),
           },
-          { dataPrefs },
+          { dataPrefs, theme: themePreference },
         )}
       />
 
@@ -203,6 +223,10 @@ export default function Me(): ReactNode {
           title={t('me.languageUnsaved')}
           detail={t('me.languageUnsavedDetail')}
         />
+      ) : null}
+
+      {themeUnsaved ? (
+        <Banner tone="attention" title={t('me.themeUnsaved')} detail={t('me.themeUnsavedDetail')} />
       ) : null}
 
       {unsentWarning === null ? null : (

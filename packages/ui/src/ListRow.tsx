@@ -1,12 +1,13 @@
 import { createContext, useContext } from 'react';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { tokens } from '@fieldforce/ui-tokens';
 import { Heading, Secondary } from './Text';
 import { Icon } from './Icon';
 import type { IconName } from './Icon';
 import { IconTile } from './IconTile';
 import { elevationStyle } from './depth';
+import { makeStyles, useTheme } from './theme';
 
 /**
  * The plain row: a title, an optional detail, an optional press — and, as Celadon draws it, an optional
@@ -42,7 +43,7 @@ export interface ListRowProps {
 /** True inside a `ListGroup`, whose one card the rows then share. */
 export const ListGroupContext = createContext(false);
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   base: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -54,14 +55,14 @@ const styles = StyleSheet.create({
   // Alone: the row is its own card, with the one-layer edge `ListItem` has.
   card: {
     borderRadius: tokens.radius.card,
-    backgroundColor: tokens.color.surface,
-    ...elevationStyle('hairline'),
+    backgroundColor: theme.color.surface,
+    ...elevationStyle('hairline', theme.elevation),
   },
   words: { flex: 1, gap: tokens.space.xxs },
   // §05: press darkens the fill. It never fades and never scales.
-  pressed: { backgroundColor: tokens.color.wash },
+  pressed: { backgroundColor: theme.color.wash },
   end: { alignItems: 'flex-end', gap: tokens.space.xs },
-});
+}));
 
 export const ListRow = ({
   title,
@@ -74,6 +75,8 @@ export const ListRow = ({
   iconMuted = false,
   children,
 }: ListRowProps): ReactNode => {
+  const theme = useTheme();
+  const styles = useStyles();
   const grouped = useContext(ListGroupContext);
   const showChevron = chevron ?? (onPress !== undefined && trailing === undefined);
   const body = (
@@ -86,7 +89,7 @@ export const ListRow = ({
         {children}
       </View>
       {trailing === undefined ? null : <View style={styles.end}>{trailing}</View>}
-      {showChevron ? <Icon color={tokens.color.textSecondary} name="chev" size={16} small /> : null}
+      {showChevron ? <Icon color={theme.color.textSecondary} name="chev" size={16} small /> : null}
     </>
   );
 

@@ -1,6 +1,8 @@
 import type { SettingRow } from '@fieldforce/ui';
 import { LANGUAGES, languageStore, t } from '@fieldforce/ui/i18n';
 import type { Language } from '@fieldforce/ui/i18n';
+import { THEME_PREFERENCES } from '@fieldforce/ui/theme';
+import type { ThemePreference } from '@fieldforce/ui/theme';
 import type { DataPrefs } from './data-prefs';
 
 /**
@@ -48,6 +50,8 @@ export interface SettingsNavigation {
   readonly onOpenLiveTracking?: () => void;
   /** `FE-W142`. Switch the app to a language whose catalogue is complete, and keep it. */
   readonly onChooseLanguage: (language: Language) => void;
+  /** Switch the app's look — System default, Light or Dark — and keep it. */
+  readonly onChooseTheme: (preference: ThemePreference) => void;
 }
 
 /**
@@ -86,6 +90,40 @@ const languageRows = (nav: SettingsNavigation): SettingRow[] =>
   });
 
 /**
+ * Appearance — one row per look, in the order the rep reads them: follow the phone, light, dark.
+ *
+ * The one in use is `chosen` (drawn as one, not pressable, since pressing it would change nothing); the
+ * others switch the app at once. **Every look is always on offer**: unlike a language there is no
+ * translator's file that can be half done, so nothing here is ever `not-yet`. The default is Light.
+ */
+const themeLabel = (preference: ThemePreference): { title: string; detail: string } => {
+  switch (preference) {
+    case 'system':
+      return { title: t('settings.themeSystem'), detail: t('settings.themeSystemDetail') };
+    case 'light':
+      return { title: t('settings.themeLight'), detail: '' };
+    case 'dark':
+      return { title: t('settings.themeDark'), detail: '' };
+  }
+};
+
+const themeRows = (nav: SettingsNavigation, current: ThemePreference): SettingRow[] =>
+  THEME_PREFERENCES.map((preference) => {
+    const { title, detail } = themeLabel(preference);
+    const id = `theme-${preference}`;
+    if (preference === current) return { id, title, detail, state: 'chosen' };
+    return {
+      id,
+      title,
+      detail,
+      state: 'available',
+      onPress: () => {
+        nav.onChooseTheme(preference);
+      },
+    };
+  });
+
+/**
  * `FE-W192`. What a row's setting is set to, in words, or nothing while it is still being read off
  * the phone — a row never shows a guessed position, as `DataSettingsScreen` never draws a guessed
  * switch.
@@ -96,7 +134,11 @@ const onOff = (value: boolean | undefined): { value?: string } =>
 export const settingsGroups = (
   nav: SettingsNavigation,
   /** `FE-W192`. The two "Your data" switches as this phone has them; absent until read. */
-  state: { readonly dataPrefs?: DataPrefs | null } = {},
+  state: {
+    readonly dataPrefs?: DataPrefs | null;
+    /** The look in force, so its row reads "In use". Light when the caller has not said. */
+    readonly theme?: ThemePreference;
+  } = {},
 ): readonly { heading: string; rows: readonly SettingRow[] }[] => [
   {
     heading: t('settings.groupWork'),
@@ -184,6 +226,10 @@ export const settingsGroups = (
         ...onOff(state.dataPrefs?.warnOverMonthly),
       },
     ],
+  },
+  {
+    heading: t('settings.groupAppearance'),
+    rows: themeRows(nav, state.theme ?? 'light'),
   },
   {
     heading: t('settings.groupLanguage'),

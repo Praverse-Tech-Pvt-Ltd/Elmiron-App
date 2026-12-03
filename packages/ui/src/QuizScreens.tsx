@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { tokens } from '@fieldforce/ui-tokens';
 import { Banner } from './Banner';
 import { BodyText, Eyebrow, Heading, Secondary, Title } from './Text';
@@ -12,6 +12,7 @@ import { ListRow } from './ListRow';
 import { ProgressSegments } from './ProgressSegments';
 import { Spinner } from './Spinner';
 import { useT } from './i18n';
+import { makeStyles, useTheme } from './theme';
 
 /**
  * `FE-W221` — a quiz: a short check at the end of a lesson, a module, or the course. One question at a
@@ -29,7 +30,7 @@ import { useT } from './i18n';
  * both say so, and nothing here is ever drawn on a manager's screen.
  */
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   head: { gap: tokens.space.xs },
   stack: { gap: tokens.space.md },
   options: { gap: tokens.space.sm },
@@ -42,28 +43,28 @@ const styles = StyleSheet.create({
     minHeight: tokens.target.secondary,
     borderRadius: tokens.radius.card,
     borderWidth: 2,
-    borderColor: tokens.color.wash,
-    backgroundColor: tokens.color.surface,
+    borderColor: theme.color.wash,
+    backgroundColor: theme.color.surface,
   },
-  optionSelected: { borderColor: tokens.color.accent },
-  optionRight: { borderColor: tokens.color.success, backgroundColor: tokens.color.successFill },
-  optionWrong: { borderColor: tokens.color.critical, backgroundColor: tokens.color.criticalFill },
+  optionSelected: { borderColor: theme.color.accent },
+  optionRight: { borderColor: theme.color.success, backgroundColor: theme.color.successFill },
+  optionWrong: { borderColor: theme.color.critical, backgroundColor: theme.color.criticalFill },
   optionDim: { opacity: 0.6 },
   mark: {
     width: 22,
     height: 22,
     borderRadius: 11,
     borderWidth: 2,
-    borderColor: tokens.color.textSecondary,
+    borderColor: theme.color.textSecondary,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  markOn: { borderColor: tokens.color.accent },
-  markDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: tokens.color.accent },
+  markOn: { borderColor: theme.color.accent },
+  markDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: theme.color.accent },
   words: { flex: 1, gap: tokens.space.xxs },
   foot: { gap: tokens.space.sm, paddingTop: tokens.space.sm },
   section: { gap: tokens.space.xs, paddingTop: tokens.space.sm },
-});
+}));
 
 type Failure =
   | { readonly kind: 'offline'; readonly onRetry: () => void }
@@ -137,6 +138,8 @@ export type QuizView =
 
 const OptionRow = ({ option }: { readonly option: QuizOptionView }): ReactNode => {
   const { t } = useT();
+  const theme = useTheme();
+  const styles = useStyles();
   const word =
     option.state === 'right'
       ? t('learning.quizOptionRight')
@@ -164,9 +167,9 @@ const OptionRow = ({ option }: { readonly option: QuizOptionView }): ReactNode =
       ]}
     >
       {option.state === 'right' ? (
-        <Icon color={tokens.color.success} name="tick" size={22} />
+        <Icon color={theme.color.success} name="tick" size={22} />
       ) : option.state === 'wrong' ? (
-        <Icon color={tokens.color.critical} name="x" size={22} />
+        <Icon color={theme.color.critical} name="x" size={22} />
       ) : (
         <View style={[styles.mark, option.state === 'selected' ? styles.markOn : null]}>
           {option.state === 'selected' ? <View style={styles.markDot} /> : null}
@@ -182,6 +185,7 @@ const OptionRow = ({ option }: { readonly option: QuizOptionView }): ReactNode =
 
 export const QuizScreen = ({ view }: { readonly view: QuizView }): ReactNode => {
   const { t } = useT();
+  const styles = useStyles();
   switch (view.kind) {
     case 'loading':
       return <Spinner label={t('learning.quizLoading')} />;

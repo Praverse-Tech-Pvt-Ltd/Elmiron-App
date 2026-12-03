@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { tokens, withAlpha } from '@fieldforce/ui-tokens';
 import { ContourMotif } from './ContourMotif';
 import { SurfaceContext } from './surface';
 import { elevationStyle } from './depth';
+import { makeStyles, useTheme } from './theme';
 
 /**
  * Phase 1 §05: 20px radius, shadow rather than an outline, one dark hero per
@@ -33,72 +34,72 @@ export interface CardProps {
   readonly onPress?: () => void;
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   base: {
     borderRadius: tokens.radius.card,
     padding: tokens.space.md,
     gap: tokens.space.xs,
-    backgroundColor: tokens.color.surface,
+    backgroundColor: theme.color.surface,
     // FE-W101. B1's card shadow, layer for layer: a 1pt contact line and a deep, soft pool pulled
     // in under the card, so a stack of cards reads as paper resting on paper rather than as
     // material elevation. It replaces a single grey `elevation: 2` and a literal shadow colour.
-    ...elevationStyle('card'),
+    ...elevationStyle('card', theme.elevation),
   },
   // B1's hero: more room inside (20 × 24), a little more between its lines, and the deeper shadow
   // the design gives the one dark card on the screen.
   hero: {
-    backgroundColor: tokens.color.hero,
+    backgroundColor: theme.color.hero,
     // Celadon: a 150-degree gradient from the lit corner to the deep one, with the contour lines
     // drawn over it (below). `backgroundColor` stays as the fallback where a gradient cannot draw.
-    experimental_backgroundImage: `linear-gradient(150deg, ${tokens.color.heroLight}, ${tokens.color.heroDeep})`,
+    experimental_backgroundImage: `linear-gradient(150deg, ${theme.color.heroLight}, ${theme.color.heroDeep})`,
     // The contour rings run off the card's edge on purpose.
     overflow: 'hidden',
     padding: tokens.space.md + tokens.space.xs,
     gap: tokens.space.sm,
-    ...elevationStyle('raised'),
+    ...elevationStyle('raised', theme.elevation),
   },
   offline: {
-    backgroundColor: tokens.color.offlineFill,
+    backgroundColor: theme.color.offlineFill,
     borderWidth: 1,
     borderStyle: 'dashed',
-    borderColor: tokens.color.offlineEdge,
+    borderColor: theme.color.offlineEdge,
     // A saved-here card is not raised — it is waiting, not arriving.
     shadowOpacity: 0,
-    ...elevationStyle('flat'),
+    ...elevationStyle('flat', theme.elevation),
   },
   quiet: {
-    backgroundColor: tokens.color.background,
+    backgroundColor: theme.color.background,
     borderWidth: 1,
-    borderColor: tokens.color.hairline,
+    borderColor: theme.color.hairline,
     shadowOpacity: 0,
-    ...elevationStyle('flat'),
+    ...elevationStyle('flat', theme.elevation),
   },
-  pressedDefault: { backgroundColor: tokens.color.wash },
+  pressedDefault: { backgroundColor: theme.color.wash },
   // Pressed: the whole card goes to the deep end of the gradient, so the press still darkens the fill.
   pressedHero: {
-    backgroundColor: tokens.color.heroDeep,
-    experimental_backgroundImage: `linear-gradient(150deg, ${tokens.color.heroDeep}, ${tokens.color.heroDeep})`,
+    backgroundColor: theme.color.heroDeep,
+    experimental_backgroundImage: `linear-gradient(150deg, ${theme.color.heroDeep}, ${theme.color.heroDeep})`,
   },
-  pressedOffline: { backgroundColor: tokens.color.washPressed },
-});
-
-const FILL = {
-  default: null,
-  hero: styles.hero,
-  offline: styles.offline,
-  quiet: styles.quiet,
-} as const;
-const PRESSED = {
-  default: styles.pressedDefault,
-  hero: styles.pressedHero,
-  offline: styles.pressedOffline,
-  quiet: styles.pressedOffline,
-} as const;
-
-/** The hero's contour lines: mint at 28%, the approved design's own tint. */
-const CONTOUR = withAlpha(tokens.color.mint, 0.28);
+  pressedOffline: { backgroundColor: theme.color.washPressed },
+}));
 
 export const Card = ({ children, tone = 'default', onPress }: CardProps): ReactNode => {
+  const theme = useTheme();
+  const styles = useStyles();
+  const FILL = {
+    default: null,
+    hero: styles.hero,
+    offline: styles.offline,
+    quiet: styles.quiet,
+  } as const;
+  const PRESSED = {
+    default: styles.pressedDefault,
+    hero: styles.pressedHero,
+    offline: styles.pressedOffline,
+    quiet: styles.pressedOffline,
+  } as const;
+  /** The hero's contour lines: mint at 28%, the approved design's own tint. */
+  const CONTOUR = withAlpha(theme.color.mint, 0.28);
   const body = (
     <SurfaceContext.Provider value={tone === 'hero' ? 'hero' : 'paper'}>
       {tone === 'hero' ? (

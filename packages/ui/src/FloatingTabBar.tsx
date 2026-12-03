@@ -7,6 +7,7 @@ import { Icon } from './Icon';
 import type { IconName } from './Icon';
 import { elevationStyle } from './depth';
 import { MAX_FONT_SCALE } from './Text';
+import { makeStyles, useTheme } from './theme';
 
 /**
  * Celadon's navigation: a floating pill, not a bar across the bottom.
@@ -66,19 +67,19 @@ const ROUTE_ICON: Readonly<Record<string, IconName>> = {
   me: 'user',
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   // The page ground behind the pill, so the gap around it is the page and not the navigator's own.
-  wrap: { backgroundColor: tokens.color.background, paddingHorizontal: tokens.space.md },
+  wrap: { backgroundColor: theme.color.background, paddingHorizontal: tokens.space.md },
   pill: {
     height: 68,
     borderRadius: 30,
-    backgroundColor: tokens.color.surface,
+    backgroundColor: theme.color.surface,
     borderWidth: 1,
-    borderColor: tokens.color.hairline,
+    borderColor: theme.color.hairline,
     padding: 6,
     gap: 4,
     flexDirection: 'row',
-    ...elevationStyle('floating'),
+    ...elevationStyle('floating', theme.elevation),
   },
   tab: {
     flex: 1,
@@ -88,22 +89,24 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: tokens.space.sm,
   },
-  active: { flex: 1.6, backgroundColor: tokens.color.successFill },
-  pressed: { backgroundColor: tokens.color.wash },
+  active: { flex: 1.6, backgroundColor: theme.color.successFill },
+  pressed: { backgroundColor: theme.color.wash },
   label: {
     fontSize: 14,
     lineHeight: 18,
     fontWeight: '600',
     fontFamily: fontFamilyFor('600'),
-    color: tokens.color.accent,
+    color: theme.color.accent,
   },
-});
+}));
 
 export const FloatingTabBar = ({
   state,
   descriptors,
   navigation,
 }: FloatingTabBarProps): ReactNode => {
+  const theme = useTheme();
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.wrap, { paddingBottom: tokens.space.md + insets.bottom }]}>
@@ -141,7 +144,7 @@ export const FloatingTabBar = ({
               ]}
             >
               <Icon
-                color={focused ? tokens.color.accent : tokens.color.textSecondary}
+                color={focused ? theme.color.accent : theme.color.textSecondary}
                 name={icon}
                 size={24}
               />

@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { tokens } from '@fieldforce/ui-tokens';
 import { Heading, Secondary } from './Text';
-import { StatusGlyph, STATUS_FILL } from './StatusGlyph';
+import { StatusGlyph, statusFills } from './StatusGlyph';
 import type { StatusKind } from './StatusGlyph';
 import { elevationStyle } from './depth';
+import { makeStyles, useTheme } from './theme';
 
 /**
  * FE-W101. An empty list, said as a designed state rather than as a stray grey line.
@@ -35,15 +36,15 @@ export interface EmptyStateProps {
 
 const WELL = 40;
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   box: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: tokens.space.md,
     padding: tokens.space.md,
     borderRadius: tokens.radius.card,
-    backgroundColor: tokens.color.surface,
-    ...elevationStyle('card'),
+    backgroundColor: theme.color.surface,
+    ...elevationStyle('card', theme.elevation),
   },
   well: {
     width: WELL,
@@ -60,31 +61,39 @@ const styles = StyleSheet.create({
     marginTop: -3,
     borderRightWidth: 2.4,
     borderBottomWidth: 2.4,
-    borderColor: tokens.color.success,
+    borderColor: theme.color.success,
     transform: [{ rotate: '45deg' }],
   },
-});
+}));
 
-const Mark = ({ kind }: { readonly kind: EmptyStateKind }): ReactNode =>
-  kind === 'success' ? <View style={styles.tick} /> : <StatusGlyph kind={kind} large />;
+const Mark = ({ kind }: { readonly kind: EmptyStateKind }): ReactNode => {
+  const styles = useStyles();
+  return kind === 'success' ? <View style={styles.tick} /> : <StatusGlyph kind={kind} large />;
+};
 
-export const EmptyState = ({ title, detail, kind = 'neutral' }: EmptyStateProps): ReactNode => (
-  <View style={styles.box}>
-    <View
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      style={[
-        styles.well,
-        // `neutral`'s own fill is the card, which would leave the mark floating; the wash gives it
-        // the same tinted well every other kind has.
-        { backgroundColor: kind === 'neutral' ? tokens.color.wash : STATUS_FILL[kind] },
-      ]}
-    >
-      <Mark kind={kind} />
+export const EmptyState = ({ title, detail, kind = 'neutral' }: EmptyStateProps): ReactNode => {
+  const theme = useTheme();
+  const styles = useStyles();
+  return (
+    <View style={styles.box}>
+      <View
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={[
+          styles.well,
+          // `neutral`'s own fill is the card, which would leave the mark floating; the wash gives it
+          // the same tinted well every other kind has.
+          {
+            backgroundColor: kind === 'neutral' ? theme.color.wash : statusFills(theme)[kind],
+          },
+        ]}
+      >
+        <Mark kind={kind} />
+      </View>
+      <View style={styles.words}>
+        <Heading>{title}</Heading>
+        {detail === undefined ? null : <Secondary>{detail}</Secondary>}
+      </View>
     </View>
-    <View style={styles.words}>
-      <Heading>{title}</Heading>
-      {detail === undefined ? null : <Secondary>{detail}</Secondary>}
-    </View>
-  </View>
-);
+  );
+};

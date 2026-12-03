@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, Pressable, Text } from 'react-native';
 import { fontFamilyFor, tokens } from '@fieldforce/ui-tokens';
+import { makeStyles, useTheme } from './theme';
 
 /**
  * A 52pt square control. Phase 1 §05: "always has a text label somewhere on
@@ -27,28 +28,29 @@ export interface IconButtonProps {
   readonly loading?: boolean;
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   base: {
     width: tokens.target.secondary,
     height: tokens.target.secondary,
     borderRadius: tokens.radius.control,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: tokens.color.wash,
+    backgroundColor: theme.color.wash,
   },
-  pressed: { backgroundColor: tokens.color.washPressed },
-  active: { backgroundColor: tokens.color.accent },
-  activePressed: { backgroundColor: tokens.color.accentPressed },
+  pressed: { backgroundColor: theme.color.washPressed },
+  active: { backgroundColor: theme.color.accent },
+  activePressed: { backgroundColor: theme.color.accentPressed },
   disabled: { opacity: 0.5 },
   glyph: {
     fontSize: tokens.typography.control.size,
     lineHeight: tokens.typography.control.lineHeight,
     fontWeight: tokens.typography.control.weight,
     fontFamily: fontFamilyFor(tokens.typography.control.weight),
-    color: tokens.color.textPrimary,
+    color: theme.color.textPrimary,
   },
-  glyphActive: { color: tokens.color.onAccent },
-});
+  // On the accent fill, so `onAccent`: white in light, dark ink on dark's mint.
+  glyphActive: { color: theme.color.onAccent },
+}));
 
 export const IconButton = ({
   glyph,
@@ -58,6 +60,8 @@ export const IconButton = ({
   disabled = false,
   loading = false,
 }: IconButtonProps): ReactNode => {
+  const theme = useTheme();
+  const styles = useStyles();
   const inert = disabled || loading;
 
   return (
@@ -76,7 +80,7 @@ export const IconButton = ({
     >
       {loading ? (
         <ActivityIndicator
-          color={active ? tokens.color.onAccent : tokens.color.accent}
+          color={active ? theme.color.onAccent : theme.color.accent}
           size="small"
         />
       ) : (

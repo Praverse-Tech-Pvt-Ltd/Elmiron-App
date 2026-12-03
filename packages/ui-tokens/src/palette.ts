@@ -101,6 +101,78 @@ export const brandPalette = {
   shadow: '#14150F',
 
   white: '#FFFFFF',
+
+  // 04 — Ink on a fill. Three names for three grounds, because white stops being the answer to all
+  // of them in dark: a label on the primary action turns dark on the light mint fill, while words on
+  // the deep-forest hero stay light.
+  /** The label on the primary action's fill. */
+  onAccent: '#FFFFFF',
+  /** Words and marks on the deep-forest hero, and on a dark scrim over a picture. */
+  onHero: '#FFFFFF',
+  /** The label on the recording bar. */
+  onRecording: '#FFFFFF',
 } as const;
 
 export type PaletteColor = keyof typeof brandPalette;
+
+/** A palette is every name `brandPalette` has, each a `#RRGGBB` string. */
+export type Palette = { readonly [K in PaletteColor]: string };
+
+/**
+ * THE DARK PALETTE — Celadon's dark direction, from `Elmiron Field Redesign.html` (the `dark` entry
+ * of the Celadon direction): a near-black green ground, cards one step lighter, ink a pale green-white,
+ * and the primary action turned to mint with a dark label on it.
+ *
+ * **Every name `brandPalette` has, so a component never asks a dark palette for something it lacks**
+ * (the type above fails the build if one is missing). The values the design does not draw — the
+ * pressed fills, the critical and recording tints, the sage — were chosen to hold the same WCAG
+ * obligations as the light ones; `requiredDarkContrastPairs` checks every one on every test run.
+ *
+ * The hero stays a deep forest in both: it is "the one dark card", and in dark it is the card that
+ * reads as lit from within. `shadow` is true black, because a warm ink on a near-black ground is no
+ * shadow at all.
+ */
+export const darkPalette: Palette = {
+  // 01 — Ground
+  paper: '#0A0F0C',
+  card: '#131B16',
+  wash: '#1B261F',
+  washPressed: '#26352B',
+  ink: '#EAF1EC',
+  muted: '#9FAEA4',
+  border: '#66796C',
+  hairline: '#243029',
+
+  // 02 — Semantic
+  forest: '#173626',
+  forestLight: '#1F4A2E',
+  forestDeep: '#102A1B',
+  mint: '#8FD1A0',
+  onMint: '#07140B',
+  accent: '#8FD1A0',
+  accentPressed: '#79BB8B',
+  successFill: '#1F3626',
+  successFillPressed: '#243D2C',
+  sage: '#3E5B45',
+  sagePressed: '#2F4A37',
+  attention: '#F2C879',
+  attentionFill: '#3A2D0F',
+  critical: '#F2A594',
+  criticalFill: '#3B1D17',
+  info: '#9CCBF0',
+  infoFill: '#142A3D',
+  offlineFill: '#1B261F',
+  offlineEdge: '#4B5C51',
+  recording: '#8A4A32',
+  recordingFill: '#33201A',
+
+  // 03 — Depth
+  shadow: '#000000',
+
+  white: '#FFFFFF',
+
+  // 04 — Ink on a fill
+  onAccent: '#07140B',
+  onHero: '#F2FAF4',
+  onRecording: '#FFFFFF',
+};

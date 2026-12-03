@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { tokens } from '@fieldforce/ui-tokens';
+import { makeStyles } from './theme';
 
 /**
  * Phase 1 §03's single Cormorant moment, and the only component allowed to use it.
@@ -25,7 +26,7 @@ export interface BrandLineProps {
   readonly children: ReactNode;
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   // FE-W102. A1 gives the line the room of a splash: air above it, so it does not sit under the
   // clock like a form label, and a short accent rule under it that closes the brand moment before
   // the working screen starts. Nothing here is copy and nothing is the mark.
@@ -34,27 +35,30 @@ const styles = StyleSheet.create({
     width: tokens.space.xl,
     height: 3,
     borderRadius: tokens.radius.pill,
-    backgroundColor: tokens.color.accent,
+    backgroundColor: theme.color.accent,
   },
   line: {
     fontSize: tokens.typography.brand.size,
     lineHeight: tokens.typography.brand.lineHeight,
     fontWeight: tokens.typography.brand.weight,
     fontFamily: tokens.font.brand,
-    color: tokens.color.accent,
+    color: theme.color.accent,
   },
-});
+}));
 
-export const BrandLine = ({ children }: BrandLineProps): ReactNode => (
-  // Not a heading. `accessibilityRole="header"` here would make a brand line the
-  // first landmark a screen reader announces on the sign-in screen, ahead of the
-  // thing the MR came to do.
-  <View style={styles.mast}>
-    <Text style={styles.line}>{children}</Text>
-    <View
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      style={styles.rule}
-    />
-  </View>
-);
+export const BrandLine = ({ children }: BrandLineProps): ReactNode => {
+  const styles = useStyles();
+  return (
+    // Not a heading. `accessibilityRole="header"` here would make a brand line the
+    // first landmark a screen reader announces on the sign-in screen, ahead of the
+    // thing the MR came to do.
+    <View style={styles.mast}>
+      <Text style={styles.line}>{children}</Text>
+      <View
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={styles.rule}
+      />
+    </View>
+  );
+};

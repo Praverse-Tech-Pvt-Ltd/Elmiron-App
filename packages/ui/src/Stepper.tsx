@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { fontFamilyFor, tokens } from '@fieldforce/ui-tokens';
 import { Figure, Label, MAX_FONT_SCALE, Secondary } from './Text';
 import { useT } from './i18n';
+import { makeStyles } from './theme';
 
 /**
  * A quantity control sized for a doorway.
@@ -38,28 +39,28 @@ export interface StepperProps {
   readonly disabled?: boolean;
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   group: { gap: tokens.space.xs },
   row: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.md },
   key: {
     width: tokens.target.inVisit,
     height: tokens.target.inVisit,
     borderRadius: tokens.radius.control,
-    backgroundColor: tokens.color.wash,
+    backgroundColor: theme.color.wash,
     alignItems: 'center',
     justifyContent: 'center',
   },
   // Press darkens the fill, exactly as §05 requires of every other control here.
-  keyPressed: { backgroundColor: tokens.color.washPressed },
+  keyPressed: { backgroundColor: theme.color.washPressed },
   keyDisabled: { opacity: 0.5 },
   glyph: {
     fontSize: tokens.typography.figure.size / 2,
     fontFamily: fontFamilyFor(tokens.typography.figure.weight),
     lineHeight: tokens.typography.figure.size,
-    color: tokens.color.textPrimary,
+    color: theme.color.textPrimary,
   },
   value: { flex: 1, alignItems: 'center' },
-});
+}));
 
 /**
  * The minus and plus signs.
@@ -81,6 +82,7 @@ export const Stepper = ({
   maxNote,
   disabled = false,
 }: StepperProps): ReactNode => {
+  const styles = useStyles();
   const { t } = useT();
   const atMin = value <= min;
   const atMax = max !== undefined && value >= max;

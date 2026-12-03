@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { tokens } from '@fieldforce/ui-tokens';
+import type { DesignTokens } from '@fieldforce/ui-tokens';
 import { Heading, Label } from './Text';
 import { StatusGlyph } from './StatusGlyph';
 import type { StatusKind } from './StatusGlyph';
 import { elevationStyle } from './depth';
 import { t, useLanguage } from './i18n';
+import { makeStyles, useTheme } from './theme';
 
 /**
  * Phase 1 §05: on every screen, countable, tappable.
@@ -101,7 +103,7 @@ const describe = (state: SyncQueueState): { status: StatusKind; message: string;
   }
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   base: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -112,52 +114,65 @@ const styles = StyleSheet.create({
     paddingVertical: tokens.space.sm,
     // Celadon: a tinted, rounded panel like a banner — green for "everything sent", blue while sending.
     borderRadius: tokens.radius.well,
-    backgroundColor: tokens.color.surface,
+    backgroundColor: theme.color.surface,
     minHeight: tokens.target.secondary,
-    ...elevationStyle('flat'),
+    ...elevationStyle('flat', theme.elevation),
   },
-  good: { backgroundColor: tokens.color.successFill },
-  goodPressed: { backgroundColor: tokens.color.successFillPressed },
-  sending: { backgroundColor: tokens.color.infoFill },
-  failed: { backgroundColor: tokens.color.criticalFill },
+  good: { backgroundColor: theme.color.successFill },
+  goodPressed: { backgroundColor: theme.color.successFillPressed },
+  sending: { backgroundColor: theme.color.infoFill },
+  failed: { backgroundColor: theme.color.criticalFill },
   offline: {
-    backgroundColor: tokens.color.offlineFill,
+    backgroundColor: theme.color.offlineFill,
     borderWidth: 1,
     borderStyle: 'dashed',
-    borderColor: tokens.color.offlineEdge,
+    borderColor: theme.color.offlineEdge,
     // §02: waiting on this phone, not raised.
-    ...elevationStyle('flat'),
+    ...elevationStyle('flat', theme.elevation),
   },
-  pressed: { backgroundColor: tokens.color.wash },
+  pressed: { backgroundColor: theme.color.wash },
   // FE-D7 2. Offline is the wash already, so it presses one step darker, as the design does.
-  offlinePressed: { backgroundColor: tokens.color.washPressed },
+  offlinePressed: { backgroundColor: theme.color.washPressed },
   // `FE-W179`. Glyph and message top-aligned in their own row, the glyph on the first line; the
   // chip still centres that row against the trailing words.
   says: { flex: 1, flexDirection: 'row', alignItems: 'flex-start', gap: tokens.space.sm },
   message: { flex: 1 },
-});
+}));
 
-/** The chip's ground, pressed or not. Exported so the press can be asserted (see `ListItem`). */
-export const syncQueueStyle = (status: StatusKind, pressed: boolean): StyleProp<ViewStyle> => [
-  styles.base,
-  status === 'success' ? styles.good : null,
-  status === 'info' ? styles.sending : null,
-  status === 'critical' ? styles.failed : null,
-  status === 'offline' ? styles.offline : null,
-  pressed
-    ? status === 'offline'
-      ? styles.offlinePressed
-      : status === 'success'
-        ? styles.goodPressed
-        : styles.pressed
-    : null,
-];
+/**
+ * The chip's ground, pressed or not. Exported so the press can be asserted (see `ListItem`).
+ * `theme` is the active theme's tokens; left out it is the light set, which is what a caller outside
+ * a theme (a test) wants.
+ */
+export const syncQueueStyle = (
+  status: StatusKind,
+  pressed: boolean,
+  theme: DesignTokens = tokens,
+): StyleProp<ViewStyle> => {
+  const styles = useStyles.forTheme(theme);
+  return [
+    styles.base,
+    status === 'success' ? styles.good : null,
+    status === 'info' ? styles.sending : null,
+    status === 'critical' ? styles.failed : null,
+    status === 'offline' ? styles.offline : null,
+    pressed
+      ? status === 'offline'
+        ? styles.offlinePressed
+        : status === 'success'
+          ? styles.goodPressed
+          : styles.pressed
+      : null,
+  ];
+};
 
 export const SyncQueueIndicator = ({
   state,
   onPress,
   actionLabel,
 }: SyncQueueIndicatorProps): ReactNode => {
+  const theme = useTheme();
+  const styles = useStyles();
   useLanguage();
   const { status, message, meta } = describe(state);
   const trailing = actionLabel ?? meta;
@@ -167,7 +182,7 @@ export const SyncQueueIndicator = ({
       accessibilityRole="button"
       accessibilityLabel={trailing === '' ? message : `${message}. ${trailing}`}
       onPress={onPress}
-      style={({ pressed }) => syncQueueStyle(status, pressed)}
+      style={({ pressed }) => syncQueueStyle(status, pressed, theme)}
     >
       <View style={styles.says}>
         <StatusGlyph kind={status} lineHeight={tokens.typography.body.lineHeight} />

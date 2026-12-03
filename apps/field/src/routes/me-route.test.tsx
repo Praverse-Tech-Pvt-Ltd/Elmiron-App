@@ -1,5 +1,5 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 /**
  * MR-28 C2 — sign out, on a handset that is about to change hands.
@@ -24,6 +24,8 @@ jest.mock('expo-router', () => ({
 }));
 
 import { CATALOGUES, languageStore } from '@fieldforce/ui/i18n';
+import { themeStore } from '@fieldforce/ui/theme';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import Me from '../../app/(tabs)/me';
 import { asyncStorageQueueStore, setQueueOwner } from '../sync/async-storage-store';
 import { checkInQueueItem } from '../sync/outbox';
@@ -101,7 +103,8 @@ describe('app/(tabs)/me.tsx — the language rows, with empty translation files'
     const total = Object.keys(CATALOGUES.en).length;
 
     expect(screen.getByText('English')).toBeTruthy();
-    expect(screen.getByText('In use')).toBeTruthy();
+    // One badge for the language in use and one for the look in use (Light, by default).
+    expect(screen.getAllByText('In use')).toHaveLength(2);
     expect(
       screen.getByText(`Hindi: waiting for translation (0 of ${String(total)} done)`),
     ).toBeTruthy();
@@ -118,5 +121,61 @@ describe('app/(tabs)/me.tsx — the language rows, with empty translation files'
   it('says consent is English only until an approved notice is published', async () => {
     await render(<Me />);
     expect(screen.getByText(/consent is in English only/u)).toBeTruthy();
+  });
+});
+
+/**
+ * Appearance — three looks, Light in use by default, and a choice that is kept on the phone.
+ *
+ * The default matters most: a rep who never opens this group must see the app they already know.
+ * Choosing a look repaints at once (the store is what the root reads) and is written to the phone,
+ * so the next start opens in it.
+ */
+describe('app/(tabs)/me.tsx — Appearance', () => {
+  const reset = async (): Promise<void> => {
+    await act(async () => {
+      themeStore.choose('light');
+      await AsyncStorage.clear();
+    });
+  };
+
+  it('offers System default, Light and Dark, with Light in use on a fresh phone', async () => {
+    await reset();
+    await render(<Me />);
+
+    expect(screen.getByText('Appearance')).toBeTruthy();
+    expect(screen.getByText('System default')).toBeTruthy();
+    expect(screen.getByText('Light')).toBeTruthy();
+    expect(screen.getByText('Dark')).toBeTruthy();
+    expect(themeStore.current()).toBe('light');
+  });
+
+  it('switches to Dark when it is pressed, keeps the choice, and moves "In use" to it', async () => {
+    await reset();
+    await render(<Me />);
+
+    await fireEvent.press(screen.getByText('Dark'));
+
+    await waitFor(() => {
+      expect(themeStore.current()).toBe('dark');
+    });
+    expect(await AsyncStorage.getItem('settings.appTheme')).toBe('dark');
+    // Still two badges — the language's and the look's — and the look's is now on Dark.
+    expect(screen.getAllByText('In use')).toHaveLength(2);
+    await reset();
+  });
+
+  it('follows the phone for System default, and says it does', async () => {
+    await reset();
+    await render(<Me />);
+
+    expect(screen.getByText(/Follows your phone’s light or dark setting/u)).toBeTruthy();
+    await fireEvent.press(screen.getByText('System default'));
+
+    await waitFor(() => {
+      expect(themeStore.current()).toBe('system');
+    });
+    expect(await AsyncStorage.getItem('settings.appTheme')).toBe('system');
+    await reset();
   });
 });

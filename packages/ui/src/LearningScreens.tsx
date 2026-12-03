@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { tokens } from '@fieldforce/ui-tokens';
 import { Banner } from './Banner';
 import { BodyText, Eyebrow, Heading, Secondary, Title } from './Text';
@@ -11,6 +11,7 @@ import { ListRow } from './ListRow';
 import { Spinner } from './Spinner';
 import { useT } from './i18n';
 import type { TextKey } from './i18n';
+import { makeStyles } from './theme';
 
 /**
  * W2-F B — a rep's learning: the courses assigned to them, one course's lessons, a lesson, and
@@ -29,7 +30,7 @@ import type { TextKey } from './i18n';
  * server, and are shown as written.
  */
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   lessonBody: { gap: tokens.space.md },
   bullets: { gap: tokens.space.xs },
   // `FE-W184`. A bullet is a row: the mark in its own column and the text beside it, so a point
@@ -41,14 +42,14 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: tokens.color.accent,
+    backgroundColor: theme.color.accent,
     marginTop: 8,
   },
   head: { gap: tokens.space.xs },
   list: { gap: tokens.space.sm },
   section: { gap: tokens.space.xs, paddingTop: tokens.space.sm },
   foot: { gap: tokens.space.sm, paddingTop: tokens.space.md },
-});
+}));
 
 type Failure =
   | { readonly kind: 'offline'; readonly onRetry: () => void }
@@ -98,6 +99,7 @@ export type LearningListView =
 
 export const LearningListScreen = ({ view }: { readonly view: LearningListView }): ReactNode => {
   const { t } = useT();
+  const styles = useStyles();
   return (
     <>
       <View style={styles.head}>
@@ -187,6 +189,7 @@ export type CourseView =
 
 export const CourseScreen = ({ view }: { readonly view: CourseView }): ReactNode => {
   const { t } = useT();
+  const styles = useStyles();
   switch (view.kind) {
     case 'loading':
       return <Spinner label={t('learning.loadingCourse')} />;
@@ -331,46 +334,50 @@ export type LessonView =
  */
 const isHeading = (block: string | undefined): boolean => block?.startsWith('# ') ?? false;
 
-export const LessonBody = ({ body }: { readonly body: string }): ReactNode => (
-  <View style={styles.lessonBody}>
-    {body
-      .split(/\n\s*\n/u)
-      .map((block) => block.trim())
-      .filter((block) => block !== '')
-      .map((block, index, blocks) => {
-        const key = `${String(index)}:${block.slice(0, 24)}`;
-        if (isHeading(block)) {
-          const next = blocks[index + 1];
-          return next === undefined || isHeading(next) ? null : (
-            <Heading key={key}>{block.slice(2)}</Heading>
-          );
-        }
-        const lines = block.split('\n');
-        if (lines.every((line) => /^\s*[-•]\s+/u.test(line))) {
-          return (
-            <View key={key} style={styles.bullets}>
-              {lines.map((line) => (
-                <View key={line} style={styles.bullet}>
-                  <View
-                    accessibilityElementsHidden
-                    importantForAccessibility="no-hide-descendants"
-                    style={styles.dot}
-                  />
-                  <View style={styles.bulletText}>
-                    <BodyText>{line.replace(/^\s*[-•]\s+/u, '')}</BodyText>
+export const LessonBody = ({ body }: { readonly body: string }): ReactNode => {
+  const styles = useStyles();
+  return (
+    <View style={styles.lessonBody}>
+      {body
+        .split(/\n\s*\n/u)
+        .map((block) => block.trim())
+        .filter((block) => block !== '')
+        .map((block, index, blocks) => {
+          const key = `${String(index)}:${block.slice(0, 24)}`;
+          if (isHeading(block)) {
+            const next = blocks[index + 1];
+            return next === undefined || isHeading(next) ? null : (
+              <Heading key={key}>{block.slice(2)}</Heading>
+            );
+          }
+          const lines = block.split('\n');
+          if (lines.every((line) => /^\s*[-•]\s+/u.test(line))) {
+            return (
+              <View key={key} style={styles.bullets}>
+                {lines.map((line) => (
+                  <View key={line} style={styles.bullet}>
+                    <View
+                      accessibilityElementsHidden
+                      importantForAccessibility="no-hide-descendants"
+                      style={styles.dot}
+                    />
+                    <View style={styles.bulletText}>
+                      <BodyText>{line.replace(/^\s*[-•]\s+/u, '')}</BodyText>
+                    </View>
                   </View>
-                </View>
-              ))}
-            </View>
-          );
-        }
-        return <BodyText key={key}>{block}</BodyText>;
-      })}
-  </View>
-);
+                ))}
+              </View>
+            );
+          }
+          return <BodyText key={key}>{block}</BodyText>;
+        })}
+    </View>
+  );
+};
 
 export const LessonScreen = ({ view }: { readonly view: LessonView }): ReactNode => {
   const { t } = useT();
+  const styles = useStyles();
   switch (view.kind) {
     case 'loading':
       return <Spinner label={t('learning.loadingLesson')} />;

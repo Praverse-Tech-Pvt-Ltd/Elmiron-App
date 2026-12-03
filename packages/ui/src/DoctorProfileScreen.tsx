@@ -12,6 +12,7 @@ import { ListGroup } from './ListGroup';
 import { ListRow } from './ListRow';
 import { Spinner } from './Spinner';
 import { useT } from './i18n';
+import { useTheme } from './theme';
 
 /**
  * B9 — the doctor profile.
@@ -94,6 +95,7 @@ export const DoctorProfileScreen = ({
   failure = null,
 }: DoctorProfileScreenProps): ReactNode => {
   const { t } = useT();
+  const theme = useTheme();
   if (failure !== null) {
     return <Banner detail={failure.detail} title={failure.title} tone="critical" />;
   }
@@ -145,7 +147,7 @@ export const DoctorProfileScreen = ({
       {availability === null ? null : (
         <Card>
           <View style={styles.bestHead}>
-            <Icon color={tokens.color.accent} name="clock" size={24} />
+            <Icon color={theme.color.accent} name="clock" size={24} />
             <Eyebrow>{t('doctors.bestTime')}</Eyebrow>
           </View>
           <BodyText>{availability}</BodyText>
@@ -166,7 +168,7 @@ export const DoctorProfileScreen = ({
                   // not a verdict on the consent outcome — a doctor who declined recording is not
                   // a worse visit, and §02 forbids dressing a normal state as a failure.
                   key={visit.id}
-                  leading={<Icon color={tokens.color.accent} name="cal" size={24} />}
+                  leading={<Icon color={theme.color.accent} name="cal" size={24} />}
                   title={visit.dateLabel}
                   {...(consent === null ? {} : { detail: consent })}
                   {...(duration === null
@@ -185,7 +187,7 @@ export const DoctorProfileScreen = ({
       */}
       <Card tone="quiet">
         <View style={styles.boundary}>
-          <Icon color={tokens.color.textSecondary} name="lock" size={24} />
+          <Icon color={theme.color.textSecondary} name="lock" size={24} />
           <View style={styles.boundaryText}>
             <BodyText>{boundary}</BodyText>
           </View>

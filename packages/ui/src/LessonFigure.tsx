@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import type { ImageSourcePropType } from 'react-native';
 import { tokens } from '@fieldforce/ui-tokens';
+import { makeStyles } from './theme';
 
 /**
  * A figure in a lesson: a labelled diagram (anatomy, a section through a tissue) shown above the
@@ -14,17 +15,17 @@ import { tokens } from '@fieldforce/ui-tokens';
  * - The picture keeps its own proportions (`aspectRatio`), so a tall diagram is never squashed.
  * - Nothing animates.
  */
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   frame: {
     width: '100%',
     borderRadius: tokens.radius.well,
     overflow: 'hidden',
-    backgroundColor: tokens.color.background,
+    backgroundColor: theme.color.background,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: tokens.color.hairline,
+    borderColor: theme.color.hairline,
   },
   image: { width: '100%', height: '100%' },
-});
+}));
 
 export const LessonFigure = ({
   source,
@@ -35,16 +36,19 @@ export const LessonFigure = ({
   /** Width divided by height of the picture. */
   readonly aspectRatio: number;
   readonly description: string;
-}): ReactNode => (
-  <View style={[styles.frame, { aspectRatio }]}>
-    <Image
-      accessibilityIgnoresInvertColors
-      accessibilityLabel={description}
-      accessibilityRole="image"
-      accessible
-      resizeMode="contain"
-      source={source}
-      style={styles.image}
-    />
-  </View>
-);
+}): ReactNode => {
+  const styles = useStyles();
+  return (
+    <View style={[styles.frame, { aspectRatio }]}>
+      <Image
+        accessibilityIgnoresInvertColors
+        accessibilityLabel={description}
+        accessibilityRole="image"
+        accessible
+        resizeMode="contain"
+        source={source}
+        style={styles.image}
+      />
+    </View>
+  );
+};

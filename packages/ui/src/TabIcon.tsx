@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { ColorValue } from 'react-native';
 import { fontFamilyFor, tokens } from '@fieldforce/ui-tokens';
 import { MAX_FONT_SCALE } from './Text';
+import { makeStyles, useTheme } from './theme';
 
 /**
  * The four tab-bar icons, drawn in `View`s.
@@ -40,7 +41,7 @@ export interface TabIconProps {
 const SIZE = 20;
 const STROKE = 1.7;
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   box: { width: SIZE, height: SIZE, alignItems: 'center', justifyContent: 'center' },
 
   // Today — a calendar: a rounded box with its header rule across the top.
@@ -94,8 +95,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: 'transparent',
   },
-  indicatorOn: { backgroundColor: tokens.color.successFill },
-});
+  indicatorOn: { backgroundColor: theme.color.successFill },
+}));
 
 /**
  * FE-W101. The tab bar's icon slot as B1 draws it: the open tab's icon sits in a soft green pill
@@ -150,14 +151,19 @@ export const TabBarLabel = ({
   </Text>
 );
 
-export const TabBarIcon = ({ name, focused }: TabIconProps): ReactNode => (
-  <View style={[styles.indicator, focused ? styles.indicatorOn : null]}>
-    <TabIcon focused={focused} name={name} />
-  </View>
-);
+export const TabBarIcon = ({ name, focused }: TabIconProps): ReactNode => {
+  const styles = useStyles();
+  return (
+    <View style={[styles.indicator, focused ? styles.indicatorOn : null]}>
+      <TabIcon focused={focused} name={name} />
+    </View>
+  );
+};
 
 export const TabIcon = ({ name, focused }: TabIconProps): ReactNode => {
-  const color = focused ? tokens.color.accent : tokens.color.textSecondary;
+  const theme = useTheme();
+  const styles = useStyles();
+  const color = focused ? theme.color.accent : theme.color.textSecondary;
 
   switch (name) {
     case 'today':

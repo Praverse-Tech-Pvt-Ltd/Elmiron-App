@@ -4,7 +4,7 @@
     "slug": "field-force",
     "version": "0.1.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "icon": "./assets/icon.png",
     "scheme": "com.praversetech.fieldforce",
     "platforms": ["android", "ios", "web"],

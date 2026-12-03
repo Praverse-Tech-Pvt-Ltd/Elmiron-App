@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { tokens } from '@fieldforce/ui-tokens';
 import { BodyText, Label } from './Text';
 import { Button } from './Button';
 import { Card } from './Card';
 import { TextField } from './TextField';
 import { useT } from './i18n';
+import { makeStyles } from './theme';
 
 /**
  * Phase 1 §05, the manager's half: "AI finding · advisory · you decide."
@@ -36,28 +37,29 @@ export interface OverrideControlProps {
   readonly outcomeNote?: string;
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   row: { flexDirection: 'row', gap: tokens.space.sm },
   half: { flex: 1 },
   advisory: {
     alignSelf: 'flex-start',
-    backgroundColor: tokens.color.infoFill,
+    backgroundColor: theme.color.infoFill,
     borderRadius: tokens.radius.well,
     paddingHorizontal: tokens.space.sm,
     paddingVertical: tokens.space.xxs,
   },
   logged: {
-    backgroundColor: tokens.color.successFill,
+    backgroundColor: theme.color.successFill,
     borderRadius: tokens.radius.well,
     padding: tokens.space.sm,
   },
-});
+}));
 
 export const OverrideControl = ({
   finding,
   onLog,
   outcomeNote,
 }: OverrideControlProps): ReactNode => {
+  const styles = useStyles();
   const { t } = useT();
   const [decision, setDecision] = useState<OverrideDecision | undefined>(undefined);
   const [reason, setReason] = useState('');

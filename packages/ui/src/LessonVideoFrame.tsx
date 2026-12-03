@@ -1,18 +1,19 @@
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Image, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, View } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { tokens } from '@fieldforce/ui-tokens';
 import { BodyText, Secondary } from './Text';
 import { Button } from './Button';
 import { Card } from './Card';
 import { useT } from './i18n';
+import { makeStyles, useTheme } from './theme';
 
 /**
  * `FE-W127` — the frame a lesson's video sits in, above the lesson's text. The PLAYER is the app's
  * (`expo-video`, `apps/field/src/learning/lesson-video.tsx`), handed in as `renderPlayer`, so the design
  * system takes no media dependency; everything the rep sees around it is drawn here, from the tokens.
  *
- * - `poster`: the poster (or a plain ink frame) with one play mark — the whole frame is the button.
+ * - `poster`: the poster (or a plain dark frame) with one play mark — the whole frame is the button.
  *   While the clip's link is being fetched the mark shows a spinner and the frame is busy.
  * - `playing`: the app's player, filling the same 16:9 frame.
  * - `failed`: one neutral line on a quiet card — no signal is not an alarm — and "Try again" as a
@@ -41,14 +42,15 @@ export type LessonVideoFrameView =
     }
   | { readonly kind: 'failed'; readonly line: string; readonly onRetry: () => void };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   block: { gap: tokens.space.xs },
   frame: {
     width: '100%',
     aspectRatio: 16 / 9,
     borderRadius: tokens.radius.well,
     overflow: 'hidden',
-    backgroundColor: tokens.color.textPrimary,
+    // Dark in both themes, like the picture it stands in for: `textPrimary` is pale ink in dark.
+    backgroundColor: theme.color.hero,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -73,7 +75,7 @@ const styles = StyleSheet.create({
     width: tokens.target.primary,
     height: tokens.target.primary,
     borderRadius: tokens.radius.pill,
-    backgroundColor: tokens.color.accent,
+    backgroundColor: theme.color.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -92,12 +94,15 @@ const styles = StyleSheet.create({
     borderLeftWidth: tokens.space.md + tokens.space.xxs,
     borderTopColor: 'transparent',
     borderBottomColor: 'transparent',
-    borderLeftColor: tokens.color.onAccent,
+    // On the accent circle, so it takes the accent's ink: white on light's green, dark on dark's mint.
+    borderLeftColor: theme.color.onAccent,
     marginLeft: tokens.space.xs,
   },
-});
+}));
 
 export const LessonVideoFrame = ({ view }: { readonly view: LessonVideoFrameView }): ReactNode => {
+  const theme = useTheme();
+  const styles = useStyles();
   const { t } = useT();
   switch (view.kind) {
     case 'failed':
@@ -144,7 +149,7 @@ export const LessonVideoFrame = ({ view }: { readonly view: LessonVideoFrameView
               {view.starting ? (
                 <ActivityIndicator
                   accessibilityLabel={t('learning.videoStarting')}
-                  color={tokens.color.onAccent}
+                  color={theme.color.onAccent}
                 />
               ) : (
                 <View style={styles.playMark} />

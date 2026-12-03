@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { SettingRow } from '@fieldforce/ui';
 import { CATALOGUES } from '@fieldforce/ui/i18n';
+import type { ThemePreference } from '@fieldforce/ui/theme';
 import { settingsGroups } from './content';
 
 /**
@@ -16,6 +17,7 @@ const nav = {
   onOpenLocation: () => undefined,
   onOpenDataSettings: () => undefined,
   onChooseLanguage: () => undefined,
+  onChooseTheme: () => undefined,
 };
 const ids = (groups: ReturnType<typeof settingsGroups>): string[] =>
   groups.flatMap((group) => group.rows.map((row) => row.id));
@@ -122,5 +124,57 @@ describe('settingsGroups — the language rows (`FE-W142`)', () => {
       expect(row?.onPress).toBeUndefined();
       expect(row?.note).toBe(`${name}: waiting for translation (0 of ${String(total)} done)`);
     }
+  });
+});
+
+describe('settingsGroups — Appearance', () => {
+  const rows = (
+    current?: ThemePreference,
+    choose: (preference: ThemePreference) => void = nav.onChooseTheme,
+  ) => {
+    const group = settingsGroups(
+      { ...nav, onChooseTheme: choose },
+      current === undefined ? {} : { theme: current },
+    ).find((each) => each.heading === 'Appearance');
+    return group?.rows ?? [];
+  };
+
+  it('offers the phone’s own setting, light and dark, in that order', () => {
+    expect(rows().map((row) => row.id)).toEqual(['theme-system', 'theme-light', 'theme-dark']);
+    expect(rows().map((row) => row.title)).toEqual(['System default', 'Light', 'Dark']);
+  });
+
+  it('ships on Light: that row is the one in use when nothing has been chosen', () => {
+    const states = Object.fromEntries(rows().map((row) => [row.id, row.state]));
+    expect(states).toEqual({
+      'theme-system': 'available',
+      'theme-light': 'chosen',
+      'theme-dark': 'available',
+    });
+  });
+
+  it('marks whichever look is in force as chosen, and the others pressable', () => {
+    for (const current of ['system', 'light', 'dark'] as const) {
+      for (const row of rows(current)) {
+        const mine = row.id === `theme-${current}`;
+        expect(row.state).toBe(mine ? 'chosen' : 'available');
+        expect(row.onPress === undefined).toBe(mine);
+      }
+    }
+  });
+
+  it('switches to the look a row names, and never offers one as "coming later"', () => {
+    const chosen: string[] = [];
+    for (const row of rows('light', (preference) => {
+      chosen.push(preference);
+    })) {
+      row.onPress?.();
+    }
+    expect(chosen).toEqual(['system', 'dark']);
+    expect(rows().some((row) => row.state === 'not-yet')).toBe(false);
+  });
+
+  it('says in words that System default follows the phone', () => {
+    expect(rows().find((row) => row.id === 'theme-system')?.detail).toMatch(/phone/u);
   });
 });

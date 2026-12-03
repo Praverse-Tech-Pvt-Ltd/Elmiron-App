@@ -12,7 +12,8 @@
  */
 
 import type { ContrastUsage } from './contrast.js';
-import { brandPalette } from './palette.js';
+import { brandPalette, darkPalette } from './palette.js';
+import type { Palette } from './palette.js';
 
 export interface ColorTokens {
   /** The page ground. */
@@ -40,8 +41,12 @@ export interface ColorTokens {
   /** Primary action fill. */
   readonly accent: string;
   readonly accentPressed: string;
-  /** Label on `accent`. */
+  /** Label on `accent`. White in light; the dark ink that sits on dark's mint fill. */
   readonly onAccent: string;
+  /** Words and marks on the hero and on a dark scrim over a picture. Light in both modes. */
+  readonly onHero: string;
+  /** The label on the recording bar. */
+  readonly onRecording: string;
   /** Recessed fill — secondary buttons, inactive chips. */
   readonly wash: string;
   readonly washPressed: string;
@@ -365,8 +370,6 @@ export const withAlpha = (hex: string, alpha: number): string => {
   return `${hex.toUpperCase()}${byte}`;
 };
 
-const shade = (alpha: number): string => withAlpha(brandPalette.shadow, alpha);
-
 const layer = (
   offsetY: number,
   blurRadius: number,
@@ -374,112 +377,161 @@ const layer = (
   color: string,
 ): ShadowLayer => ({ offsetX: 0, offsetY, blurRadius, spreadDistance, color });
 
-export const tokens: DesignTokens = {
-  status: 'brand',
-  color: {
-    background: brandPalette.paper,
-    surface: brandPalette.card,
-    border: brandPalette.border,
-    hairline: brandPalette.hairline,
-    textPrimary: brandPalette.ink,
-    textSecondary: brandPalette.muted,
-    hero: brandPalette.forest,
-    heroLight: brandPalette.forestLight,
-    heroDeep: brandPalette.forestDeep,
-    mint: brandPalette.mint,
-    onMint: brandPalette.onMint,
-    accent: brandPalette.accent,
-    accentPressed: brandPalette.accentPressed,
-    onAccent: brandPalette.white,
-    wash: brandPalette.wash,
-    washPressed: brandPalette.washPressed,
-    critical: brandPalette.critical,
-    criticalFill: brandPalette.criticalFill,
-    attention: brandPalette.attention,
-    attentionFill: brandPalette.attentionFill,
-    success: brandPalette.accent,
-    successFill: brandPalette.successFill,
-    successFillPressed: brandPalette.successFillPressed,
-    sage: brandPalette.sage,
-    sagePressed: brandPalette.sagePressed,
-    info: brandPalette.info,
-    infoFill: brandPalette.infoFill,
-    offlineFill: brandPalette.offlineFill,
-    offlineEdge: brandPalette.offlineEdge,
-    recording: brandPalette.recording,
-    recordingFill: brandPalette.recordingFill,
-  },
-  font: {
-    '400': 'DMSans_400Regular',
-    '500': 'DMSans_500Medium',
-    '600': 'DMSans_600SemiBold',
-    '700': 'DMSans_700Bold',
-    brand: 'CormorantGaramond_500Medium',
-    display: 'BricolageGrotesque_600SemiBold',
-  },
-  space: { xxs: 2, xs: 4, sm: 8, md: 16, lg: 24, xl: 32 },
-  radius: { sm: 4, md: 8, well: 16, tile: 14, control: 20, card: 24, pill: 999 },
-  typography: {
-    // Celadon sizes: the big figure 46/48, a screen's title 32/36, the large line a screen is about
-    // (the doctor's name on the hero) 27/31 — set in Bricolage Grotesque, tracked -.015em.
-    figure: { size: 46, lineHeight: 48, weight: '600', letterSpacing: -0.7 },
-    display: { size: 27, lineHeight: 31, weight: '600', letterSpacing: -0.4 },
-    title: { size: 32, lineHeight: 36, weight: '600', letterSpacing: -0.5 },
-    heading: { size: 16.5, lineHeight: 22, weight: '600' },
-    body: { size: 16, lineHeight: 24, weight: '400' },
-    secondary: { size: 14.5, lineHeight: 21, weight: '400' },
-    label: { size: 13.5, lineHeight: 18, weight: '500' },
-    tappable: { size: 14, lineHeight: 18, weight: '500' },
-    control: { size: 17, lineHeight: 22, weight: '600' },
-    value: { size: 19, lineHeight: 24, weight: '400' },
-    brand: { size: 36, lineHeight: 42, weight: '500' },
-  },
-  target: {
-    floor: 44,
-    secondary: 52,
-    primary: 60,
-    inVisit: 66,
-    row: 70,
-    gap: 8,
-    reachZoneFraction: 281 / 844,
-    tabBar: 64,
-  },
-  // The design's own shadows (`box-shadow` in docs/design/*.dc.html), layer for layer.
-  elevation: {
-    flat: { layers: [], androidFallback: 0 },
-    // "0 1px 2px rgba(20,21,15,.05)" — Phase 1's list rows.
-    hairline: { layers: [layer(1, 2, 0, shade(0.05))], androidFallback: 1 },
-    // "0 1px 2px rgba(20,21,15,.04), 0 14px 34px -22px rgba(20,21,15,.4)" — B1's cards.
-    card: {
-      layers: [layer(1, 2, 0, shade(0.04)), layer(14, 34, -22, shade(0.4))],
-      androidFallback: 2,
+/**
+ * The tokens for one palette. `tokens` (light) and `darkTokens` are the two it is called for; every
+ * value that is not a colour is the same in both, so a theme changes colour and depth and nothing else.
+ *
+ * `dark` only picks the elevation set: a warm-ink shadow on paper is a pool of depth, and the same
+ * on a near-black ground is nothing, so dark's shadows are true black at stronger alphas and its
+ * primary action glows in its own mint.
+ */
+const build = (palette: Palette, dark: boolean): DesignTokens => {
+  const shade = (alpha: number): string => withAlpha(palette.shadow, alpha);
+  return {
+    status: 'brand',
+    color: {
+      background: palette.paper,
+      surface: palette.card,
+      border: palette.border,
+      hairline: palette.hairline,
+      textPrimary: palette.ink,
+      textSecondary: palette.muted,
+      hero: palette.forest,
+      heroLight: palette.forestLight,
+      heroDeep: palette.forestDeep,
+      mint: palette.mint,
+      onMint: palette.onMint,
+      accent: palette.accent,
+      accentPressed: palette.accentPressed,
+      onAccent: palette.onAccent,
+      onHero: palette.onHero,
+      onRecording: palette.onRecording,
+      wash: palette.wash,
+      washPressed: palette.washPressed,
+      critical: palette.critical,
+      criticalFill: palette.criticalFill,
+      attention: palette.attention,
+      attentionFill: palette.attentionFill,
+      success: palette.accent,
+      successFill: palette.successFill,
+      successFillPressed: palette.successFillPressed,
+      sage: palette.sage,
+      sagePressed: palette.sagePressed,
+      info: palette.info,
+      infoFill: palette.infoFill,
+      offlineFill: palette.offlineFill,
+      offlineEdge: palette.offlineEdge,
+      recording: palette.recording,
+      recordingFill: palette.recordingFill,
     },
-    // B1's hero, "0 18px 40px -24px rgba(20,21,15,.8)", with the contact layer the cards carry.
-    raised: {
-      layers: [layer(2, 6, 0, shade(0.06)), layer(18, 40, -24, shade(0.8))],
-      androidFallback: 6,
+    font: {
+      '400': 'DMSans_400Regular',
+      '500': 'DMSans_500Medium',
+      '600': 'DMSans_600SemiBold',
+      '700': 'DMSans_700Bold',
+      brand: 'CormorantGaramond_500Medium',
+      display: 'BricolageGrotesque_600SemiBold',
     },
-    // "0 1px 2px rgba(20,21,15,.04), 0 16px 40px -22px rgba(20,21,15,.35)", lifted a step so a
-    // toast clears the cards it floats over.
-    floating: {
-      layers: [layer(2, 6, 0, shade(0.06)), layer(16, 40, -20, shade(0.4))],
-      androidFallback: 8,
+    space: { xxs: 2, xs: 4, sm: 8, md: 16, lg: 24, xl: 32 },
+    radius: { sm: 4, md: 8, well: 16, tile: 14, control: 20, card: 24, pill: 999 },
+    typography: {
+      // Celadon sizes: the big figure 46/48, a screen's title 32/36, the large line a screen is about
+      // (the doctor's name on the hero) 27/31 — set in Bricolage Grotesque, tracked -.015em.
+      figure: { size: 46, lineHeight: 48, weight: '600', letterSpacing: -0.7 },
+      display: { size: 27, lineHeight: 31, weight: '600', letterSpacing: -0.4 },
+      title: { size: 32, lineHeight: 36, weight: '600', letterSpacing: -0.5 },
+      heading: { size: 16.5, lineHeight: 22, weight: '600' },
+      body: { size: 16, lineHeight: 24, weight: '400' },
+      secondary: { size: 14.5, lineHeight: 21, weight: '400' },
+      label: { size: 13.5, lineHeight: 18, weight: '500' },
+      tappable: { size: 14, lineHeight: 18, weight: '500' },
+      control: { size: 17, lineHeight: 22, weight: '600' },
+      value: { size: 19, lineHeight: 24, weight: '400' },
+      brand: { size: 36, lineHeight: 42, weight: '500' },
     },
-    // "0 -10px 44px -14px rgba(20,21,15,.35)" — the design's sheets.
-    sheet: { layers: [layer(-10, 44, -14, shade(0.35))], androidFallback: 16 },
-    // The sheet's direction at a third of its weight: content passes under the tab bar and the
-    // pinned footer, and this says so without drawing a line across the screen.
-    dock: { layers: [layer(-6, 24, -12, shade(0.12))], androidFallback: 0 },
-    // "0 18px 40px -24px rgba(53,89,58,.9)", Phase 2's primary action, softened: the design draws
-    // it on one button, the app has one primary per screen and it should glow, not shout.
-    accent: {
-      layers: [layer(14, 32, -18, withAlpha(brandPalette.accent, 0.55))],
-      androidFallback: 0,
+    target: {
+      floor: 44,
+      secondary: 52,
+      primary: 60,
+      inVisit: 66,
+      row: 70,
+      gap: 8,
+      reachZoneFraction: 281 / 844,
+      tabBar: 64,
     },
-  },
-  motion: { quick: 160, standard: 240, gentle: 320, stagger: 50, rise: 8, pulse: 900 },
-  overlay: { scrim: shade(0.4) },
+    // The design's own shadows (`box-shadow` in docs/design/*.dc.html), layer for layer.
+    elevation: dark
+      ? {
+          flat: { layers: [], androidFallback: 0 },
+          hairline: { layers: [layer(1, 2, 0, shade(0.4))], androidFallback: 1 },
+          card: {
+            layers: [layer(1, 2, 0, shade(0.35)), layer(14, 34, -22, shade(0.7))],
+            androidFallback: 2,
+          },
+          raised: {
+            layers: [layer(2, 6, 0, shade(0.4)), layer(18, 40, -24, shade(0.9))],
+            androidFallback: 6,
+          },
+          floating: {
+            layers: [layer(2, 6, 0, shade(0.4)), layer(16, 40, -20, shade(0.7))],
+            androidFallback: 8,
+          },
+          sheet: { layers: [layer(-10, 44, -14, shade(0.6))], androidFallback: 16 },
+          dock: { layers: [layer(-6, 24, -12, shade(0.35))], androidFallback: 0 },
+          // Celadon dark: "0 10px 26px rgba(143,209,160,.20)" — the primary glows mint, not green-grey.
+          accent: {
+            layers: [layer(14, 32, -18, withAlpha(palette.accent, 0.22))],
+            androidFallback: 0,
+          },
+        }
+      : {
+          flat: { layers: [], androidFallback: 0 },
+          // "0 1px 2px rgba(20,21,15,.05)" — Phase 1's list rows.
+          hairline: { layers: [layer(1, 2, 0, shade(0.05))], androidFallback: 1 },
+          // "0 1px 2px rgba(20,21,15,.04), 0 14px 34px -22px rgba(20,21,15,.4)" — B1's cards.
+          card: {
+            layers: [layer(1, 2, 0, shade(0.04)), layer(14, 34, -22, shade(0.4))],
+            androidFallback: 2,
+          },
+          // B1's hero, "0 18px 40px -24px rgba(20,21,15,.8)", with the contact layer the cards carry.
+          raised: {
+            layers: [layer(2, 6, 0, shade(0.06)), layer(18, 40, -24, shade(0.8))],
+            androidFallback: 6,
+          },
+          // "0 1px 2px rgba(20,21,15,.04), 0 16px 40px -22px rgba(20,21,15,.35)", lifted a step so a
+          // toast clears the cards it floats over.
+          floating: {
+            layers: [layer(2, 6, 0, shade(0.06)), layer(16, 40, -20, shade(0.4))],
+            androidFallback: 8,
+          },
+          // "0 -10px 44px -14px rgba(20,21,15,.35)" — the design's sheets.
+          sheet: { layers: [layer(-10, 44, -14, shade(0.35))], androidFallback: 16 },
+          // The sheet's direction at a third of its weight: content passes under the tab bar and the
+          // pinned footer, and this says so without drawing a line across the screen.
+          dock: { layers: [layer(-6, 24, -12, shade(0.12))], androidFallback: 0 },
+          // "0 18px 40px -24px rgba(53,89,58,.9)", Phase 2's primary action, softened: the design draws
+          // it on one button, the app has one primary per screen and it should glow, not shout.
+          accent: {
+            layers: [layer(14, 32, -18, withAlpha(palette.accent, 0.55))],
+            androidFallback: 0,
+          },
+        },
+    motion: { quick: 160, standard: 240, gentle: 320, stagger: 50, rise: 8, pulse: 900 },
+    overlay: { scrim: shade(dark ? 0.6 : 0.4) },
+  };
 };
+
+/** The light tokens — the app's default, and what every component reads outside a `ThemeProvider`. */
+export const tokens: DesignTokens = build(brandPalette, false);
+
+/** Celadon's dark tokens (`darkPalette`). Same scale, spacing, type and motion; colour and depth differ. */
+export const darkTokens: DesignTokens = build(darkPalette, true);
+
+export type ColorScheme = 'light' | 'dark';
+
+/** The tokens for a scheme. */
+export const tokensFor = (scheme: ColorScheme): DesignTokens =>
+  scheme === 'dark' ? darkTokens : tokens;
 
 /**
  * The family for a weight in the committed scale.
@@ -536,7 +588,7 @@ export interface ContrastPair {
 }
 
 /** Every pair with a WCAG obligation, checked on every test run. */
-export const requiredContrastPairs: readonly ContrastPair[] = [
+const contrastPairsFor = (tokens: DesignTokens): readonly ContrastPair[] => [
   {
     name: 'primary text on background',
     foreground: tokens.color.textPrimary,
@@ -649,7 +701,7 @@ export const requiredContrastPairs: readonly ContrastPair[] = [
   },
   {
     name: 'white on the recording bar',
-    foreground: tokens.color.onAccent,
+    foreground: tokens.color.onRecording,
     background: tokens.color.recording,
     usage: 'text',
   },
@@ -713,13 +765,13 @@ export const requiredContrastPairs: readonly ContrastPair[] = [
   // Celadon's hero: white words on both ends of its gradient, and the ink on its mint chip.
   {
     name: 'white on the hero gradient, lit end',
-    foreground: tokens.color.onAccent,
+    foreground: tokens.color.onHero,
     background: tokens.color.heroLight,
     usage: 'text',
   },
   {
     name: 'white on the hero gradient, deep end',
-    foreground: tokens.color.onAccent,
+    foreground: tokens.color.onHero,
     background: tokens.color.heroDeep,
     usage: 'text',
   },
@@ -730,3 +782,8 @@ export const requiredContrastPairs: readonly ContrastPair[] = [
     usage: 'text',
   },
 ];
+
+export const requiredContrastPairs: readonly ContrastPair[] = contrastPairsFor(tokens);
+
+/** The same obligations, held by the dark palette. */
+export const requiredDarkContrastPairs: readonly ContrastPair[] = contrastPairsFor(darkTokens);
