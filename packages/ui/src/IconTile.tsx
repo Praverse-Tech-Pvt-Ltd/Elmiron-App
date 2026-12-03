@@ -21,7 +21,11 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.color.successFill,
     alignItems: 'center',
     justifyContent: 'center',
-    flex: 0,
+    // Not `flex: 0`. React Native Web writes that as `flex: 0 1 0%`, and the 0% basis beats `width: 44`
+    // in a row, so the tile drew at width 0 in a browser. These two say "keep my size" on both.
+    // Pinned by `icon-tile-web-layout.test.tsx`.
+    flexGrow: 0,
+    flexShrink: 0,
   },
   muted: { backgroundColor: tokens.color.wash },
 });
