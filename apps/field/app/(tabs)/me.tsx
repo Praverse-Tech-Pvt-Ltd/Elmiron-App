@@ -4,9 +4,11 @@ import { useRouter } from 'expo-router';
 import {
   Banner,
   Button,
+  ChoiceSheet,
   Label,
   Screen,
   SettingsScreen,
+  isThemePreference,
   useT,
   useThemePreference,
 } from '@fieldforce/ui';
@@ -20,7 +22,7 @@ import {
 import { batteryStepApplies } from '../../src/onboarding/device';
 import { useSession } from '../../src/session';
 import { readAppVersion } from '../../src/settings/app-version';
-import { settingsGroups } from '../../src/settings/content';
+import { settingsGroups, themeOptions } from '../../src/settings/content';
 import { onDataPrefsChanged, readDataPrefs } from '../../src/settings/data-prefs';
 import type { DataPrefs } from '../../src/settings/data-prefs';
 import { signedInWho } from '../../src/settings/signed-in';
@@ -64,8 +66,10 @@ export default function Me(): ReactNode {
       stop();
     };
   }, []);
-  // Subscribed: choosing a look below repaints this screen, the "In use" row included.
+  // Subscribed: choosing a look repaints this screen, the Appearance row's value included.
   const themePreference = useThemePreference();
+  /** The sheet with the three looks, opened from the one Appearance row. */
+  const [appearanceOpen, setAppearanceOpen] = useState(false);
   const who = signedInWho(session?.user);
   const version = readAppVersion();
   const [signOutFailed, setSignOutFailed] = useState(false);
@@ -159,12 +163,9 @@ export default function Me(): ReactNode {
                 setLanguageUnsaved(outcome === 'unsaved');
               });
             },
-            // Every look is always on offer, so there is no refusal to handle: an unsaved choice is
-            // said, under the rows, as the language's is.
-            onChooseTheme: (preference) => {
-              void chooseAppTheme(preference).then((outcome) => {
-                setThemeUnsaved(outcome === 'unsaved');
-              });
+            // One row; the three looks are in the sheet it opens, below.
+            onOpenAppearance: () => {
+              setAppearanceOpen(true);
             },
             // FE-D15 / W2-G A. Only with the assistant flag on; off, the row does not exist.
             ...(assistantEnabled
@@ -209,6 +210,27 @@ export default function Me(): ReactNode {
           },
           { dataPrefs, theme: themePreference },
         )}
+      />
+
+      {/*
+        Every look is always on offer, so there is no refusal to handle: an unsaved choice is said,
+        under the rows, as the language's is.
+      */}
+      <ChoiceSheet
+        onChoose={(value) => {
+          setAppearanceOpen(false);
+          if (!isThemePreference(value)) return;
+          void chooseAppTheme(value).then((outcome) => {
+            setThemeUnsaved(outcome === 'unsaved');
+          });
+        }}
+        onDismiss={() => {
+          setAppearanceOpen(false);
+        }}
+        options={themeOptions()}
+        title={t('settings.appearance')}
+        value={themePreference}
+        visible={appearanceOpen}
       />
 
       {/*

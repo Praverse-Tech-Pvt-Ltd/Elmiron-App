@@ -74,6 +74,8 @@ export { BeatPlanScreen } from './BeatPlanScreen';
 export type { BeatPlanScreenProps, BeatPlanStop } from './BeatPlanScreen';
 export { BottomSheet } from './BottomSheet';
 export type { BottomSheetProps } from './BottomSheet';
+export { ChoiceSheet } from './ChoiceSheet';
+export type { ChoiceOption, ChoiceSheetProps } from './ChoiceSheet';
 export { Button } from './Button';
 export type { ButtonProps, ButtonVariant } from './Button';
 export { PendingSyncSection } from './PendingSyncSection';

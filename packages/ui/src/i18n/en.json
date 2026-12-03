@@ -32,7 +32,7 @@
   "settings.languageWaiting": "{language}: waiting for translation ({done} of {total} done)",
   "settings.consentLanguage": "Consent screen language",
   "settings.consentLanguageDetail": "The doctor chooses on the consent screen, from the notices your company has published. Until an approved Hindi or Marathi notice is published, consent is in English only.",
-  "settings.groupAppearance": "Appearance",
+  "settings.appearance": "Appearance",
   "settings.themeSystem": "System default",
   "settings.themeSystemDetail": "Follows your phone’s light or dark setting.",
   "settings.themeLight": "Light",

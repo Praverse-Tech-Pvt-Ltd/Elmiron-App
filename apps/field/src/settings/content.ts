@@ -1,4 +1,4 @@
-import type { SettingRow } from '@fieldforce/ui';
+import type { ChoiceOption, SettingRow } from '@fieldforce/ui';
 import { LANGUAGES, languageStore, t } from '@fieldforce/ui/i18n';
 import type { Language } from '@fieldforce/ui/i18n';
 import { THEME_PREFERENCES } from '@fieldforce/ui/theme';
@@ -50,8 +50,8 @@ export interface SettingsNavigation {
   readonly onOpenLiveTracking?: () => void;
   /** `FE-W142`. Switch the app to a language whose catalogue is complete, and keep it. */
   readonly onChooseLanguage: (language: Language) => void;
-  /** Switch the app's look — System default, Light or Dark — and keep it. */
-  readonly onChooseTheme: (preference: ThemePreference) => void;
+  /** Opens the choice of look — System default, Light or Dark — the Appearance row leads to. */
+  readonly onOpenAppearance: () => void;
 }
 
 /**
@@ -90,37 +90,30 @@ const languageRows = (nav: SettingsNavigation): SettingRow[] =>
   });
 
 /**
- * Appearance — one row per look, in the order the rep reads them: follow the phone, light, dark.
+ * Appearance — ONE row on Me, which says which look is in force and opens the three on offer.
  *
- * The one in use is `chosen` (drawn as one, not pressable, since pressing it would change nothing); the
- * others switch the app at once. **Every look is always on offer**: unlike a language there is no
- * translator's file that can be half done, so nothing here is ever `not-yet`. The default is Light.
+ * It is a single row and not a group of three because the look is set once and rarely: three rows
+ * and a heading spent a card's height of the page on it. The row's value is the look in words
+ * ("Light"); pressing it opens a sheet with System default, Light and Dark (`themeOptions`).
+ * **Every look is always on offer**: unlike a language there is no translator's file that can be
+ * half done, so nothing here is ever `not-yet`. The default is Light.
  */
-const themeLabel = (preference: ThemePreference): { title: string; detail: string } => {
+const themeText = (preference: ThemePreference): { label: string; detail: string } => {
   switch (preference) {
     case 'system':
-      return { title: t('settings.themeSystem'), detail: t('settings.themeSystemDetail') };
+      return { label: t('settings.themeSystem'), detail: t('settings.themeSystemDetail') };
     case 'light':
-      return { title: t('settings.themeLight'), detail: '' };
+      return { label: t('settings.themeLight'), detail: '' };
     case 'dark':
-      return { title: t('settings.themeDark'), detail: '' };
+      return { label: t('settings.themeDark'), detail: '' };
   }
 };
 
-const themeRows = (nav: SettingsNavigation, current: ThemePreference): SettingRow[] =>
+/** The sheet's options, in the order the rep reads them: follow the phone, light, dark. */
+export const themeOptions = (): readonly ChoiceOption[] =>
   THEME_PREFERENCES.map((preference) => {
-    const { title, detail } = themeLabel(preference);
-    const id = `theme-${preference}`;
-    if (preference === current) return { id, title, detail, state: 'chosen' };
-    return {
-      id,
-      title,
-      detail,
-      state: 'available',
-      onPress: () => {
-        nav.onChooseTheme(preference);
-      },
-    };
+    const { label, detail } = themeText(preference);
+    return { value: preference, label, ...(detail === '' ? {} : { detail }) };
   });
 
 /**
@@ -228,10 +221,6 @@ export const settingsGroups = (
     ],
   },
   {
-    heading: t('settings.groupAppearance'),
-    rows: themeRows(nav, state.theme ?? 'light'),
-  },
-  {
     heading: t('settings.groupLanguage'),
     rows: [
       ...languageRows(nav),
@@ -250,6 +239,14 @@ export const settingsGroups = (
   {
     heading: t('settings.groupPhone'),
     rows: [
+      {
+        id: 'appearance',
+        title: t('settings.appearance'),
+        detail: '',
+        state: 'available',
+        onPress: nav.onOpenAppearance,
+        value: themeText(state.theme ?? 'light').label,
+      },
       ...(nav.onOpenLiveTracking === undefined
         ? []
         : [
