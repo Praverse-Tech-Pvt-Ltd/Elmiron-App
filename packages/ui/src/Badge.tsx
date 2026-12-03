@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { fontFamilyFor, tokens } from '@fieldforce/ui-tokens';
+import type { DesignTokens } from '@fieldforce/ui-tokens';
 import { Icon } from './Icon';
 import type { IconName } from './Icon';
+import { makeStyles, useTheme } from './theme';
 
 /**
  * A short state word on a tinted pill — "Unplanned", "Overdue", "Scheduled 04:00", "AI practice".
@@ -26,17 +28,20 @@ export interface BadgeProps {
   readonly icon?: IconName;
 }
 
-const PALETTE: Record<BadgeTone, { readonly fill: string; readonly ink: string }> = {
-  neutral: { fill: tokens.color.wash, ink: tokens.color.textSecondary },
-  info: { fill: tokens.color.infoFill, ink: tokens.color.info },
-  success: { fill: tokens.color.successFill, ink: tokens.color.success },
-  attention: { fill: tokens.color.attentionFill, ink: tokens.color.attention },
-  critical: { fill: tokens.color.criticalFill, ink: tokens.color.critical },
-  offline: { fill: tokens.color.offlineFill, ink: tokens.color.textSecondary },
-  hero: { fill: tokens.color.mint, ink: tokens.color.onMint },
-};
+/** Each tone's fill and ink, read from the active theme at render. */
+const paletteFor = (
+  theme: DesignTokens,
+): Record<BadgeTone, { readonly fill: string; readonly ink: string }> => ({
+  neutral: { fill: theme.color.wash, ink: theme.color.textSecondary },
+  info: { fill: theme.color.infoFill, ink: theme.color.info },
+  success: { fill: theme.color.successFill, ink: theme.color.success },
+  attention: { fill: theme.color.attentionFill, ink: theme.color.attention },
+  critical: { fill: theme.color.criticalFill, ink: theme.color.critical },
+  offline: { fill: theme.color.offlineFill, ink: theme.color.textSecondary },
+  hero: { fill: theme.color.mint, ink: theme.color.onMint },
+});
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   pill: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
@@ -47,17 +52,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: tokens.space.xxs,
   },
-  offline: { borderWidth: 1, borderStyle: 'dashed', borderColor: tokens.color.offlineEdge },
+  offline: { borderWidth: 1, borderStyle: 'dashed', borderColor: theme.color.offlineEdge },
   text: {
     fontSize: 13,
     lineHeight: 18,
     fontWeight: '600',
     fontFamily: fontFamilyFor('600'),
   },
-});
+}));
 
 export const Badge = ({ label, tone = 'neutral', icon }: BadgeProps): ReactNode => {
-  const palette = PALETTE[tone];
+  const theme = useTheme();
+  const styles = useStyles();
+  const palette = paletteFor(theme)[tone];
   return (
     <View
       accessible

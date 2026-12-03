@@ -20,8 +20,16 @@ export type ElevationName = keyof ElevationTokens;
 const boxShadowSupported = (): boolean =>
   Platform.OS !== 'android' || (typeof Platform.Version === 'number' && Platform.Version >= 28);
 
-export const elevationStyle = (name: ElevationName): ViewStyle => {
-  const level = tokens.elevation[name];
+/**
+ * `elevation` is the active theme's (`useTheme().elevation`); left out it is the light tokens’
+ * own, which is what a caller outside a theme (a test) wants. Dark casts its shadows in true black at stronger
+ * alphas, so the same level reads as depth on a near-black ground.
+ */
+export const elevationStyle = (
+  name: ElevationName,
+  elevation: ElevationTokens = tokens.elevation,
+): ViewStyle => {
+  const level = elevation[name];
   if (!boxShadowSupported()) {
     return { elevation: level.androidFallback };
   }

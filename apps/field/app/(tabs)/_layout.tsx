@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Tabs } from 'expo-router';
-import { FloatingTabBar, useT } from '@fieldforce/ui';
+import { FloatingTabBar, useT, useTheme } from '@fieldforce/ui';
 import { coachingEnabled } from '../../src/features';
 
 /**
@@ -21,8 +21,16 @@ import { coachingEnabled } from '../../src/features';
 export default function TabsLayout(): ReactNode {
   // `FE-W145`. The labels follow the app language; the bar re-renders when it changes.
   const { t } = useT();
+  // The ground behind every tab's scene, so a tab switch never shows the navigator's own colour.
+  const theme = useTheme();
   return (
-    <Tabs screenOptions={{ headerShown: false }} tabBar={(props) => <FloatingTabBar {...props} />}>
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        sceneStyle: { backgroundColor: theme.color.background },
+      }}
+      tabBar={(props) => <FloatingTabBar {...props} />}
+    >
       <Tabs.Screen name="home" options={{ title: t('tabs.today') }} />
       <Tabs.Screen name="doctors" options={{ title: t('tabs.doctors') }} />
       <Tabs.Screen

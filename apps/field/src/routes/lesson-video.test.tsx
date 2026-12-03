@@ -9,13 +9,20 @@ import type { LearningBackend, LessonRow } from '../learning/live';
  * URL itself is proved against the real stack, as the rep and as another company's rep, in
  * `services/api/tests/lesson-videos.spec.ts`.
  */
-const mockPlay = jest.fn();
+/** A shared clock so a test can say whether `play()` came before or after the player view was drawn. */
+let mockClock = 0;
+const mockPlayedAt: number[] = [];
+const mockViewDrawnAt: number[] = [];
+const mockPlay = jest.fn(() => {
+  mockPlayedAt.push(++mockClock);
+});
 /** The props the player was drawn with, so a test can read them (the mock renders nothing). */
 const mockViewProps: Record<string, unknown>[] = [];
 let mockStatus = 'readyToPlay';
 jest.mock('expo-video', () => ({
   VideoView: (props: Record<string, unknown>) => {
     mockViewProps.push(props);
+    mockViewDrawnAt.push(++mockClock);
     return null;
   },
   useVideoPlayer: (_uri: string, setup?: (p: { play: () => void }) => void) => {
@@ -75,6 +82,8 @@ const signed = (path: string) => `https://example.test/storage/v1/object/sign/${
 
 beforeEach(() => {
   mockPlay.mockClear();
+  mockPlayedAt.length = 0;
+  mockViewDrawnAt.length = 0;
   mockViewProps.length = 0;
   mockStatus = 'readyToPlay';
 });
@@ -100,7 +109,32 @@ describe('a lesson with a video (FE-W127)', () => {
       allowsPictureInPicture: false,
     });
     expect(videoUrl.mock.calls.map((c) => c[0])).toEqual([POSTER, CLIP]);
-    expect(mockPlay).toHaveBeenCalledTimes(1);
+    expect(mockPlay).toHaveBeenCalled();
+  });
+
+  it('plays again once the player view is mounted, because on the web play() only reaches a mounted <video>', async () => {
+    const videoUrl = jest.fn(async (path: string) => Promise.resolve(signed(path)));
+    await render(<Lesson backend={backendWith(videoUrl)} enrolmentId="e1" lessonId="l1" />);
+    await fireEvent.press(await screen.findByLabelText('Play the lesson video, 2:05 long'));
+    await screen.findByTestId('lesson-video-player');
+    // The setup callback runs while the player is made, before the view is drawn: on the web that
+    // `play()` reaches no `<video>` and nothing starts (measured on Android Chrome: the clip appeared
+    // paused at 0:00 and needed a second tap). The call that counts is the one after the view is drawn.
+    expect(mockViewDrawnAt.length).toBeGreaterThan(0);
+    expect(Math.max(...mockPlayedAt)).toBeGreaterThan(Math.min(...mockViewDrawnAt));
+  });
+
+  it('the player is told to fill its frame in both directions, so a browser <video> does not keep its own size', async () => {
+    const videoUrl = jest.fn(async (path: string) => Promise.resolve(signed(path)));
+    await render(<Lesson backend={backendWith(videoUrl)} enrolmentId="e1" lessonId="l1" />);
+    await fireEvent.press(await screen.findByLabelText('Play the lesson video, 2:05 long'));
+    await screen.findByTestId('lesson-video-player');
+    // Insets alone stretch a native view but not a web `<video>` (a replaced element): on a phone's
+    // browser it stayed at the clip's own 960x540 inside a clipped 16:9 frame — a black box with no
+    // controls. Measured on the live preview; the explicit size is the fix.
+    expect(mockViewProps.at(-1)).toMatchObject({
+      style: { position: 'absolute', width: '100%', height: '100%' },
+    });
   });
 
   it('no signal: one calm line that the video needs a connection, and the text still reads', async () => {

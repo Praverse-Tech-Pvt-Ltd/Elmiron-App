@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { tokens } from '@fieldforce/ui-tokens';
+import { Pressable, View } from 'react-native';
+import { darkTokens, tokens } from '@fieldforce/ui-tokens';
 import { Banner } from './Banner';
 import { BodyText, Display, Heading, Label, Secondary, Statement } from './Text';
 import { Button } from './Button';
 import { Select } from './Select';
 import { Spinner } from './Spinner';
 import { SurfaceContext } from './surface';
+import { makeStyles } from './theme';
 
 /**
  * Phase 3 — the consent handoff. D1, D2 and D4 in one component.
@@ -133,9 +134,12 @@ export interface ConsentScreenProps {
   readonly blocked?: { readonly title: string; readonly detail: string } | null;
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   dark: {
-    backgroundColor: tokens.color.textPrimary,
+    // The card is the hero ground (`SurfaceContext` below), so its words are `onHero`, which is light
+    // in both themes and so needs a DARK card under it in both. In light that is the ink, as it
+    // always was. In dark the ink is the pale text colour, so the card takes the hero forest.
+    backgroundColor: theme === darkTokens ? theme.color.hero : theme.color.textPrimary,
     borderRadius: tokens.radius.card,
     padding: tokens.space.md,
     gap: tokens.space.md,
@@ -143,21 +147,21 @@ const styles = StyleSheet.create({
   head: { gap: tokens.space.xs },
   facts: { gap: tokens.space.sm },
   fact: {
-    backgroundColor: tokens.color.surface,
+    backgroundColor: theme.color.surface,
     borderRadius: tokens.radius.well,
     padding: tokens.space.md,
     gap: tokens.space.xxs,
   },
   panels: { gap: tokens.space.sm },
   panel: {
-    backgroundColor: tokens.color.surface,
+    backgroundColor: theme.color.surface,
     borderRadius: tokens.radius.well,
     padding: tokens.space.md,
     gap: tokens.space.sm,
   },
   notice: {
     borderTopWidth: 1,
-    borderTopColor: tokens.color.hairline,
+    borderTopColor: theme.color.hairline,
     paddingTop: tokens.space.md,
     gap: tokens.space.xs,
   },
@@ -169,17 +173,17 @@ const styles = StyleSheet.create({
   // from across a desk, and a bottom rule under the words is what the design draws.
   detailsLabel: {
     borderBottomWidth: 1,
-    borderBottomColor: tokens.color.offlineEdge,
+    borderBottomColor: theme.color.offlineEdge,
     alignSelf: 'flex-start',
   },
-  detailsLabelPressed: { borderBottomColor: tokens.color.textPrimary },
+  detailsLabelPressed: { borderBottomColor: theme.color.textPrimary },
   answers: { gap: tokens.space.sm },
   handBack: {
     minHeight: tokens.target.secondary,
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+}));
 
 /**
  * FE-D7 2. "Give the phone back" presses from muted to ink, as Phase 3 draws it
@@ -201,6 +205,7 @@ const Answers = ({
   onHandBack,
   busy,
 }: Pick<ConsentScreenProps, 'onAnswer' | 'onHandBack'> & { readonly busy: boolean }): ReactNode => {
+  const styles = useStyles();
   // UX polish. Only the answer the doctor pressed shows that it is working. Both used to spin, so
   // neither the doctor nor the rep could see which answer the phone had taken. The two buttons stay
   // equal in every other respect -- that equality is the point of this screen.
@@ -239,23 +244,26 @@ const Notice = ({
   notice,
   noticeLabel,
   onOpenDetails,
-}: Pick<ConsentScreenProps, 'notice' | 'noticeLabel' | 'onOpenDetails'>): ReactNode => (
-  <View style={styles.notice}>
-    <Statement>{notice}</Statement>
-    <Label muted>{noticeLabel}</Label>
-    {/*
-      `FE-W184`. Presses as "Give the phone back" does: the words and their rule go from muted to
-      ink. It faded to 60% instead, which §05 forbids and which lightened the quietest words here.
-    */}
-    <Pressable accessibilityRole="button" onPress={onOpenDetails} style={styles.details}>
-      {({ pressed }) => (
-        <View style={[styles.detailsLabel, pressed ? styles.detailsLabelPressed : null]}>
-          <BodyText muted={handBackMuted(pressed)}>Exactly what is collected, in full</BodyText>
-        </View>
-      )}
-    </Pressable>
-  </View>
-);
+}: Pick<ConsentScreenProps, 'notice' | 'noticeLabel' | 'onOpenDetails'>): ReactNode => {
+  const styles = useStyles();
+  return (
+    <View style={styles.notice}>
+      <Statement>{notice}</Statement>
+      <Label muted>{noticeLabel}</Label>
+      {/*
+        `FE-W184`. Presses as "Give the phone back" does: the words and their rule go from muted to
+        ink. It faded to 60% instead, which §05 forbids and which lightened the quietest words here.
+      */}
+      <Pressable accessibilityRole="button" onPress={onOpenDetails} style={styles.details}>
+        {({ pressed }) => (
+          <View style={[styles.detailsLabel, pressed ? styles.detailsLabelPressed : null]}>
+            <BodyText muted={handBackMuted(pressed)}>Exactly what is collected, in full</BodyText>
+          </View>
+        )}
+      </Pressable>
+    </View>
+  );
+};
 
 export const ConsentScreen = ({
   variant,
@@ -278,6 +286,7 @@ export const ConsentScreen = ({
   loading = false,
   blocked = null,
 }: ConsentScreenProps): ReactNode => {
+  const styles = useStyles();
   if (loading) {
     // Nothing a doctor could answer, and no claim about whether a notice exists.
     return (

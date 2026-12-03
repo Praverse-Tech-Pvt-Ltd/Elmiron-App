@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { tokens } from '@fieldforce/ui-tokens';
+import { View } from 'react-native';
+import { makeStyles } from './theme';
 
 /**
  * FE-W102. B1's progress strip under "6 of 9": one segment per planned visit, the attended ones
@@ -21,21 +21,22 @@ export interface ProgressSegmentsProps {
 
 export const MAX_SEGMENTS = 12;
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   // Celadon: thicker (8) with a wider gap (6), the unfilled segments on the recessed wash.
   strip: { flexDirection: 'row', gap: 6, height: 8 },
-  segment: { flex: 1, borderRadius: 8, backgroundColor: tokens.color.wash },
-  on: { backgroundColor: tokens.color.accent },
+  segment: { flex: 1, borderRadius: 8, backgroundColor: theme.color.wash },
+  on: { backgroundColor: theme.color.accent },
   track: {
     height: 8,
     borderRadius: 8,
-    backgroundColor: tokens.color.wash,
+    backgroundColor: theme.color.wash,
     flexDirection: 'row',
     overflow: 'hidden',
   },
-});
+}));
 
 export const ProgressSegments = ({ total, filled }: ProgressSegmentsProps): ReactNode => {
+  const styles = useStyles();
   if (!(total > 0)) return null;
   const done = Math.max(0, Math.min(filled, total));
 

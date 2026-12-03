@@ -5,7 +5,6 @@ import {
   Modal,
   Pressable,
   ScrollView,
-  StyleSheet,
   View,
   useWindowDimensions,
 } from 'react-native';
@@ -16,6 +15,7 @@ import { elevationStyle } from './depth';
 import { SurfaceContext } from './surface';
 import { useEntrance, useReduceMotion } from './motion';
 import { useT } from './i18n';
+import { makeStyles } from './theme';
 
 /**
  * Phase 1 §05: every option list. A handle, 70pt rows, a sticky footer, and a
@@ -39,20 +39,20 @@ export interface BottomSheetProps {
   readonly footer?: ReactNode;
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   avoider: { flex: 1 },
   scrim: {
     flex: 1,
     justifyContent: 'flex-end',
-    backgroundColor: tokens.overlay.scrim,
+    backgroundColor: theme.overlay.scrim,
   },
   sheet: {
-    backgroundColor: tokens.color.surface,
+    backgroundColor: theme.color.surface,
     borderTopLeftRadius: tokens.radius.card,
     borderTopRightRadius: tokens.radius.card,
     // The bottom padding is set in `SheetBody`, with the gesture inset added (`FE-W180`).
     // FE-W101. The design's sheet shadow, cast upward over the page it covers.
-    ...elevationStyle('sheet'),
+    ...elevationStyle('sheet', theme.elevation),
     // `FE-W191`. Gives way to the keyboard: with a filter field focused the sheet is squeezed into
     // the room above the keyboard instead of running off the top of the screen.
     flexShrink: 1,
@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 4,
     borderRadius: tokens.radius.pill,
-    backgroundColor: tokens.color.offlineEdge,
+    backgroundColor: theme.color.offlineEdge,
   },
   header: { paddingHorizontal: tokens.space.md, paddingBottom: tokens.space.sm },
   content: { paddingHorizontal: tokens.space.md, gap: tokens.space.xs },
@@ -71,9 +71,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: tokens.space.md,
     paddingTop: tokens.space.sm,
     borderTopWidth: 1,
-    borderTopColor: tokens.color.hairline,
+    borderTopColor: theme.color.hairline,
   },
-});
+}));
 
 export const BottomSheet = ({
   visible,
@@ -82,6 +82,7 @@ export const BottomSheet = ({
   children,
   footer,
 }: BottomSheetProps): ReactNode => {
+  const styles = useStyles();
   const { t } = useT();
   const { height } = useWindowDimensions();
   const reduceMotion = useReduceMotion();
@@ -137,6 +138,7 @@ const SheetBody = ({
   readonly footer: ReactNode;
   readonly children: ReactNode;
 }): ReactNode => {
+  const styles = useStyles();
   // Rises a sheet-height's fraction, not the full screen: arrival, not travel.
   const entrance = useEntrance({ duration: tokens.motion.gentle, rise: tokens.space.xl * 2 });
   // `FE-W180`. The sheet runs to the bottom edge, so its last row and its footer sat under the
@@ -157,8 +159,8 @@ const SheetBody = ({
         ]}
       >
         {/*
-          `FE-W176`. The sheet is white wherever it was opened from. A `Select` inside a hero card
-          would otherwise hand its white ink to the sheet's title and rows: white on white.
+          `FE-W176`. The sheet is paper wherever it was opened from. A `Select` inside a hero card
+          would otherwise hand its hero ink to the sheet's title and rows: light on light.
         */}
         <SurfaceContext.Provider value="paper">
           <View style={styles.handleArea}>

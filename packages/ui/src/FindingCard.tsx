@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { tokens } from '@fieldforce/ui-tokens';
 import { BodyText, Heading, Label } from './Text';
 import { Button } from './Button';
@@ -10,6 +10,7 @@ import type { CitationSpanProps } from './CitationSpan';
 import { TextField } from './TextField';
 import { useT } from './i18n';
 import type { TextKey } from './i18n';
+import { makeStyles } from './theme';
 
 /**
  * Phase 1 §05: "what happened · the evidence · your reply." In that order, and all
@@ -46,21 +47,21 @@ const TITLES: Readonly<Record<FindingKind, TextKey>> = {
   'try-this': 'analysis.oneThingToTry',
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   head: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm },
   keel: { width: 3, alignSelf: 'stretch', borderRadius: tokens.radius.pill },
-  workedWell: { backgroundColor: tokens.color.success },
-  tryThis: { backgroundColor: tokens.color.attention },
+  workedWell: { backgroundColor: theme.color.success },
+  tryThis: { backgroundColor: theme.color.attention },
   footer: {
     borderTopWidth: 1,
-    borderTopColor: tokens.color.hairline,
+    borderTopColor: theme.color.hairline,
     paddingTop: tokens.space.sm,
     gap: tokens.space.xs,
   },
   composer: { gap: tokens.space.sm },
   row: { flexDirection: 'row', gap: tokens.space.sm },
   grow: { flex: 1 },
-});
+}));
 
 export const FindingCard = ({
   kind,
@@ -69,6 +70,7 @@ export const FindingCard = ({
   reply,
   onReply,
 }: FindingCardProps): ReactNode => {
+  const styles = useStyles();
   const { t } = useT();
   const [composing, setComposing] = useState(false);
   const [draft, setDraft] = useState(reply ?? '');

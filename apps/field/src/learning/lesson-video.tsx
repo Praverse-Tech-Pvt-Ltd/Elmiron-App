@@ -51,6 +51,14 @@ const Player = ({
   useEffect(() => {
     if (status === 'error') onFailed();
   }, [status, onFailed]);
+  // On the web, `expo-video`'s `play()` acts only on the `<video>` elements already mounted, and the
+  // setup callback above runs while the player is being made, before the view exists, so it starts
+  // nothing: the clip showed up paused and the rep had to press play a second time. This effect runs
+  // after the view's own mount effect (a parent's effects follow its children's), so the element is
+  // there. A no-op on a phone, where the setup call has already started it.
+  useEffect(() => {
+    player.play();
+  }, [player]);
   return (
     <LessonVideoFrame
       view={{

@@ -3,8 +3,9 @@ import { StyleSheet, View } from 'react-native';
 import { tokens } from '@fieldforce/ui-tokens';
 import { BodyText, Secondary } from './Text';
 import { Button } from './Button';
-import { StatusGlyph, STATUS_FILL } from './StatusGlyph';
+import { StatusGlyph, statusFills } from './StatusGlyph';
 import { SurfaceContext } from './surface';
+import { useTheme } from './theme';
 
 /**
  * Phase 1 §05: in flow, and it persists until the thing it reports is resolved.
@@ -76,44 +77,47 @@ const styles = StyleSheet.create({
   },
 });
 
-export const Banner = ({ tone, title, detail, action }: BannerProps): ReactNode => (
-  <View
-    accessibilityRole="alert"
-    // Grouped, so a screen reader announces the banner as one alert rather than as
-    // a loose glyph followed by two sentences.
-    accessible
-    style={[
-      styles.base,
-      { backgroundColor: STATUS_FILL[KIND[tone]] },
-      tone === 'offline' ? [styles.offline, { borderColor: tokens.color.offlineEdge }] : null,
-    ]}
-  >
-    {/*
-      `FE-W176`. A banner's words always sit on the banner's own light fill, so they take paper ink
-      whatever surface the banner is placed on — as `Card` does for its content. Inside the voice
-      note's dark card the microphone banner inherited the hero's white and drew white on
-      `attentionFill`, invisible, on every first open.
-    */}
-    <SurfaceContext.Provider value="paper">
+export const Banner = ({ tone, title, detail, action }: BannerProps): ReactNode => {
+  const theme = useTheme();
+  return (
+    <View
+      accessibilityRole="alert"
+      // Grouped, so a screen reader announces the banner as one alert rather than as
+      // a loose glyph followed by two sentences.
+      accessible
+      style={[
+        styles.base,
+        { backgroundColor: statusFills(theme)[KIND[tone]] },
+        tone === 'offline' ? [styles.offline, { borderColor: theme.color.offlineEdge }] : null,
+      ]}
+    >
       {/*
-        `FE-W189`. The detail and the action start under the TITLE, not under the glyph: the QA pass
-        (screenshots 15, 36) showed the detail's lines and "Live location" running back to the
-        banner's edge, so the glyph sat in a notch of its own paragraph and the action read as
-        belonging to the card rather than to this banner.
+        `FE-W176`. A banner's words always sit on the banner's own tinted fill, so they take paper ink
+        whatever surface the banner is placed on — as `Card` does for its content. Inside the voice
+        note's dark card the microphone banner inherited the hero's white and drew white on
+        `attentionFill`, invisible, on every first open.
       */}
-      <View style={styles.head}>
-        <StatusGlyph kind={KIND[tone]} lineHeight={tokens.typography.body.lineHeight} />
-        <View style={styles.words}>
-          <BodyText>{title}</BodyText>
-          {/* `FE-W178`. The detail is a sentence, so it is set at the prose step, not `Label`. */}
-          {detail === undefined ? null : <Secondary>{detail}</Secondary>}
-          {action === undefined ? null : (
-            <View style={styles.action}>
-              <Button label={action.label} onPress={action.onPress} variant="quiet" />
-            </View>
-          )}
+      <SurfaceContext.Provider value="paper">
+        {/*
+          `FE-W189`. The detail and the action start under the TITLE, not under the glyph: the QA pass
+          (screenshots 15, 36) showed the detail's lines and "Live location" running back to the
+          banner's edge, so the glyph sat in a notch of its own paragraph and the action read as
+          belonging to the card rather than to this banner.
+        */}
+        <View style={styles.head}>
+          <StatusGlyph kind={KIND[tone]} lineHeight={tokens.typography.body.lineHeight} />
+          <View style={styles.words}>
+            <BodyText>{title}</BodyText>
+            {/* `FE-W178`. The detail is a sentence, so it is set at the prose step, not `Label`. */}
+            {detail === undefined ? null : <Secondary>{detail}</Secondary>}
+            {action === undefined ? null : (
+              <View style={styles.action}>
+                <Button label={action.label} onPress={action.onPress} variant="quiet" />
+              </View>
+            )}
+          </View>
         </View>
-      </View>
-    </SurfaceContext.Provider>
-  </View>
-);
+      </SurfaceContext.Provider>
+    </View>
+  );
+};

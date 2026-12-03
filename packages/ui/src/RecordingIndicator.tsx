@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { tokens } from '@fieldforce/ui-tokens';
 import { BodyText, Label } from './Text';
 import { StatusGlyph } from './StatusGlyph';
 import { useT } from './i18n';
 import type { TextKey } from './i18n';
+import { makeStyles } from './theme';
 
 /**
  * Phase 1 §05, and Apple's 2.5.14 by name: while audio is being captured, the fact
@@ -38,7 +39,7 @@ const WORDS: Record<RecordingState, TextKey> = {
   saving: 'visit.recordingSaving',
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   base: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -47,24 +48,25 @@ const styles = StyleSheet.create({
     borderRadius: tokens.radius.control,
     minHeight: tokens.target.secondary,
     // `FE-W181`. The recording tint, from the palette; it was the app's one literal colour.
-    backgroundColor: tokens.color.recordingFill,
+    backgroundColor: theme.color.recordingFill,
   },
-  armed: { backgroundColor: tokens.color.wash },
+  armed: { backgroundColor: theme.color.wash },
   words: { flex: 1 },
   hollow: {
     width: 11,
     height: 11,
     borderRadius: tokens.radius.pill,
     borderWidth: 1.8,
-    borderColor: tokens.color.recording,
+    borderColor: theme.color.recording,
   },
-});
+}));
 
 export const RecordingIndicator = ({
   state,
   elapsed,
   reason,
 }: RecordingIndicatorProps): ReactNode => {
+  const styles = useStyles();
   const { t } = useT();
   const words =
     state === 'paused' && reason !== undefined

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { tokens } from '@fieldforce/ui-tokens';
 import { Banner } from './Banner';
 import { BodyText, Label, MAX_FONT_SCALE, Secondary, Title } from './Text';
@@ -7,6 +7,7 @@ import { Button } from './Button';
 import { Card } from './Card';
 import { Screen } from './Screen';
 import { TextField } from './TextField';
+import { makeStyles } from './theme';
 import { useT } from './i18n';
 
 /**
@@ -76,7 +77,7 @@ export interface CallReportScreenProps {
   readonly onBack?: () => void;
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   head: { gap: tokens.space.xxs },
   fields: { gap: tokens.space.md },
   foot: { gap: tokens.space.sm },
@@ -90,15 +91,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: tokens.space.md,
     borderRadius: tokens.radius.control,
     borderWidth: 1,
-    borderColor: tokens.color.hairline,
+    borderColor: theme.color.hairline,
   },
-  productChosen: { borderColor: tokens.color.textPrimary, borderWidth: 2 },
+  productChosen: { borderColor: theme.color.textPrimary, borderWidth: 2 },
   box: {
     width: tokens.space.lg,
     height: tokens.space.lg,
     borderRadius: tokens.radius.sm,
     borderWidth: 2,
-    borderColor: tokens.color.textPrimary,
+    borderColor: theme.color.textPrimary,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -108,12 +109,12 @@ const styles = StyleSheet.create({
    * is a fixed 24pt, and an uncapped tick at the largest font sizes stands out of it.
    */
   tick: {
-    color: tokens.color.textPrimary,
+    color: theme.color.textPrimary,
     fontSize: tokens.typography.body.size,
     lineHeight: tokens.typography.label.lineHeight,
     textAlign: 'center',
   },
-});
+}));
 
 export const CallReportScreen = ({
   doctorName,
@@ -136,6 +137,7 @@ export const CallReportScreen = ({
   onBack,
 }: CallReportScreenProps): ReactNode => {
   const { t } = useT();
+  const styles = useStyles();
   return (
     <Screen
       scrollable

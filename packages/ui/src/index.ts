@@ -52,6 +52,20 @@ export { AnalysisReplyScreen } from './AnalysisReplyScreen';
 export type { AnalysisReplyScreenProps } from './AnalysisReplyScreen';
 export { AnalysisScreen } from './AnalysisScreen';
 export type { AnalysisFinding, AnalysisScreenProps } from './AnalysisScreen';
+export {
+  AppearanceProvider,
+  THEME_PREFERENCES,
+  ThemeContext,
+  ThemeProvider,
+  isThemePreference,
+  makeStyles,
+  resolveScheme,
+  themeStore,
+  useColorSchemeName,
+  useTheme,
+  useThemePreference,
+} from './theme';
+export type { ThemePreference, ThemeStore, ThemedStyles } from './theme';
 export { Banner } from './Banner';
 export { BrandLine } from './BrandLine';
 export type { BrandLineProps } from './BrandLine';
@@ -60,6 +74,8 @@ export { BeatPlanScreen } from './BeatPlanScreen';
 export type { BeatPlanScreenProps, BeatPlanStop } from './BeatPlanScreen';
 export { BottomSheet } from './BottomSheet';
 export type { BottomSheetProps } from './BottomSheet';
+export { ChoiceSheet } from './ChoiceSheet';
+export type { ChoiceOption, ChoiceSheetProps } from './ChoiceSheet';
 export { Button } from './Button';
 export type { ButtonProps, ButtonVariant } from './Button';
 export { PendingSyncSection } from './PendingSyncSection';
@@ -124,7 +140,7 @@ export { DataSettingsScreen, warnOverTitle, wifiOnlyTitle } from './DataSettings
 export type { DataSettingKey, DataSettingsScreenProps } from './DataSettingsScreen';
 export type { SettingRow, SettingState, SettingsScreenProps } from './SettingsScreen';
 export type { SelectOption, SelectProps } from './Select';
-export { STATUS_COLOR, STATUS_FILL, StatusGlyph } from './StatusGlyph';
+export { StatusGlyph, statusColors, statusFills } from './StatusGlyph';
 export type { StatusGlyphProps, StatusKind } from './StatusGlyph';
 export { SyncQueueIndicator } from './SyncQueueIndicator';
 export type { SyncQueueIndicatorProps, SyncQueueState } from './SyncQueueIndicator';

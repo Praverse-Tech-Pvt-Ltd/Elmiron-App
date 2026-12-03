@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { tokens } from '@fieldforce/ui-tokens';
+import type { DesignTokens } from '@fieldforce/ui-tokens';
 import { BodyText, Label, Secondary } from './Text';
 import { StatusGlyph } from './StatusGlyph';
 import type { StatusKind } from './StatusGlyph';
 import { elevationStyle } from './depth';
+import { makeStyles, useTheme } from './theme';
 
 /**
  * Phase 1 §05: 70pt minimum, status glyph mandatory, colour never alone.
@@ -32,7 +34,7 @@ export interface ListItemProps {
   readonly onPress?: () => void;
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   base: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -40,36 +42,38 @@ const styles = StyleSheet.create({
     paddingVertical: tokens.space.sm,
     paddingHorizontal: tokens.space.md,
     borderRadius: tokens.radius.card,
-    backgroundColor: tokens.color.surface,
+    backgroundColor: theme.color.surface,
     minHeight: tokens.target.row,
     // FE-W101. Phase 1's row shadow — one 2pt layer, cheap enough for every row of a long list —
     // so a white row on warm paper has an edge without an outline.
-    ...elevationStyle('hairline'),
+    ...elevationStyle('hairline', theme.elevation),
   },
   text: { flex: 1, gap: tokens.space.xxs },
   // `FE-W179`. Top-aligned, the glyph on the detail's first line: "09:20 · consented · synced" in
   // Hindi, or at a large font size, wraps — and a centred glyph then floated beside the middle.
   detail: { flexDirection: 'row', alignItems: 'flex-start', gap: tokens.space.xs },
-  pressed: { backgroundColor: tokens.color.wash },
-  selected: { backgroundColor: tokens.color.successFill },
+  pressed: { backgroundColor: theme.color.wash },
+  selected: { backgroundColor: theme.color.successFill },
   // FE-D7 2. Each ground presses to its own darker step, as the design's `style-active` does. The
   // offline row used to press to `wash`, which is `offlineFill` — a press that changed nothing.
-  offlinePressed: { backgroundColor: tokens.color.washPressed },
-  selectedPressed: { backgroundColor: tokens.color.successFillPressed },
+  offlinePressed: { backgroundColor: theme.color.washPressed },
+  selectedPressed: { backgroundColor: theme.color.successFillPressed },
   offline: {
-    backgroundColor: tokens.color.offlineFill,
+    backgroundColor: theme.color.offlineFill,
     borderWidth: 1,
     borderStyle: 'dashed',
-    borderColor: tokens.color.offlineEdge,
+    borderColor: theme.color.offlineEdge,
     // §02: a saved-here row is waiting, not raised.
-    ...elevationStyle('flat'),
+    ...elevationStyle('flat', theme.elevation),
   },
   disabled: { opacity: 0.5 },
-});
+}));
 
 /**
  * The row's ground, pressed or not. Exported so the press can be asserted: React Native drives
  * `pressed` through the responder system, and a fired press event does not flip it.
+ * `theme` is the active theme's tokens; left out it is the light set, which is what a caller outside
+ * a theme (a test) wants.
  */
 export const listItemStyle = (
   status: StatusKind,
@@ -78,19 +82,23 @@ export const listItemStyle = (
     selected = false,
     disabled = false,
   }: { readonly pressed?: boolean; readonly selected?: boolean; readonly disabled?: boolean },
-): StyleProp<ViewStyle> => [
-  styles.base,
-  status === 'offline' ? styles.offline : null,
-  selected ? styles.selected : null,
-  disabled ? styles.disabled : null,
-  pressed
-    ? selected
-      ? styles.selectedPressed
-      : status === 'offline'
-        ? styles.offlinePressed
-        : styles.pressed
-    : null,
-];
+  theme: DesignTokens = tokens,
+): StyleProp<ViewStyle> => {
+  const styles = useStyles.forTheme(theme);
+  return [
+    styles.base,
+    status === 'offline' ? styles.offline : null,
+    selected ? styles.selected : null,
+    disabled ? styles.disabled : null,
+    pressed
+      ? selected
+        ? styles.selectedPressed
+        : status === 'offline'
+          ? styles.offlinePressed
+          : styles.pressed
+      : null,
+  ];
+};
 
 export const ListItem = ({
   title,
@@ -101,6 +109,8 @@ export const ListItem = ({
   disabled = false,
   onPress,
 }: ListItemProps): ReactNode => {
+  const theme = useTheme();
+  const styles = useStyles();
   const body = (
     <>
       <View style={styles.text}>
@@ -119,7 +129,7 @@ export const ListItem = ({
     return (
       <View
         accessibilityState={{ disabled, selected }}
-        style={listItemStyle(status, { selected, disabled })}
+        style={listItemStyle(status, { selected, disabled }, theme)}
       >
         {body}
       </View>
@@ -131,7 +141,7 @@ export const ListItem = ({
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
-      style={({ pressed }) => listItemStyle(status, { pressed, selected })}
+      style={({ pressed }) => listItemStyle(status, { pressed, selected }, theme)}
     >
       {body}
     </Pressable>

@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { tokens } from '@fieldforce/ui-tokens';
 import { BodyText, Secondary, TapLabel } from './Text';
 import { t, useT } from './i18n';
+import { makeStyles } from './theme';
 
 /**
  * The numbered steps on an OEM battery-setup screen.
@@ -41,10 +42,10 @@ export interface SetupStepListProps {
   readonly onToggleDone: (id: string) => void;
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   list: { gap: tokens.space.md },
   step: {
-    backgroundColor: tokens.color.surface,
+    backgroundColor: theme.color.surface,
     // `FE-W184`. A card's radius, like every other card and row; it was the 4pt `sm`.
     borderRadius: tokens.radius.card,
     padding: tokens.space.md,
@@ -62,17 +63,17 @@ const styles = StyleSheet.create({
     // `FE-W184`. §05's control radius — these are buttons — rather than the 4pt `sm`.
     borderRadius: tokens.radius.control,
     borderWidth: 1,
-    borderColor: tokens.color.border,
+    borderColor: theme.color.border,
     paddingVertical: tokens.space.sm,
     paddingHorizontal: tokens.space.md,
     minHeight: tokens.target.secondary,
     justifyContent: 'center',
   },
-  actionDone: { borderColor: tokens.color.accent },
+  actionDone: { borderColor: theme.color.accent },
   // §05: press darkens the fill. Fading a bordered control on warm paper lightens
   // it, which is the opposite of the feedback the design asks for.
-  pressed: { backgroundColor: tokens.color.wash },
-});
+  pressed: { backgroundColor: theme.color.wash },
+}));
 
 /**
  * Marked-done is stated in words, never by colour or a glyph alone.
@@ -85,6 +86,7 @@ const doneLabel = (done: boolean): string =>
   done ? t('onboarding.stepDone') : t('onboarding.markDone');
 
 export const SetupStepList = ({ steps, onToggleDone }: SetupStepListProps): ReactNode => {
+  const styles = useStyles();
   useT();
   return (
     <View style={styles.list}>
