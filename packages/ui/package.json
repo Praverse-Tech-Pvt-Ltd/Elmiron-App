@@ -14,6 +14,10 @@
     "./i18n": {
       "types": "./src/i18n/index.ts",
       "default": "./src/i18n/index.ts"
+    },
+    "./theme": {
+      "types": "./src/theme-store.ts",
+      "default": "./src/theme-store.ts"
     }
   },
   "scripts": {

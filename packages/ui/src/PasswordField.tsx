@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { fontFamilyFor, tokens } from '@fieldforce/ui-tokens';
 import { TextField } from './TextField';
 import { useT } from './i18n';
+import { makeStyles } from './theme';
 
 /**
  * `FE-W192` — a password field the rep can check before pressing Sign in.
@@ -22,7 +23,7 @@ export interface PasswordFieldProps {
   readonly editable?: boolean;
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   group: { gap: tokens.space.xxs },
   toggle: {
     alignSelf: 'flex-end',
@@ -35,15 +36,15 @@ const styles = StyleSheet.create({
     borderRadius: tokens.radius.control,
   },
   // §05: a press darkens the fill, never fades it.
-  togglePressed: { backgroundColor: tokens.color.wash },
+  togglePressed: { backgroundColor: theme.color.wash },
   toggleLabel: {
     fontSize: tokens.typography.tappable.size,
     lineHeight: tokens.typography.tappable.lineHeight,
     fontWeight: tokens.typography.tappable.weight,
     fontFamily: fontFamilyFor(tokens.typography.tappable.weight),
-    color: tokens.color.accent,
+    color: theme.color.accent,
   },
-});
+}));
 
 export const PasswordField = ({
   label,
@@ -52,6 +53,7 @@ export const PasswordField = ({
   editable = true,
 }: PasswordFieldProps): ReactNode => {
   const { t } = useT();
+  const styles = useStyles();
   const [shown, setShown] = useState(false);
   return (
     <View style={styles.group}>

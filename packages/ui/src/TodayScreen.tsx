@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { fontFamilyFor, tokens } from '@fieldforce/ui-tokens';
 import { BodyText, Display, Eyebrow, Figure, Label, Secondary, Title } from './Text';
 import { Badge } from './Badge';
@@ -16,6 +16,7 @@ import { Screen } from './Screen';
 import { Spinner } from './Spinner';
 import { SyncQueueIndicator } from './SyncQueueIndicator';
 import type { SyncQueueState } from './SyncQueueIndicator';
+import { makeStyles } from './theme';
 import { useT } from './i18n';
 
 /**
@@ -190,7 +191,7 @@ export interface TodayScreenProps {
   readonly after?: ReactNode;
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   // FE-W102. A little air under the day's title before the first card, as B1 sets it.
   head: { gap: tokens.space.xxs, paddingBottom: tokens.space.xs },
   // Celadon: "Today" on the left and the date on the right, on one baseline.
@@ -219,9 +220,9 @@ const styles = StyleSheet.create({
     lineHeight: 21,
     fontWeight: '600',
     fontFamily: fontFamilyFor('600'),
-    color: tokens.color.accent,
+    color: theme.color.accent,
   },
-});
+}));
 
 export const TodayScreen = ({
   dayLabel,
@@ -248,6 +249,7 @@ export const TodayScreen = ({
   after = null,
 }: TodayScreenProps): ReactNode => {
   const { t } = useT();
+  const styles = useStyles();
   if (failure !== null) {
     return (
       <Screen>

@@ -18,17 +18,21 @@ export {
 } from './contrast.js';
 export type { ContrastResult, ContrastUsage, Rgb, WcagLevel } from './contrast.js';
 
-export { brandPalette } from './palette.js';
-export type { PaletteColor } from './palette.js';
+export { brandPalette, darkPalette } from './palette.js';
+export type { Palette, PaletteColor } from './palette.js';
 
 export {
   compactTypography,
+  darkTokens,
   fontFamilyFor,
   requiredContrastPairs,
+  requiredDarkContrastPairs,
   tokens,
+  tokensFor,
   withAlpha,
 } from './tokens.js';
 export type {
+  ColorScheme,
   ColorTokens,
   ContrastPair,
   DesignTokens,

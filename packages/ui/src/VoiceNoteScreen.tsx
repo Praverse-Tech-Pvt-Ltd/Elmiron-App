@@ -1,13 +1,15 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
-import { fontFamilyFor, tokens } from '@fieldforce/ui-tokens';
+import { darkTokens, fontFamilyFor, tokens } from '@fieldforce/ui-tokens';
+import type { DesignTokens } from '@fieldforce/ui-tokens';
 import { Banner } from './Banner';
 import { Display, Figure, Heading, Label, Statement } from './Text';
 import { Button } from './Button';
 import { Screen } from './Screen';
 import { SurfaceContext } from './surface';
 import { useT } from './i18n';
+import { makeStyles, useTheme } from './theme';
 
 /**
  * Phase 3 D7 — the MR's own voice note.
@@ -79,9 +81,12 @@ export interface VoiceNoteScreenProps {
   readonly onBack?: () => void;
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   dark: {
-    backgroundColor: tokens.color.textPrimary,
+    // The card is the hero ground (`SurfaceContext` below), so its words are `onHero`, which is light
+    // in both themes and so needs a DARK card under it in both. In light that is the ink, as it
+    // always was. In dark the ink is the pale text colour, so the card takes the hero forest.
+    backgroundColor: theme === darkTokens ? theme.color.hero : theme.color.textPrimary,
     borderRadius: tokens.radius.card,
     padding: tokens.space.md,
     gap: tokens.space.md,
@@ -95,25 +100,25 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     flexDirection: 'row',
     gap: tokens.space.sm,
-    backgroundColor: tokens.color.sage,
+    backgroundColor: theme.color.sage,
     // `FE-W190`. An accent edge: on its own the pale sage read as a control switched off (QA 33).
     // The edge is the colour of every other action, so it reads as one; the fill stays the
     // design's sage, which is what makes it the recorder rather than another button.
     borderWidth: 2,
-    borderColor: tokens.color.accent,
+    borderColor: theme.color.accent,
   },
   // FE-D7 2. Phase 3 D7: sage #B8CDB8, pressed #9EB89E. Holding is pressing, so the pressed
   // value holds for the whole recording.
-  holding: { backgroundColor: tokens.color.sagePressed },
+  holding: { backgroundColor: theme.color.sagePressed },
   // `FE-W190`. The record mark, always drawn: accent while waiting, terracotta while recording —
   // the recording colour every other "on air" mark in the app uses.
   dot: {
     width: 14,
     height: 14,
     borderRadius: tokens.radius.pill,
-    backgroundColor: tokens.color.accent,
+    backgroundColor: theme.color.accent,
   },
-  dotRecording: { backgroundColor: tokens.color.recording },
+  dotRecording: { backgroundColor: theme.color.recording },
   // `FE-W190`. The control's own role (17/600), as every button label is. It was body text at
   // regular weight, which is part of why it did not read as something to press.
   holdLabel: {
@@ -121,20 +126,20 @@ const styles = StyleSheet.create({
     lineHeight: tokens.typography.control.lineHeight,
     fontWeight: tokens.typography.control.weight,
     fontFamily: fontFamilyFor(tokens.typography.control.weight),
-    color: tokens.color.textPrimary,
+    color: theme.color.textPrimary,
     textAlign: 'center',
     flexShrink: 1,
   },
-});
+}));
 
 /**
  * The hold button's ground. `held` is a finger on it, or a recording still running. Exported so
  * the press can be asserted: a fired press event does not flip React Native's `pressed`.
  */
-export const holdStyle = (held: boolean): StyleProp<ViewStyle> => [
-  styles.hold,
-  held ? styles.holding : null,
-];
+export const holdStyle = (held: boolean, theme: DesignTokens = tokens): StyleProp<ViewStyle> => {
+  const styles = useStyles.forTheme(theme);
+  return [styles.hold, held ? styles.holding : null];
+};
 
 export const VoiceNoteScreen = ({
   subject,
@@ -155,6 +160,8 @@ export const VoiceNoteScreen = ({
   onBack,
 }: VoiceNoteScreenProps): ReactNode => {
   const { t } = useT();
+  const theme = useTheme();
+  const styles = useStyles();
   const back = onBack === undefined ? {} : { onBack };
   if (failure !== null) {
     return (
@@ -184,7 +191,7 @@ export const VoiceNoteScreen = ({
           accessibilityState={{ busy: recording }}
           onPressIn={onHoldStart}
           onPressOut={onHoldEnd}
-          style={({ pressed }) => holdStyle(pressed || recording)}
+          style={({ pressed }) => holdStyle(pressed || recording, theme)}
         >
           <View style={[styles.dot, recording ? styles.dotRecording : null]} />
           {/* Ink on the sage, whatever the ground around it: the sage is always light. */}

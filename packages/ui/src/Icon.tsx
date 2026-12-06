@@ -31,7 +31,9 @@ export interface IconProps {
   readonly small?: boolean;
 }
 
-const styles = StyleSheet.create({ image: { flex: 0 } });
+// Not `flex: 0`: React Native Web writes that as `flex: 0 1 0%`, whose 0% basis beats the stated size
+// in a row. See `IconTile.tsx` and `icon-tile-web-layout.test.tsx`.
+const styles = StyleSheet.create({ image: { flexGrow: 0, flexShrink: 0 } });
 
 export const Icon = ({
   name,

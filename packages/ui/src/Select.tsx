@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { tokens } from '@fieldforce/ui-tokens';
 import { BodyText, Label, Secondary } from './Text';
 import { TextField } from './TextField';
 import { BottomSheet } from './BottomSheet';
 import { SurfaceContext } from './surface';
 import { useT } from './i18n';
+import { makeStyles } from './theme';
 
 /**
  * Phase 1 §05: "opens a bottom sheet, never a dropdown."
@@ -66,18 +67,18 @@ const CHEVRON_STROKE = 2;
 const CHECK_SHORT = 6;
 const CHECK_LONG = 12;
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   group: { gap: tokens.space.xs },
   control: {
     borderWidth: 1,
-    borderColor: tokens.color.border,
+    borderColor: theme.color.border,
     borderRadius: tokens.radius.control,
     paddingHorizontal: tokens.space.md,
     // `FE-W189`. The value and the chevron share a row; the value takes the room and wraps.
     flexDirection: 'row',
     alignItems: 'center',
     gap: tokens.space.sm,
-    backgroundColor: tokens.color.surface,
+    backgroundColor: theme.color.surface,
     minHeight: tokens.target.primary,
   },
   value: { flex: 1, paddingVertical: tokens.space.sm },
@@ -86,7 +87,7 @@ const styles = StyleSheet.create({
     height: CHEVRON,
     borderRightWidth: CHEVRON_STROKE,
     borderBottomWidth: CHEVRON_STROKE,
-    borderColor: tokens.color.textSecondary,
+    borderColor: theme.color.textSecondary,
     // A square's corner turned to point down, lifted so the drawn point sits on the line's middle.
     transform: [{ rotate: '45deg' }],
     marginTop: -CHEVRON / 2,
@@ -98,13 +99,13 @@ const styles = StyleSheet.create({
     height: CHECK_LONG,
     borderRightWidth: CHEVRON_STROKE,
     borderBottomWidth: CHEVRON_STROKE,
-    borderColor: tokens.color.accent,
+    borderColor: theme.color.accent,
     transform: [{ rotate: '45deg' }],
     marginTop: -CHEVRON_STROKE,
     marginRight: tokens.space.xs,
   },
-  pressed: { backgroundColor: tokens.color.wash },
-  disabled: { opacity: 0.5, backgroundColor: tokens.color.wash },
+  pressed: { backgroundColor: theme.color.wash },
+  disabled: { opacity: 0.5, backgroundColor: theme.color.wash },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -113,9 +114,9 @@ const styles = StyleSheet.create({
     borderRadius: tokens.radius.well,
     minHeight: tokens.target.row,
   },
-  rowPressed: { backgroundColor: tokens.color.wash },
-  rowChosen: { backgroundColor: tokens.color.successFill },
-});
+  rowPressed: { backgroundColor: theme.color.wash },
+  rowChosen: { backgroundColor: theme.color.successFill },
+}));
 
 export const Select = ({
   label,
@@ -127,6 +128,7 @@ export const Select = ({
   filterLabel,
 }: SelectProps): ReactNode => {
   const { t } = useT();
+  const styles = useStyles();
   const prompt = placeholder ?? t('common.chooseOne');
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');

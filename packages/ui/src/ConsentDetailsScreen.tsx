@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { tokens } from '@fieldforce/ui-tokens';
+import { View } from 'react-native';
+import { darkTokens, tokens } from '@fieldforce/ui-tokens';
 import { BodyText, Heading, Label, Secondary, Statement } from './Text';
 import { Button } from './Button';
 import { SurfaceContext } from './surface';
+import { makeStyles } from './theme';
 
 /**
  * Phase 3 D3 — "Exactly what is collected", one tap deep from every variant.
@@ -49,9 +50,12 @@ export interface ConsentDetailsScreenProps {
   readonly onBack: () => void;
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   dark: {
-    backgroundColor: tokens.color.textPrimary,
+    // The card is the hero ground (`SurfaceContext` below), so its words are `onHero`, which is light
+    // in both themes and so needs a DARK card under it in both. In light that is the ink, as it
+    // always was. In dark the ink is the pale text colour, so the card takes the hero forest.
+    backgroundColor: theme === darkTokens ? theme.color.hero : theme.color.textPrimary,
     borderRadius: tokens.radius.card,
     padding: tokens.space.md,
     gap: tokens.space.md,
@@ -59,13 +63,13 @@ const styles = StyleSheet.create({
   rows: { gap: 0 },
   row: {
     borderTopWidth: 1,
-    borderTopColor: tokens.color.offlineEdge,
+    borderTopColor: theme.color.offlineEdge,
     paddingVertical: tokens.space.sm,
     gap: tokens.space.xxs,
   },
-  last: { borderBottomWidth: 1, borderBottomColor: tokens.color.offlineEdge },
+  last: { borderBottomWidth: 1, borderBottomColor: theme.color.offlineEdge },
   notice: { gap: tokens.space.xs },
-});
+}));
 
 export const ConsentDetailsScreen = ({
   neverCollected,
@@ -74,48 +78,51 @@ export const ConsentDetailsScreen = ({
   noticeLabel,
   fiduciaryNote,
   onBack,
-}: ConsentDetailsScreenProps): ReactNode => (
-  <SurfaceContext.Provider value="hero">
-    <View style={styles.dark}>
-      <Heading>Exactly what is collected</Heading>
+}: ConsentDetailsScreenProps): ReactNode => {
+  const styles = useStyles();
+  return (
+    <SurfaceContext.Provider value="hero">
+      <View style={styles.dark}>
+        <Heading>Exactly what is collected</Heading>
 
-      {/*
+        {/*
         Never-collected first. On the hero ground there is no second ink tone —
         §01 bans a muted white — so this leads by position and by being the only
         item with no siblings above it, rather than by colour.
       */}
-      {/*
+        {/*
         `FE-W198`. One rule between this row and the list, not two: it carried a bottom border and
         the list's first row a top one, a gap apart (15 October re-check, screenshot 06b). Each row
         draws the rule above it; only the last row of all draws the one below.
       */}
-      <View style={[styles.row, collected.length === 0 ? styles.last : null]}>
-        <BodyText>Never collected</BodyText>
-        <Statement>{neverCollected}</Statement>
+        <View style={[styles.row, collected.length === 0 ? styles.last : null]}>
+          <BodyText>Never collected</BodyText>
+          <Statement>{neverCollected}</Statement>
+        </View>
+
+        <View style={styles.rows}>
+          {collected.map((item, index) => (
+            <View
+              key={item.title}
+              style={[styles.row, index === collected.length - 1 ? styles.last : null]}
+            >
+              <BodyText>{item.title}</BodyText>
+              {item.detail === undefined ? null : <Statement>{item.detail}</Statement>}
+            </View>
+          ))}
+        </View>
+
+        <View style={styles.notice}>
+          <Label>The notice you are agreeing to</Label>
+          <Statement>{notice}</Statement>
+          <Label>{noticeLabel}</Label>
+        </View>
+
+        {/* `FE-W178`. A sentence, so the prose step. White on the hero, as every role is here. */}
+        <Secondary>{fiduciaryNote}</Secondary>
+
+        <Button label="Back to the question" onPress={onBack} variant="secondary" />
       </View>
-
-      <View style={styles.rows}>
-        {collected.map((item, index) => (
-          <View
-            key={item.title}
-            style={[styles.row, index === collected.length - 1 ? styles.last : null]}
-          >
-            <BodyText>{item.title}</BodyText>
-            {item.detail === undefined ? null : <Statement>{item.detail}</Statement>}
-          </View>
-        ))}
-      </View>
-
-      <View style={styles.notice}>
-        <Label>The notice you are agreeing to</Label>
-        <Statement>{notice}</Statement>
-        <Label>{noticeLabel}</Label>
-      </View>
-
-      {/* `FE-W178`. A sentence, so the prose step. White on the hero, as every role is here. */}
-      <Secondary>{fiduciaryNote}</Secondary>
-
-      <Button label="Back to the question" onPress={onBack} variant="secondary" />
-    </View>
-  </SurfaceContext.Provider>
-);
+    </SurfaceContext.Provider>
+  );
+};

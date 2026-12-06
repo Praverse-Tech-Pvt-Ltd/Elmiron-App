@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { fontFamilyFor, tokens } from '@fieldforce/ui-tokens';
 import { elevationStyle } from './depth';
 import { useT } from './i18n';
+import { makeStyles } from './theme';
 
 export interface ScreenProps {
   readonly children: ReactNode;
@@ -103,18 +104,18 @@ type MeasureTarget = Parameters<FocusedField['measureLayout']>[0];
 const CHEVRON = 9;
 const CHEVRON_STROKE = 2;
 
-const styles = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: tokens.color.background },
+const useStyles = makeStyles((theme) => ({
+  fill: { flex: 1, backgroundColor: theme.color.background },
   content: { padding: tokens.space.md, gap: tokens.space.md },
   footer: {
-    backgroundColor: tokens.color.background,
+    backgroundColor: theme.color.background,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: tokens.color.hairline,
+    borderTopColor: theme.color.hairline,
     // FE-W101. A touch more air above the pinned action, and a soft upward shadow so content
     // visibly passes UNDER the footer as it scrolls, rather than being cut by a line.
     paddingTop: tokens.space.sm + tokens.space.xs,
     gap: tokens.space.sm,
-    ...elevationStyle('dock'),
+    ...elevationStyle('dock', theme.elevation),
   },
   backRow: { paddingTop: tokens.space.xs, alignItems: 'flex-start' },
   back: {
@@ -128,13 +129,13 @@ const styles = StyleSheet.create({
     borderRadius: tokens.radius.control,
   },
   // Press darkens, as every control's does (§05).
-  backPressed: { backgroundColor: tokens.color.wash },
+  backPressed: { backgroundColor: theme.color.wash },
   chevron: {
     width: CHEVRON,
     height: CHEVRON,
     borderLeftWidth: CHEVRON_STROKE,
     borderBottomWidth: CHEVRON_STROKE,
-    borderColor: tokens.color.accent,
+    borderColor: theme.color.accent,
     // A square's corner turned to point left, nudged right so the drawn point sits in the box.
     transform: [{ rotate: '45deg' }],
     marginLeft: CHEVRON_STROKE,
@@ -145,9 +146,9 @@ const styles = StyleSheet.create({
     lineHeight: tokens.typography.tappable.lineHeight,
     fontWeight: tokens.typography.tappable.weight,
     fontFamily: fontFamilyFor(tokens.typography.tappable.weight),
-    color: tokens.color.accent,
+    color: theme.color.accent,
   },
-});
+}));
 
 /**
  * `FE-W187`. Whether the software keyboard is up. iOS announces it before it moves, Android only
@@ -184,6 +185,7 @@ const BackControl = ({
   readonly label: string | undefined;
 }): ReactNode => {
   const { t } = useT();
+  const styles = useStyles();
   const word = label ?? t('common.back');
   return (
     <Pressable
@@ -230,6 +232,7 @@ export const Screen = ({
   onBack,
   backLabel,
 }: ScreenProps): ReactNode => {
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const scroller = useRef<ScrollView>(null);
   // Starts true: a conversation opens at its newest message.

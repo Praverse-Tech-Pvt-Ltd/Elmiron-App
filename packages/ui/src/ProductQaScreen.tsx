@@ -10,6 +10,7 @@ import { Card } from './Card';
 import { Select } from './Select';
 import { TextField } from './TextField';
 import { t, useLanguage } from './i18n';
+import { makeStyles } from './theme';
 
 /**
  * W2-C C / `BE-W160` — Product Q&A: a question, and an answer only from approved material.
@@ -46,18 +47,18 @@ export interface ProductQaScreenProps {
   readonly onChangeProduct?: (id: string | null) => void;
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   head: { gap: tokens.space.xxs },
   sources: {
     gap: tokens.space.xs,
     marginTop: tokens.space.sm,
     paddingTop: tokens.space.sm,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: tokens.color.hairline,
+    borderTopColor: theme.color.hairline,
   },
   sourceToggle: { alignSelf: 'flex-start' },
   foot: { gap: tokens.space.sm, paddingTop: tokens.space.sm },
-});
+}));
 
 /**
  * An approved answer and the sources it was drawn from. Every answer names its sources (an answer
@@ -72,6 +73,7 @@ const Answer = ({
   readonly sources: readonly { readonly label: string; readonly detail?: readonly string[] }[];
 }): ReactNode => {
   useLanguage();
+  const styles = useStyles();
   const [open, setOpen] = useState(false);
   return (
     <Card>
@@ -185,6 +187,7 @@ export const ProductQaScreen = ({
   view,
 }: ProductQaScreenProps): ReactNode => {
   useLanguage();
+  const styles = useStyles();
   return (
     <>
       <View style={styles.head}>

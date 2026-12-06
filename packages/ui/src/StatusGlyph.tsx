@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { tokens } from '@fieldforce/ui-tokens';
+import type { DesignTokens } from '@fieldforce/ui-tokens';
 import { MAX_FONT_SCALE } from './Text';
+import { useTheme } from './theme';
 
 /**
  * The six states of §02, as a mark rather than as a colour.
@@ -49,28 +51,34 @@ export interface StatusGlyphProps {
   readonly lineHeight?: number;
 }
 
-export const STATUS_COLOR: Record<StatusKind, string> = {
-  success: tokens.color.success,
-  attention: tokens.color.attention,
-  critical: tokens.color.critical,
-  info: tokens.color.info,
-  offline: tokens.color.textSecondary,
-  recording: tokens.color.recording,
+/**
+ * The mark's colour for each kind, in a given theme. Was the constant `STATUS_COLOR`, which captured
+ * the light colours at import and so could not follow a theme that changes while the app is open:
+ * ask `useTheme()` and pass it here, `statusColors(theme)[kind]`.
+ */
+export const statusColors = (theme: DesignTokens = tokens): Record<StatusKind, string> => ({
+  success: theme.color.success,
+  attention: theme.color.attention,
+  critical: theme.color.critical,
+  info: theme.color.info,
+  offline: theme.color.textSecondary,
+  recording: theme.color.recording,
   // B3 draws this ring in #C4C7BD, which is not in the palette; `border` is the palette's control
   // edge and meets the non-text contrast bar on paper and card.
-  neutral: tokens.color.border,
-};
+  neutral: theme.color.border,
+});
 
-export const STATUS_FILL: Record<StatusKind, string> = {
-  success: tokens.color.successFill,
-  attention: tokens.color.attentionFill,
-  critical: tokens.color.criticalFill,
-  info: tokens.color.infoFill,
-  offline: tokens.color.offlineFill,
+/** The tint behind each kind, in a given theme. Was the constant `STATUS_FILL`; see `statusColors`. */
+export const statusFills = (theme: DesignTokens = tokens): Record<StatusKind, string> => ({
+  success: theme.color.successFill,
+  attention: theme.color.attentionFill,
+  critical: theme.color.criticalFill,
+  info: theme.color.infoFill,
+  offline: theme.color.offlineFill,
   // `FE-W181`. A palette colour now, not a literal.
-  recording: tokens.color.recordingFill,
-  neutral: tokens.color.surface,
-};
+  recording: theme.color.recordingFill,
+  neutral: theme.color.surface,
+});
 
 /** The character for each kind. `offline` and `recording` are drawn, not typed. */
 const MARK: Record<StatusKind, string> = {
@@ -119,8 +127,9 @@ const Mark = ({
   readonly kind: StatusKind;
   readonly large: boolean;
 }): ReactNode => {
+  const theme = useTheme();
   const size = large ? 16 : 11;
-  const color = STATUS_COLOR[kind];
+  const color = statusColors(theme)[kind];
 
   if (kind === 'offline') {
     return (

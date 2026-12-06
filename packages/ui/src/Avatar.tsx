@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { tokens } from '@fieldforce/ui-tokens';
 import { MAX_FONT_SCALE } from './Text';
+import { makeStyles } from './theme';
 
 /**
  * A person's initials on a soft green tile — Celadon's doctor avatar. 44pt in a list, 60pt (`large`)
@@ -13,12 +14,12 @@ export interface AvatarProps {
   readonly large?: boolean;
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   tile: {
     width: 44,
     height: 44,
     borderRadius: tokens.radius.tile,
-    backgroundColor: tokens.color.successFill,
+    backgroundColor: theme.color.successFill,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -27,10 +28,10 @@ const styles = StyleSheet.create({
     fontFamily: tokens.font.display,
     fontWeight: '700',
     fontSize: 15,
-    color: tokens.color.accent,
+    color: theme.color.accent,
   },
   textLarge: { fontSize: 20 },
-});
+}));
 
 /** "Dr Asha Deshpande (DEMO)" -> "AD". Skips the title and anything in brackets. */
 export const initialsOf = (name: string): string => {
@@ -42,17 +43,20 @@ export const initialsOf = (name: string): string => {
   return letters.join('');
 };
 
-export const Avatar = ({ initials, large = false }: AvatarProps): ReactNode => (
-  <View
-    accessibilityElementsHidden
-    importantForAccessibility="no-hide-descendants"
-    style={[styles.tile, large ? styles.large : null]}
-  >
-    <Text
-      maxFontSizeMultiplier={MAX_FONT_SCALE}
-      style={[styles.text, large ? styles.textLarge : null]}
+export const Avatar = ({ initials, large = false }: AvatarProps): ReactNode => {
+  const styles = useStyles();
+  return (
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={[styles.tile, large ? styles.large : null]}
     >
-      {initials.slice(0, 2)}
-    </Text>
-  </View>
-);
+      <Text
+        maxFontSizeMultiplier={MAX_FONT_SCALE}
+        style={[styles.text, large ? styles.textLarge : null]}
+      >
+        {initials.slice(0, 2)}
+      </Text>
+    </View>
+  );
+};

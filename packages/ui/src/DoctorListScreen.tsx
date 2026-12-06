@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { tokens } from '@fieldforce/ui-tokens';
 import { Pressable } from 'react-native';
 import { Banner } from './Banner';
@@ -14,6 +14,7 @@ import { SkeletonRows } from './Skeleton';
 import { SurfaceContext } from './surface';
 import { TextField } from './TextField';
 import { t, useLanguage } from './i18n';
+import { makeStyles } from './theme';
 
 /**
  * B8 — the doctor list.
@@ -59,7 +60,7 @@ export interface DoctorListScreenProps {
   readonly total?: number;
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   count: { paddingTop: tokens.space.xs },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.sm },
   // A chip is a control, so it gets the touch floor rather than the size its text
@@ -71,12 +72,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: tokens.space.md,
     borderRadius: tokens.radius.pill,
     borderWidth: 1.5,
-    borderColor: tokens.color.hairline,
+    borderColor: theme.color.hairline,
     backgroundColor: 'transparent',
   },
-  chipOn: { backgroundColor: tokens.color.accent, borderColor: 'transparent' },
-  chipPressed: { backgroundColor: tokens.color.washPressed },
-});
+  chipOn: { backgroundColor: theme.color.accent, borderColor: 'transparent' },
+  chipPressed: { backgroundColor: theme.color.washPressed },
+}));
 
 const emptyMessage = (
   query: string,
@@ -106,6 +107,7 @@ export const DoctorListScreen = ({
   total,
 }: DoctorListScreenProps): ReactNode => {
   useLanguage();
+  const styles = useStyles();
   // The chip an MR can see is on. "All" is not a narrowing, so it never explains an
   // empty list.
   const active = filters.find((candidate) => candidate.id === activeFilter);

@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { fontFamilyFor, tokens } from '@fieldforce/ui-tokens';
+import type { DesignTokens } from '@fieldforce/ui-tokens';
 import { BodyText, Label, Secondary, Title } from './Text';
 import { Banner } from './Banner';
 import { Button } from './Button';
 import { Card } from './Card';
 import { Screen } from './Screen';
 import { Spinner } from './Spinner';
+import { makeStyles, useTheme } from './theme';
 import { t, useT } from './i18n';
 import type { TextKey } from './i18n';
 
@@ -226,14 +228,8 @@ const GLYPH: Readonly<Record<QueueRowState, string>> = {
  * a done stop, a visit's done step — and was the one grey tick in the app (QA screenshot 53). Every
  * other state keeps the muted ink: waiting is never coloured as a fault (§05).
  */
-const GLYPH_INK: Readonly<Record<QueueRowState, string>> = {
-  sent: tokens.color.success,
-  waiting: tokens.color.textSecondary,
-  'waiting-wifi': tokens.color.textSecondary,
-  'waiting-long': tokens.color.textSecondary,
-  refused: tokens.color.textSecondary,
-  'needs-attention': tokens.color.textSecondary,
-};
+const glyphInk = (state: QueueRowState, theme: DesignTokens): string =>
+  state === 'sent' ? theme.color.success : theme.color.textSecondary;
 
 /**
  * The text label. Meaning is never carried by colour or glyph alone. `FE-W153`: keys, read at
@@ -249,13 +245,13 @@ const LABEL: Readonly<Record<QueueRowState, TextKey>> = {
   'needs-attention': 'queue.stateNeedsAttention',
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   row: {
     paddingVertical: tokens.space.md,
     paddingHorizontal: tokens.space.md,
     // `FE-W184`. The card radius every other row has; it was the 4pt `sm`.
     borderRadius: tokens.radius.card,
-    backgroundColor: tokens.color.surface,
+    backgroundColor: theme.color.surface,
     gap: tokens.space.xs,
     // §04's absolute floor for anything tappable, from the token rather than as a
     // literal. A queue row is read more than it is tapped, so it sits at the floor
@@ -267,7 +263,7 @@ const styles = StyleSheet.create({
   // first line — on its baseline — and stays there when a translated state wraps.
   statusLine: { flexDirection: 'row', alignItems: 'flex-start', gap: tokens.space.sm },
   glyph: {
-    color: tokens.color.textSecondary,
+    color: theme.color.textSecondary,
     fontSize: tokens.typography.body.size,
     lineHeight: tokens.typography.body.lineHeight,
     fontWeight: '500',
@@ -281,21 +277,21 @@ const styles = StyleSheet.create({
    */
   stuck: {
     borderRadius: tokens.radius.well,
-    backgroundColor: tokens.color.criticalFill,
+    backgroundColor: theme.color.criticalFill,
     borderLeftWidth: 4,
-    borderLeftColor: tokens.color.critical,
+    borderLeftColor: theme.color.critical,
     padding: tokens.space.md,
     gap: tokens.space.xs,
   },
   reassurance: {
     borderTopWidth: 1,
-    borderTopColor: tokens.color.hairline,
+    borderTopColor: theme.color.hairline,
     paddingTop: tokens.space.sm,
     gap: tokens.space.xxs,
   },
   actions: { flexDirection: 'row', gap: tokens.space.sm, paddingTop: tokens.space.xs },
   grow: { flex: 1 },
-});
+}));
 
 /**
  * UX polish. What each kind of saved work is CALLED, in the rep's words. The rows and the stuck
@@ -364,6 +360,7 @@ const StuckBlock = ({
   readonly onContactSupport?: (() => void) | undefined;
 }): ReactNode => {
   useT();
+  const styles = useStyles();
   return (
     <View accessibilityRole="alert" accessible style={styles.stuck}>
       <BodyText>{t('queue.wontGo', { count: summary.count })}</BodyText>
@@ -448,6 +445,8 @@ const QueueRow = ({
   readonly heldForWifi: boolean;
 }): ReactNode => {
   useT();
+  const theme = useTheme();
+  const styles = useStyles();
   const state = rowStateFor(item, rejection, longRetryAfterAttempts, heldForWifi);
   return (
     <View style={styles.row}>
@@ -456,7 +455,7 @@ const QueueRow = ({
         <Text
           importantForAccessibility="no"
           accessibilityElementsHidden
-          style={[styles.glyph, { color: GLYPH_INK[state] }]}
+          style={[styles.glyph, { color: glyphInk(state, theme) }]}
         >
           {GLYPH[state]}
         </Text>
@@ -508,6 +507,8 @@ export const QueueScreen = ({
   onBack,
 }: QueueScreenProps): ReactNode => {
   useT();
+  const theme = useTheme();
+  const styles = useStyles();
   const outstanding = items.filter((item) => item.status !== 'synced');
   const held = new Set(waitingForWifi?.ids ?? []);
   const heldHere = outstanding.filter(
@@ -550,7 +551,7 @@ export const QueueScreen = ({
             <Text
               importantForAccessibility="no"
               accessibilityElementsHidden
-              style={[styles.glyph, { color: GLYPH_INK.sent }]}
+              style={[styles.glyph, { color: glyphInk('sent', theme) }]}
             >
               {GLYPH.sent}
             </Text>

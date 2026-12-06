@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { fontFamilyFor, tokens } from '@fieldforce/ui-tokens';
 import { Banner } from './Banner';
 import { Badge } from './Badge';
@@ -12,6 +12,7 @@ import { RecordingIndicator } from './RecordingIndicator';
 import { elevationStyle } from './depth';
 import { Screen } from './Screen';
 import { Spinner } from './Spinner';
+import { makeStyles, useTheme } from './theme';
 import { useT } from './i18n';
 import type { TextKey } from './i18n';
 
@@ -180,7 +181,7 @@ export interface VisitScreenProps {
   readonly onBack?: () => void;
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   head: { gap: tokens.space.xs },
   foot: { gap: tokens.space.sm },
   /**
@@ -202,7 +203,7 @@ const styles = StyleSheet.create({
     right: '12.5%',
     top: 20,
     height: 2,
-    backgroundColor: tokens.color.wash,
+    backgroundColor: theme.color.wash,
   },
   step: { flex: 1, alignItems: 'center', gap: tokens.space.sm },
   stepTile: {
@@ -212,9 +213,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  stepDone: { backgroundColor: tokens.color.successFill },
-  stepNow: { backgroundColor: tokens.color.accent, ...elevationStyle('accent') },
-  stepLater: { backgroundColor: tokens.color.wash },
+  stepDone: { backgroundColor: theme.color.successFill },
+  stepNow: { backgroundColor: theme.color.accent, ...elevationStyle('accent', theme.elevation) },
+  stepLater: { backgroundColor: theme.color.wash },
   stepText: {
     fontSize: 13,
     lineHeight: 17,
@@ -230,7 +231,7 @@ const styles = StyleSheet.create({
   // the screen. The label now sits 8pt inside the name's edge.
   directions: { alignSelf: 'flex-start', marginLeft: -tokens.space.md },
   figureRow: { flexDirection: 'row', alignItems: 'baseline', gap: tokens.space.sm },
-});
+}));
 
 // `FE-W150`. Keys, read at render, so a language change repaints the stage line.
 const STAGE_WORDS: Record<VisitScreenProps['stage'], TextKey> = {
@@ -282,36 +283,40 @@ const StepCell = ({
   readonly label: string;
   readonly state: StepState;
   readonly spoken: string;
-}): ReactNode => (
-  <View accessible accessibilityLabel={spoken} style={styles.step}>
-    <View
-      style={[
-        styles.stepTile,
-        state === 'done' ? styles.stepDone : state === 'now' ? styles.stepNow : styles.stepLater,
-      ]}
-    >
-      <Icon
-        color={
-          state === 'now'
-            ? tokens.color.onAccent
-            : state === 'done'
-              ? tokens.color.accent
-              : tokens.color.textSecondary
-        }
-        name={icon}
-        size={24}
-      />
+}): ReactNode => {
+  const theme = useTheme();
+  const styles = useStyles();
+  return (
+    <View accessible accessibilityLabel={spoken} style={styles.step}>
+      <View
+        style={[
+          styles.stepTile,
+          state === 'done' ? styles.stepDone : state === 'now' ? styles.stepNow : styles.stepLater,
+        ]}
+      >
+        <Icon
+          color={
+            state === 'now'
+              ? theme.color.onAccent
+              : state === 'done'
+                ? theme.color.accent
+                : theme.color.textSecondary
+          }
+          name={icon}
+          size={24}
+        />
+      </View>
+      <Text
+        style={[
+          styles.stepText,
+          { color: state === 'later' ? theme.color.textSecondary : theme.color.accent },
+        ]}
+      >
+        {label}
+      </Text>
     </View>
-    <Text
-      style={[
-        styles.stepText,
-        { color: state === 'later' ? tokens.color.textSecondary : tokens.color.accent },
-      ]}
-    >
-      {label}
-    </Text>
-  </View>
-);
+  );
+};
 
 export const VisitScreen = ({
   doctorName,
@@ -344,6 +349,8 @@ export const VisitScreen = ({
   onBack,
 }: VisitScreenProps): ReactNode => {
   const { t } = useT();
+  const theme = useTheme();
+  const styles = useStyles();
   // `FE-W188`. Spread rather than passed, so an absent handler stays absent.
   const back = onBack === undefined ? {} : { onBack };
   if (failure !== null) {
@@ -449,7 +456,7 @@ export const VisitScreen = ({
         <Display>{doctorName}</Display>
         {clinic === null ? null : (
           <View style={styles.directionsRow}>
-            <Icon color={tokens.color.textSecondary} name="pin" size={16} small />
+            <Icon color={theme.color.textSecondary} name="pin" size={16} small />
             <Secondary>{clinic}</Secondary>
           </View>
         )}

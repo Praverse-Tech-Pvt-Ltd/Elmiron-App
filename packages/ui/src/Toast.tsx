@@ -1,12 +1,13 @@
 import { useEffect } from 'react';
 import type { ReactNode } from 'react';
-import { Animated, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Animated, Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { fontFamilyFor, tokens } from '@fieldforce/ui-tokens';
 import { BodyText } from './Text';
 import { StatusGlyph } from './StatusGlyph';
 import type { StatusKind } from './StatusGlyph';
 import { elevationStyle } from './depth';
 import { useEntrance } from './motion';
+import { makeStyles } from './theme';
 
 /** §05: five seconds. Long enough to read a short line, short enough not to nag. */
 export const TOAST_DURATION_MS = 5000;
@@ -41,19 +42,19 @@ export interface ToastProps {
   readonly durationMs?: number;
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   overlay: { position: 'absolute', left: 0, right: 0, paddingHorizontal: tokens.space.md },
   toast: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: tokens.space.sm,
-    backgroundColor: tokens.color.surface,
+    backgroundColor: theme.color.surface,
     borderRadius: tokens.radius.control,
     paddingVertical: tokens.space.sm,
     paddingHorizontal: tokens.space.md,
     minHeight: tokens.target.secondary,
     // FE-W101. Floating over the content, a step above the cards it passes over.
-    ...elevationStyle('floating'),
+    ...elevationStyle('floating', theme.elevation),
   },
   // `FE-W179`. The glyph and the message share a top-aligned row of their own, so a message that
   // wraps keeps the glyph on its first line, while the row as a whole stays centred on the action.
@@ -65,17 +66,17 @@ const styles = StyleSheet.create({
     borderRadius: tokens.radius.well,
     minHeight: tokens.target.floor,
   },
-  actionPressed: { backgroundColor: tokens.color.wash },
+  actionPressed: { backgroundColor: theme.color.wash },
   // `FE-W177`. A tappable label, so the tappable step (14) — it was `label`'s 13.5, under Phase 1's
   // floor. The control weight stays: it is the toast's one button.
   actionLabel: {
-    color: tokens.color.accent,
+    color: theme.color.accent,
     fontSize: tokens.typography.tappable.size,
     lineHeight: tokens.typography.tappable.lineHeight,
     fontWeight: tokens.typography.control.weight,
     fontFamily: fontFamilyFor(tokens.typography.control.weight),
   },
-});
+}));
 
 export const Toast = ({
   message,
@@ -84,6 +85,7 @@ export const Toast = ({
   action,
   durationMs = TOAST_DURATION_MS,
 }: ToastProps): ReactNode => {
+  const styles = useStyles();
   const { height } = useWindowDimensions();
   // Fades up into place over `quick`; already there under reduce-motion. The toast is live — and
   // its action pressable — from the first frame, so the arrival never delays anything.

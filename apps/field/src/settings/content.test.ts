@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { SettingRow } from '@fieldforce/ui';
 import { CATALOGUES } from '@fieldforce/ui/i18n';
-import { settingsGroups } from './content';
+import type { ThemePreference } from '@fieldforce/ui/theme';
+import { settingsGroups, themeOptions } from './content';
 
 /**
  * W2-C C / `BE-W160` — the "Product questions" row exists only when its flag is on.
@@ -16,6 +17,7 @@ const nav = {
   onOpenLocation: () => undefined,
   onOpenDataSettings: () => undefined,
   onChooseLanguage: () => undefined,
+  onOpenAppearance: () => undefined,
 };
 const ids = (groups: ReturnType<typeof settingsGroups>): string[] =>
   groups.flatMap((group) => group.rows.map((row) => row.id));
@@ -122,5 +124,58 @@ describe('settingsGroups — the language rows (`FE-W142`)', () => {
       expect(row?.onPress).toBeUndefined();
       expect(row?.note).toBe(`${name}: waiting for translation (0 of ${String(total)} done)`);
     }
+  });
+});
+
+describe('settingsGroups — Appearance', () => {
+  const allRows = (
+    current?: ThemePreference,
+    open: () => void = nav.onOpenAppearance,
+  ): SettingRow[] =>
+    settingsGroups(
+      { ...nav, onOpenAppearance: open },
+      current === undefined ? {} : { theme: current },
+    ).flatMap((group) => group.rows);
+  const appearance = (current?: ThemePreference): SettingRow | undefined =>
+    allRows(current).find((row) => row.id === 'appearance');
+
+  it('is ONE row, not a section: no heading of its own and no row per look', () => {
+    expect(allRows().filter((row) => row.id === 'appearance')).toHaveLength(1);
+    expect(allRows().some((row) => row.id.startsWith('theme-'))).toBe(false);
+    expect(settingsGroups(nav).some((group) => group.heading === 'Appearance')).toBe(false);
+  });
+
+  it('says what the look is set to, and ships on Light', () => {
+    expect(appearance()?.title).toBe('Appearance');
+    expect(appearance()?.value).toBe('Light');
+    expect(appearance('dark')?.value).toBe('Dark');
+    expect(appearance('system')?.value).toBe('System default');
+  });
+
+  it('is pressable and opens the choices — it never switches the look by itself', () => {
+    let opened = 0;
+    const row = allRows('light', () => {
+      opened += 1;
+    }).find((each) => each.id === 'appearance');
+    expect(row?.state).toBe('available');
+    row?.onPress?.();
+    expect(opened).toBe(1);
+  });
+});
+
+describe('themeOptions — what the Appearance sheet offers', () => {
+  it('is the phone’s own setting, light and dark, in that order', () => {
+    expect(themeOptions().map((option) => option.value)).toEqual(['system', 'light', 'dark']);
+    expect(themeOptions().map((option) => option.label)).toEqual([
+      'System default',
+      'Light',
+      'Dark',
+    ]);
+  });
+
+  it('says in words that System default follows the phone, and only that option needs saying', () => {
+    const options = themeOptions();
+    expect(options.find((option) => option.value === 'system')?.detail).toMatch(/phone/u);
+    expect(options.filter((option) => option.detail !== undefined)).toHaveLength(1);
   });
 });

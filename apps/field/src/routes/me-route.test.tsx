@@ -1,5 +1,5 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 /**
  * MR-28 C2 — sign out, on a handset that is about to change hands.
@@ -24,6 +24,8 @@ jest.mock('expo-router', () => ({
 }));
 
 import { CATALOGUES, languageStore } from '@fieldforce/ui/i18n';
+import { themeStore } from '@fieldforce/ui/theme';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import Me from '../../app/(tabs)/me';
 import { asyncStorageQueueStore, setQueueOwner } from '../sync/async-storage-store';
 import { checkInQueueItem } from '../sync/outbox';
@@ -101,7 +103,7 @@ describe('app/(tabs)/me.tsx — the language rows, with empty translation files'
     const total = Object.keys(CATALOGUES.en).length;
 
     expect(screen.getByText('English')).toBeTruthy();
-    expect(screen.getByText('In use')).toBeTruthy();
+    expect(screen.getAllByText('In use')).toHaveLength(1);
     expect(
       screen.getByText(`Hindi: waiting for translation (0 of ${String(total)} done)`),
     ).toBeTruthy();
@@ -118,5 +120,84 @@ describe('app/(tabs)/me.tsx — the language rows, with empty translation files'
   it('says consent is English only until an approved notice is published', async () => {
     await render(<Me />);
     expect(screen.getByText(/consent is in English only/u)).toBeTruthy();
+  });
+});
+
+/**
+ * Appearance — ONE row that says the look, and a sheet of three that opens when it is pressed.
+ *
+ * The default matters most: a rep who never touches this row must see the app they already know.
+ * Choosing a look repaints at once (the store is what the root reads) and is written to the phone,
+ * so the next start opens in it.
+ */
+describe('app/(tabs)/me.tsx — Appearance', () => {
+  const reset = async (): Promise<void> => {
+    await act(async () => {
+      themeStore.choose('light');
+      await AsyncStorage.clear();
+    });
+  };
+
+  it('is one row reading Light on a fresh phone, with the three looks not on the page', async () => {
+    await reset();
+    await render(<Me />);
+
+    expect(screen.getAllByText('Appearance')).toHaveLength(1);
+    expect(screen.getByText('Light')).toBeTruthy();
+    expect(screen.queryByText('Dark')).toBeNull();
+    expect(screen.queryByText('System default')).toBeNull();
+    expect(themeStore.current()).toBe('light');
+  });
+
+  it('opens the three looks when the row is pressed, the one in force checked', async () => {
+    await reset();
+    await render(<Me />);
+
+    await fireEvent.press(screen.getByText('Appearance'));
+
+    expect(await screen.findByText('System default')).toBeTruthy();
+    expect(screen.getByText('Dark')).toBeTruthy();
+    expect(screen.getByText(/Follows your phone’s light or dark setting/u)).toBeTruthy();
+    expect(
+      screen.getAllByTestId('choice-chosen-check', { includeHiddenElements: true }),
+    ).toHaveLength(1);
+    // Opening it changes nothing.
+    expect(themeStore.current()).toBe('light');
+  });
+
+  it('switches to Dark when it is pressed, keeps the choice, closes, and the row reads Dark', async () => {
+    await reset();
+    await render(<Me />);
+    await fireEvent.press(screen.getByText('Appearance'));
+
+    await fireEvent.press(await screen.findByText('Dark'));
+
+    await waitFor(() => {
+      expect(themeStore.current()).toBe('dark');
+    });
+    expect(await AsyncStorage.getItem('settings.appTheme')).toBe('dark');
+    await waitFor(() => {
+      expect(screen.queryByText('System default')).toBeNull();
+    });
+    expect(screen.getByText('Dark')).toBeTruthy();
+    await reset();
+  });
+
+  it('follows the phone for System default, and the row says so', async () => {
+    await reset();
+    await render(<Me />);
+    await fireEvent.press(screen.getByText('Appearance'));
+
+    await fireEvent.press(await screen.findByText('System default'));
+
+    await waitFor(() => {
+      expect(themeStore.current()).toBe('system');
+    });
+    expect(await AsyncStorage.getItem('settings.appTheme')).toBe('system');
+    await waitFor(() => {
+      expect(screen.queryByText(/Follows your phone/u)).toBeNull();
+    });
+    expect(screen.getByText('System default')).toBeTruthy();
+    await reset();
   });
 });

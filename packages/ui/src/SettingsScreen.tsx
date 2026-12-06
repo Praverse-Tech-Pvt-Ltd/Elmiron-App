@@ -80,6 +80,7 @@ const ROW_ICON: Readonly<Record<string, IconName>> = {
   'wifi-only': 'wifi',
   'warn-over': 'info',
   'consent-language': 'globe',
+  appearance: 'eye',
   'live-tracking': 'target',
   location: 'pin',
   battery: 'battery',

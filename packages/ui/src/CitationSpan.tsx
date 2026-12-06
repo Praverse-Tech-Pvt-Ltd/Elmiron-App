@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { tokens } from '@fieldforce/ui-tokens';
 import { BodyText, Label, Secondary } from './Text';
 import { useT } from './i18n';
+import { makeStyles } from './theme';
 
 /**
  * Phase 1 §05: "the atom of contestability · every finding has one."
@@ -41,20 +42,20 @@ export interface CitationSpanProps {
   readonly onPlay?: () => void;
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   base: {
     borderRadius: tokens.radius.well,
-    backgroundColor: tokens.color.wash,
+    backgroundColor: theme.color.wash,
     padding: tokens.space.sm,
     gap: tokens.space.xs,
     borderLeftWidth: 3,
-    borderLeftColor: tokens.color.accent,
+    borderLeftColor: theme.color.accent,
   },
-  pressed: { backgroundColor: tokens.color.washPressed },
-  playing: { backgroundColor: tokens.color.successFill },
+  pressed: { backgroundColor: theme.color.washPressed },
+  playing: { backgroundColor: theme.color.successFill },
   head: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.xs },
   meta: { flex: 1 },
-});
+}));
 
 export const CitationSpan = ({
   timestamp,
@@ -64,6 +65,7 @@ export const CitationSpan = ({
   playing = false,
   onPlay,
 }: CitationSpanProps): ReactNode => {
+  const styles = useStyles();
   const { t } = useT();
   const body = (
     <>

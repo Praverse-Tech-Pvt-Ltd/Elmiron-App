@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { tokens } from '@fieldforce/ui-tokens';
 import { Banner } from './Banner';
 import { BodyText, Heading, Label, Title } from './Text';
@@ -8,6 +8,7 @@ import { Card } from './Card';
 import { Spinner } from './Spinner';
 import { StatusGlyph } from './StatusGlyph';
 import { useT } from './i18n';
+import { makeStyles } from './theme';
 
 /**
  * Phase 4 D1 — the MR's coaching feed.
@@ -83,7 +84,7 @@ export interface CoachingFeedScreenProps {
 /** The tallest bar, in points. The others are drawn against it. */
 const BAR_MAX = 44;
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   head: { gap: tokens.space.xxs },
   rows: { gap: tokens.space.sm },
   rowHead: {
@@ -111,10 +112,10 @@ const styles = StyleSheet.create({
   fill: {
     width: '100%',
     borderRadius: tokens.radius.sm,
-    backgroundColor: tokens.color.offlineEdge,
+    backgroundColor: theme.color.offlineEdge,
   },
-  fillLatest: { backgroundColor: tokens.color.accent },
-});
+  fillLatest: { backgroundColor: theme.color.accent },
+}));
 
 /**
  * Bar height from a count, with the tallest bar setting the scale.
@@ -139,6 +140,7 @@ export const CoachingFeedScreen = ({
   unavailable = null,
 }: CoachingFeedScreenProps): ReactNode => {
   const { t } = useT();
+  const styles = useStyles();
   if (failure !== null) {
     return (
       <>
