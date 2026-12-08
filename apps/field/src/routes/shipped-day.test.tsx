@@ -367,11 +367,10 @@ describe('BE-W158 — a rep’s day, shipped configuration', () => {
       'Scheduled 13:00',
       ASHA,
       'Main clinic, Pune',
-      'Today',
       // UX polish: the progress card IS the way to the route; the footer keeps two actions.
-      'See today’s route ›',
       '2 of 3',
       'visits attended',
+      'See today’s route ›',
       '✓',
       'Everything sent',
       ...TRANSPARENCY,
@@ -502,7 +501,6 @@ describe('BE-W158 — a rep’s day, shipped configuration', () => {
       ...REBUILT,
       'That’s everyone on the plan',
       'You went to every visit on the plan.',
-      'Today',
       '3 of 3',
       'visits attended',
     ];

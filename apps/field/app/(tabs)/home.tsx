@@ -359,6 +359,7 @@ const MrToday = (): ReactNode => {
           )}
           {/* `FE-W71`. Live location says what it is doing; nothing when the build has it off. */}
           <LiveTrackingStatusLine
+            compact
             onOpen={() => {
               router.push('/live-tracking');
             }}

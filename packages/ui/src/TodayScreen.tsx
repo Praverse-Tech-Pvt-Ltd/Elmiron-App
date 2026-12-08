@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { fontFamilyFor, tokens } from '@fieldforce/ui-tokens';
-import { BodyText, Display, Eyebrow, Figure, Label, Secondary, Title } from './Text';
+import { BodyText, Display, Figure, Label, Secondary, Title } from './Text';
 import { Badge } from './Badge';
 import { Icon } from './Icon';
 import { EmptyState } from './EmptyState';
@@ -215,6 +215,7 @@ const useStyles = makeStyles((theme) => ({
   // The single primary action is pinned rather than scrolled to: §04 puts it inside
   // the bottom reach zone, where a thumb already is.
   progressLink: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  progressWords: { alignItems: 'flex-end', gap: tokens.space.xxs },
   routeText: {
     fontSize: 15,
     lineHeight: 21,
@@ -414,18 +415,12 @@ export const TodayScreen = ({
         <FadeIn index={1}>
           <Card {...(routePress === undefined ? {} : { onPress: routePress })}>
             <View style={styles.progressLink}>
-              <Eyebrow>{t('today.progressLabel')}</Eyebrow>
-              {/*
-                `FE-W177`. The words that say the card is pressable, so at least the tappable floor:
-                the prose step (14.5), as the caption under the figure is. It was `Label`'s 13.5.
-                Celadon draws them in the accent with a chevron.
-              */}
-              {/* The catalogue's own words already end in the arrow ("See today’s route ›"). */}
-              {routeOpen ? <Text style={styles.routeText}>{t('today.seeRoute')}</Text> : null}
-            </View>
-            <View style={styles.progress}>
               <Figure>{t('common.nOfM', { n: done + notMet, m: planned })}</Figure>
-              <Secondary>{t('today.visitsAttended')}</Secondary>
+              <View style={styles.progressWords}>
+                <Secondary>{t('today.visitsAttended')}</Secondary>
+                {/* The catalogue's own words already end in the arrow ("See today’s route ›"). */}
+                {routeOpen ? <Text style={styles.routeText}>{t('today.seeRoute')}</Text> : null}
+              </View>
             </View>
             {/* FE-W102. B1's strip: the figure above, drawn. Decorative — the words carry it. */}
             {planned > 0 ? (

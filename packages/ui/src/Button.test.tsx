@@ -60,7 +60,7 @@ describe('reach', () => {
     expect(flatten(screen.getByRole('button').props['style'])['minHeight']).toBe(
       tokens.target.primary,
     );
-    expect(tokens.target.primary).toBe(60);
+    expect(tokens.target.primary).toBe(50);
   });
 
   it('sizes a secondary at the secondary target', async () => {

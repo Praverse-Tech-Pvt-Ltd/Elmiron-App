@@ -84,7 +84,7 @@ const useStyles = makeStyles((theme) => ({
   ringFocused: { borderColor: theme.color.accent },
   base: {
     borderRadius: tokens.radius.control,
-    paddingHorizontal: tokens.space.lg,
+    paddingHorizontal: tokens.space.md + tokens.space.sm,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
