@@ -235,6 +235,7 @@
   "signIn.notConfirmed": "This account has not been set up fully yet. Ask your manager to finish it.",
   "signIn.tooMany": "Too many tries. Wait a few minutes, then try again.",
   "signIn.switchedOff": "This account is switched off. Ask your manager.",
+  "signIn.noAccess": "This account is not set up for the app yet. Ask your manager to add it.",
   "signIn.otherProblem": "Sign-in did not go through. Try again, and tell your manager if it keeps happening.",
   "signIn.restoring": "Restoring your session",
   "me.queueUnreadable": "This app could not read your queue",

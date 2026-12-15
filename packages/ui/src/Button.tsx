@@ -96,10 +96,16 @@ const useStyles = makeStyles((theme) => ({
   // when disabled, where a lifted button would contradict the reason line beneath it.
   primary: {
     backgroundColor: theme.color.accent,
+    // The new design: a 48-high pill with a lit top edge, not a 20-radius block.
+    borderRadius: tokens.target.primary / 2,
+    experimental_backgroundImage: `linear-gradient(180deg, ${theme.color.accentLift}, ${theme.color.accentShade})`,
     minHeight: tokens.target.primary,
     ...elevationStyle('accent', theme.elevation),
   },
-  primaryPressed: { backgroundColor: theme.color.accentPressed },
+  primaryPressed: {
+    backgroundColor: theme.color.accentPressed,
+    experimental_backgroundImage: `linear-gradient(180deg, ${theme.color.accentPressed}, ${theme.color.accentPressed})`,
+  },
   secondary: { backgroundColor: theme.color.wash, minHeight: tokens.target.secondary },
   secondaryPressed: { backgroundColor: theme.color.washPressed },
   quiet: { backgroundColor: 'transparent', minHeight: tokens.target.secondary },

@@ -36,7 +36,8 @@ export interface CardProps {
 
 const useStyles = makeStyles((theme) => ({
   base: {
-    borderRadius: tokens.radius.card,
+    // New design: 20 for an ordinary card, 22 for the hero.
+    borderRadius: 20,
     padding: tokens.space.md,
     gap: tokens.space.xs,
     backgroundColor: theme.color.surface,
@@ -54,6 +55,7 @@ const useStyles = makeStyles((theme) => ({
     experimental_backgroundImage: `linear-gradient(150deg, ${theme.color.heroLight}, ${theme.color.heroDeep})`,
     // The contour rings run off the card's edge on purpose.
     overflow: 'hidden',
+    borderRadius: 22,
     padding: tokens.space.md + tokens.space.xs,
     gap: tokens.space.sm,
     ...elevationStyle('raised', theme.elevation),

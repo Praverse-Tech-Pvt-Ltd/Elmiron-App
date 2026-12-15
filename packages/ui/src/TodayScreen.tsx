@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { fontFamilyFor, tokens } from '@fieldforce/ui-tokens';
-import { BodyText, Display, Figure, Label, Secondary, Title } from './Text';
+import { BodyText, Display, Eyebrow, Figure, Label, Secondary, Title } from './Text';
 import { Badge } from './Badge';
 import { Icon } from './Icon';
 import { EmptyState } from './EmptyState';
@@ -203,6 +203,28 @@ const useStyles = makeStyles((theme) => ({
   },
   strip: { paddingTop: tokens.space.sm },
   progress: { flexDirection: 'row', alignItems: 'baseline', gap: tokens.space.sm },
+  // The new design: a dashed, outlined button in the day's content — an alternative, not the primary.
+  unplanned: {
+    minHeight: 46,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: theme.color.sage,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: tokens.space.sm,
+  },
+  unplannedPressed: { backgroundColor: theme.color.wash },
+  unplannedText: {
+    fontSize: 14.5,
+    lineHeight: 20,
+    fontWeight: '600',
+    fontFamily: fontFamilyFor('600'),
+    color: theme.color.accent,
+  },
+  progressTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  progressFigure: { flexDirection: 'row', alignItems: 'baseline', gap: tokens.space.sm },
   heroLines: { gap: tokens.space.xs },
   // The hero's top line: the kind of visit on the left, the scheduled time on a mint chip on the right.
   heroHead: {
@@ -284,16 +306,13 @@ export const TodayScreen = ({
       {next === null && planned > 0 && stillOnPlan === 0 && onOpenDayEnd !== undefined ? (
         <Button label={t('today.howTodayEnded')} onPress={onOpenDayEnd} variant="secondary" />
       ) : null}
-      {onAddUnplannedVisit === undefined ? null : (
-        <Button
-          icon="plus"
-          label={t('today.addUnplanned')}
-          onPress={onAddUnplannedVisit}
-          variant={next === null ? 'secondary' : 'quiet'}
-        />
-      )}
       {startLabel === null || onStartNextVisit === undefined ? null : (
-        <Button label={startLabel} onPress={onStartNextVisit} variant="primary" />
+        <Button
+          {...(next?.inProgress === true ? { icon: 'back' as const } : {})}
+          label={startLabel}
+          onPress={onStartNextVisit}
+          variant="primary"
+        />
       )}
     </>
   );
@@ -414,13 +433,14 @@ export const TodayScreen = ({
       {loading && planned === 0 ? null : (
         <FadeIn index={1}>
           <Card {...(routePress === undefined ? {} : { onPress: routePress })}>
-            <View style={styles.progressLink}>
+            <View style={styles.progressTop}>
+              <Eyebrow>{t('today.progressLabel')}</Eyebrow>
+              {/* The catalogue's own words already end in the arrow ("See today’s route ›"). */}
+              {routeOpen ? <Text style={styles.routeText}>{t('today.seeRoute')}</Text> : null}
+            </View>
+            <View style={styles.progressFigure}>
               <Figure>{t('common.nOfM', { n: done + notMet, m: planned })}</Figure>
-              <View style={styles.progressWords}>
-                <Secondary>{t('today.visitsAttended')}</Secondary>
-                {/* The catalogue's own words already end in the arrow ("See today’s route ›"). */}
-                {routeOpen ? <Text style={styles.routeText}>{t('today.seeRoute')}</Text> : null}
-              </View>
+              <Secondary>{t('today.visitsAttended')}</Secondary>
             </View>
             {/* FE-W102. B1's strip: the figure above, drawn. Decorative — the words carry it. */}
             {planned > 0 ? (
@@ -430,6 +450,17 @@ export const TodayScreen = ({
             ) : null}
           </Card>
         </FadeIn>
+      )}
+
+      {onAddUnplannedVisit === undefined ? null : (
+        <Pressable
+          accessibilityRole="button"
+          onPress={onAddUnplannedVisit}
+          style={({ pressed }) => [styles.unplanned, pressed ? styles.unplannedPressed : null]}
+        >
+          <Icon name="plus" size={18} small />
+          <Text style={styles.unplannedText}>{t('today.addUnplanned')}</Text>
+        </Pressable>
       )}
 
       {sync === null ? null : (
@@ -449,6 +480,7 @@ export const TodayScreen = ({
       {onOpenTransparency === undefined ? null : (
         <ListRow
           detail={t('today.transparencyDetail')}
+          icon="lock"
           onPress={onOpenTransparency}
           title={t('today.transparency')}
         />

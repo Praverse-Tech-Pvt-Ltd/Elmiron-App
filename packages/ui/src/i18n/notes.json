@@ -1055,6 +1055,9 @@
     "signIn.switchedOff": {
       "note": "Under 'Could not sign in', when the company has disabled the account"
     },
+    "signIn.noAccess": {
+      "note": "Under 'Could not sign in', when the password is right but the account has no role in the app (no profile row yet)"
+    },
     "signIn.otherProblem": {
       "note": "Under 'Could not sign in', for any other refusal; a 'Reference: 500.' may follow it"
     },

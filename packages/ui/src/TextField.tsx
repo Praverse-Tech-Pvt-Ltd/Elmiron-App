@@ -60,7 +60,7 @@ const useStyles = makeStyles((theme) => ({
     alignItems: 'center',
     borderWidth: 1,
     borderColor: theme.color.border,
-    borderRadius: tokens.radius.control,
+    borderRadius: tokens.target.primary / 2,
     paddingHorizontal: tokens.space.md,
     backgroundColor: theme.color.surface,
     minHeight: tokens.target.primary,

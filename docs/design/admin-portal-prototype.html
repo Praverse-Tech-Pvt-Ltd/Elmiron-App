@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elmiron Command Centre · Design preview</title>
+<style>
+:root{
+  --cream:#f8f6f1;--paper:#fffefb;--wash:#f1f1ee;--charcoal:#2c2c2a;--muted:#6b6b68;--pewter:#8a8a87;
+  --sage:#8aab8a;--sage-light:#b8cdb8;--sage-pale:#e8f0e8;--sage-deep:#4a7a4a;--amber:#b07d3a;
+  --bg:var(--cream);--surface:var(--paper);--sunken:#f1efe8;--text:var(--charcoal);--edge:rgba(138,171,138,.28);--edge2:rgba(44,44,42,.22);
+  --mr:#3f6f43;--mr-bg:#e8f0e8;--pt:#4b3fae;--pt-bg:#ebe8f7;
+  --ok:#3d6a40;--ok-bg:#e8f0e8;--warn:#7a5518;--warn-bg:#f6ecd8;--crit:#8a3a2a;--crit-bg:#f4e4de;
+  --focus:#4a7a4a;--shadow:0 1px 0 rgba(44,44,42,.02);
+  --serif:"Cormorant Garamond","Cormorant",Georgia,"Times New Roman",serif;
+  --font:"DM Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace;
+  --r:4px;
+}
+[data-theme=dark]{
+  --bg:#171715;--surface:#1f1f1c;--sunken:#141412;--text:#f3f0e8;--muted:#a9a9a3;--edge:rgba(138,171,138,.22);--edge2:rgba(243,240,232,.24);
+  --mr:#9fc79f;--mr-bg:#223024;--pt:#b9b0ff;--pt-bg:#2a2650;--sage-pale:#223024;--wash:#1a1a18;
+  --ok:#b8cdb8;--ok-bg:#223024;--warn:#e6c37f;--warn-bg:#352a12;--crit:#f0aa98;--crit-bg:#3a211c;--focus:#b8cdb8;
+}
+*{box-sizing:border-box}html,body{margin:0}
+body{font:300 15px/1.6 var(--font);background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.ribbon{background:var(--charcoal);color:#e8f0e8;text-align:center;padding:7px 12px;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase}
+.app{display:grid;grid-template-columns:268px 1fr;min-height:calc(100vh - 31px)}
+nav.rail{background:var(--surface);border-right:1px solid var(--edge);padding:26px 16px;position:sticky;top:0;height:calc(100vh - 31px);overflow:auto}
+.brand{padding:2px 12px 26px;border-bottom:1px solid var(--edge);margin-bottom:6px}
+.brand .wm{font:300 31px/1 var(--serif);letter-spacing:.01em}.brand .wm sup{font-size:12px;color:var(--sage-deep);vertical-align:top;margin-left:2px}
+.brand .eb{display:block;margin-top:9px;font:500 10.5px var(--font);letter-spacing:.24em;text-transform:uppercase;color:var(--sage-deep)}
+.navgrp{font:500 10.5px var(--font);letter-spacing:.2em;text-transform:uppercase;color:var(--pewter);margin:24px 12px 8px}
+.navbtn{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:2px;background:none;text-align:left;cursor:pointer;font-weight:400;color:var(--muted);transition:background .15s,color .15s}
+.navbtn:hover{background:var(--sunken);color:var(--text)}
+.navbtn[aria-current=page]{background:var(--sage-pale);color:var(--text);font-weight:500}
+.navbtn[aria-current=page]::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:2px;background:var(--sage-deep)}
+.navbtn .ic{width:18px;text-align:center;color:var(--sage-deep)}
+.navbtn .n{margin-left:auto;font:500 11px var(--mono);background:var(--crit-bg);color:var(--crit);border-radius:2px;padding:1px 7px}
+main{min-width:0}
+.top{display:flex;gap:12px;align-items:center;padding:14px 40px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);position:sticky;top:0;z-index:5;border-bottom:1px solid var(--edge)}
+.search{flex:1;max-width:520px;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 16px;border:1px solid var(--edge2);border-radius:2px;background:var(--surface);cursor:text;color:var(--muted);font-weight:300}
+.search:hover{border-color:var(--sage-deep)}
+kbd{font:400 11px var(--mono);border:1px solid var(--edge2);border-radius:2px;padding:1px 6px;margin-left:auto;color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--edge2);border-radius:2px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;min-height:42px;padding:0 16px;cursor:pointer;font:500 12px var(--font);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--sage-deep);color:#fff}
+select,.ghost{min-height:44px;border:1px solid var(--edge2);background:var(--surface);border-radius:2px;padding:0 14px;cursor:pointer;font-weight:400}
+.ghost{font:500 12px var(--font);letter-spacing:.1em;text-transform:uppercase}.ghost:hover,select:hover{border-color:var(--sage-deep);color:var(--sage-deep)}
+.page{padding:40px 40px 100px;max-width:1360px}
+h1{font:300 46px/1.08 var(--serif);margin:0 0 6px;letter-spacing:-.005em}h1 em{color:var(--sage-deep);font-style:italic}
+h2{font:500 11.5px var(--font);letter-spacing:.2em;text-transform:uppercase;color:var(--sage-deep);margin:0 0 16px}
+.sub{color:var(--muted);margin:0 0 28px;max-width:720px;font-size:16px}
+.hero{position:relative;overflow:hidden;border:1px solid var(--edge);background:linear-gradient(180deg,#f1f6f0,var(--paper));padding:34px 36px 30px;margin-bottom:34px;border-radius:var(--r)}
+[data-theme=dark] .hero{background:linear-gradient(180deg,#1d2a1f,var(--surface))}
+.hero svg.waves{position:absolute;inset:0;width:100%;height:100%;opacity:.5;pointer-events:none}
+.hero>*:not(.waves){position:relative}
+.hero .eb{font:500 10.5px var(--font);letter-spacing:.24em;text-transform:uppercase;color:var(--sage-deep);margin-bottom:10px}
+.hero .sub{margin:0}
+.heroStats{display:flex;gap:46px;margin-top:26px;flex-wrap:wrap}
+.heroStats div span{display:block;font:500 10.5px var(--font);letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.heroStats div b{font:300 40px/1.1 var(--serif)}
+.grid{display:grid;gap:18px}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1.6fr 1fr}
+.card{background:var(--surface);border:1px solid var(--edge);border-radius:var(--r);padding:22px;transition:border-color .2s,transform .2s}
+.card:hover{border-color:var(--sage)}
+.card{overflow-x:auto}.card table{min-width:520px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.chip{font:500 10px var(--font);letter-spacing:.12em;text-transform:uppercase;border-radius:2px;padding:3px 8px;display:inline-flex;gap:4px;align-items:center}
+.chip.mr{background:var(--mr-bg);color:var(--mr)}.chip.pt{background:var(--pt-bg);color:var(--pt)}
+.chip.cls{background:none;color:var(--pewter);border:1px solid var(--edge);font-family:var(--mono);letter-spacing:.02em;text-transform:none;font-size:10.5px}
+.label{font:500 10.5px var(--font);letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.big{font:300 52px/1.05 var(--serif);letter-spacing:-.01em;margin:6px 0 2px}
+.delta{font:400 12px var(--mono);color:var(--muted)}
+.spark{display:block;width:100%;height:46px;margin-top:14px}
+.attn{display:grid;gap:10px}
+.item{display:flex;gap:16px;align-items:center;padding:15px 18px;border:1px solid var(--edge);border-left:3px solid;border-radius:var(--r);background:var(--surface);cursor:pointer;width:100%;text-align:left;transition:background .15s,transform .15s}
+.item:hover{background:var(--sunken);transform:translateX(2px)}
+.item.crit{border-left-color:#a8503c}.item.warn{border-left-color:var(--amber)}.item.info{border-left-color:var(--sage-deep)}
+.item b{display:block;font-weight:500}.item small{color:var(--muted);font-size:13px}.item .go{margin-left:auto;font:500 11px var(--font);letter-spacing:.16em;text-transform:uppercase;color:var(--sage-deep)}
+.state{font:500 10px var(--font);letter-spacing:.14em;text-transform:uppercase;border-radius:2px;padding:3px 8px;white-space:nowrap}
+.state.crit{background:var(--crit-bg);color:var(--crit)}.state.warn{background:var(--warn-bg);color:var(--warn)}.state.ok{background:var(--ok-bg);color:var(--ok)}.state.info{background:var(--sunken);color:var(--muted);border:1px solid var(--edge)}
+table{width:100%;border-collapse:collapse}th{font:500 10.5px var(--font);text-transform:uppercase;letter-spacing:.18em;color:var(--muted);text-align:left;padding:10px;border-bottom:1px solid var(--edge2)}
+td{padding:13px 10px;border-bottom:1px solid var(--edge)}td.num,th.num{text-align:right;font-family:var(--mono);font-size:13.5px}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--sunken)}
+.bar{height:6px;border-radius:0;background:var(--sunken);overflow:hidden}.bar i{display:block;height:100%;background:var(--sage-deep)}
+.feed{list-style:none;margin:0;padding:0}.feed li{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--edge)}
+.feed time{width:48px;color:var(--muted);font:400 12.5px var(--mono);flex:none;padding-top:2px}
+.dot{width:8px;height:8px;border-radius:50%;margin-top:9px;flex:none}.dot.mr{background:var(--mr)}.dot.pt{background:var(--pt)}
+.tl{position:relative;height:84px;margin-top:6px}.tl svg{width:100%;height:100%}.tl text{font-family:var(--mono)}
+.legend{display:flex;gap:18px;font-size:12.5px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
+.note{background:var(--sunken);border:1px solid var(--edge);border-radius:var(--r);padding:14px 16px;color:var(--muted);font-size:14px}
+.never{display:flex;gap:12px;align-items:flex-start}.never span{flex:none}
+.tree{list-style:none;margin:0;padding-left:0}.tree ul{list-style:none;padding-left:22px;border-left:1px solid var(--edge);margin:0 0 0 10px}
+.node{display:flex;align-items:center;gap:12px;padding:12px 10px;border-radius:2px;cursor:pointer;flex-wrap:wrap}.node:hover{background:var(--sunken)}
+.node .c{margin-left:auto;display:flex;gap:22px;color:var(--muted);font:400 12.5px var(--mono)}.node .c b{color:var(--text);font-weight:500}
+.funnel{display:grid;gap:12px}.frow{display:grid;grid-template-columns:150px 1fr 56px;gap:14px;align-items:center}.frow .num{font:400 13px var(--mono);text-align:right}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:min(440px,100%);background:var(--surface);border-left:1px solid var(--edge2);box-shadow:-24px 0 48px -24px rgba(44,44,42,.25);padding:30px;transform:translateX(105%);transition:transform .25s cubic-bezier(.2,.8,.2,1);z-index:20;overflow:auto}
+.drawer.open{transform:none}.drawer h2.t{font:300 30px/1.15 var(--serif);letter-spacing:0;text-transform:none;color:var(--text);margin:14px 0 4px}
+.pal{position:fixed;inset:0;background:rgba(30,30,28,.45);backdrop-filter:blur(3px);display:none;place-items:start center;padding-top:12vh;z-index:30}.pal.open{display:grid}
+.pal .box{width:min(620px,92vw);background:var(--surface);border:1px solid var(--edge2);border-radius:var(--r);overflow:hidden}
+.pal input{width:100%;border:0;border-bottom:1px solid var(--edge);padding:18px 20px;background:none;font:300 20px var(--serif)}
+.pal li{list-style:none;padding:13px 20px;cursor:pointer;display:flex;gap:10px}.pal li[aria-selected=true],.pal li:hover{background:var(--sage-pale)}
+.pal ul{margin:0;padding:0;max-height:320px;overflow:auto}
+.toggle{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.pill{border:1px solid var(--edge2);background:var(--surface);border-radius:2px;min-height:40px;padding:0 16px;cursor:pointer;font:500 12px var(--font);letter-spacing:.1em;text-transform:uppercase}.pill[aria-pressed=true]{background:var(--sage-deep);color:#fff;border-color:var(--sage-deep)}
+.tabbar{display:none}
+.glassbed{position:relative;border-radius:var(--r);padding:22px;background:radial-gradient(520px 260px at 8% 0%,rgba(138,171,138,.30),transparent 70%),radial-gradient(480px 300px at 95% 100%,rgba(75,63,174,.14),transparent 70%),linear-gradient(180deg,#f3f7f1,#eef2ee);border:1px solid var(--edge)}
+[data-theme=dark] .glassbed{background:radial-gradient(520px 260px at 8% 0%,rgba(138,171,138,.20),transparent 70%),radial-gradient(480px 300px at 95% 100%,rgba(185,176,255,.12),transparent 70%),#1a1d1a}
+.glass{background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);border:1px solid rgba(255,255,255,.75);box-shadow:0 10px 32px -14px rgba(60,100,60,.35),inset 0 1px 0 rgba(255,255,255,.9);border-radius:var(--r)}
+[data-theme=dark] .glass{background:rgba(40,46,40,.5);border-color:rgba(255,255,255,.12);box-shadow:0 10px 32px -14px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08)}
+.repgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.rep{display:flex;flex-direction:column;gap:6px;text-align:left;padding:20px;cursor:pointer;color:inherit;font:inherit;transition:transform .2s,box-shadow .2s}
+.rep:hover{transform:translateY(-3px);box-shadow:0 18px 40px -16px rgba(60,100,60,.5),inset 0 1px 0 rgba(255,255,255,.9)}
+.rep .rn{font:300 25px/1.1 var(--serif);margin-top:8px}.rep .rt{color:var(--muted);font-size:13.5px;margin-bottom:4px}
+.av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--sage-pale);color:var(--sage-deep);font:400 20px var(--serif);border:1px solid var(--sage-light)}.av.lg{width:72px;height:72px;font-size:30px}
+.mini{display:flex;gap:16px;margin-top:10px;padding-top:12px;border-top:1px solid var(--edge);font:400 10.5px var(--font);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.mini b{display:block;font:500 15px var(--mono);letter-spacing:0;color:var(--text);text-transform:none}
+.profile{display:flex;gap:22px;align-items:center;padding:26px;flex-wrap:wrap}
+@media(max-width:1100px){.g4{grid-template-columns:1fr 1fr}.g3,.g2{grid-template-columns:1fr}}
+@media(max-width:760px){
+  .app{grid-template-columns:1fr}nav.rail{display:none}.page{padding:22px 16px 110px}.top{padding:10px 14px;flex-wrap:wrap}h1{font-size:36px}.hero{padding:24px 20px}.big{font-size:44px}
+  .tabbar{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--edge2);z-index:9;overflow:auto}
+  .tabbar button{flex:1;min-width:78px;min-height:62px;border:0;background:none;font:500 10px var(--font);letter-spacing:.1em;text-transform:uppercase;display:grid;place-items:center;cursor:pointer;color:var(--muted)}
+  .tabbar button[aria-current=page]{color:var(--sage-deep)}
+  .g4{grid-template-columns:1fr}.frow{grid-template-columns:110px 1fr 44px}.node .c{margin-left:0;width:100%}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{.rail,.top,.tabbar,.ribbon{display:none}.app{display:block}}
+
+/* ---- readability pass: bigger, heavier, higher contrast, tidier alignment ---- */
+:root{--muted:#4a4a46;--pewter:#5f5f5a;--edge:rgba(74,122,74,.34)}
+[data-theme=dark]{--muted:#c4c4bd;--pewter:#a9a9a2}
+body{font-weight:400;font-size:16.5px;line-height:1.6}
+.sub{font-size:17px;max-width:760px}
+h1{font-weight:500;font-size:44px}
+h2{font-size:13px;letter-spacing:.14em;font-weight:600;margin-bottom:18px}
+.label{font-size:12.5px;font-weight:600;letter-spacing:.1em;color:var(--muted)}
+.big{font-weight:500;font-size:50px;margin:8px 0 4px;font-variant-numeric:lining-nums tabular-nums}
+.delta{font-size:13.5px;color:var(--muted);line-height:1.4}
+.chip{font-size:11.5px;font-weight:600;padding:4px 9px}.chip.cls{font-size:12px}
+.state{font-size:12px;font-weight:600;letter-spacing:.08em;padding:4px 9px}
+th{font-size:12.5px;font-weight:600;letter-spacing:.1em;padding:12px 12px;color:var(--muted)}
+td{font-size:16px;padding:15px 12px;vertical-align:middle}
+td.num,th.num{font-size:15.5px;font-weight:500;white-space:nowrap}
+td small{font-size:13.5px}
+.navgrp{font-size:12px;font-weight:600;letter-spacing:.14em;color:var(--pewter)}
+.navbtn{font-size:16px;color:var(--text);font-weight:400;min-height:48px}.navbtn[aria-current=page]{font-weight:600}
+.brand .eb{font-size:11.5px;font-weight:600}
+.seg button,.pill,.ghost{font-size:13px;font-weight:600}
+.search{font-size:15.5px;color:var(--muted)}
+kbd{font-size:12px}
+.item b{font-size:17px}.item small{font-size:14.5px}.item .go{font-size:12.5px;font-weight:600}
+.item{padding:17px 20px}
+.feed li{padding:14px 0;font-size:16px}.feed time{font-size:14px;width:56px}
+.frow{grid-template-columns:170px 1fr 64px}.frow .num{font-size:14.5px;font-weight:500}
+.node{font-size:16px}.node .c{font-size:14px}
+.mini{font-size:11.5px;font-weight:600}.mini b{font-size:17px}
+.rep .rn{font-size:28px;font-weight:500}.rep .rt{font-size:15px;color:var(--muted)}
+.heroStats div span{font-size:12px;font-weight:600;color:var(--muted)}.heroStats div b{font-weight:500;font-size:44px}
+.hero .eb{font-size:12px;font-weight:600}
+.note{font-size:15px;line-height:1.6;color:var(--muted)}
+.legend{font-size:14px}
+.tl text{font-size:11px}
+.pal li{font-size:16px}
+.drawer{font-size:16px}.drawer h2.t{font-weight:500;font-size:32px}
+/* alignment: equal-height tiles, spark pinned to the bottom, tidy grids */
+.grid{align-items:stretch}
+.card{display:flex;flex-direction:column}
+.card>table,.card>.funnel{width:100%}
+.card .spark{margin-top:auto;padding-top:14px;height:60px}
+.grid.g4 .card,.grid.g3 .card{min-height:210px}
+.chips{min-height:26px}
+.page{max-width:1400px}
+@media(max-width:760px){body{font-size:16.5px}.big{font-size:46px}h1{font-size:34px}.frow{grid-template-columns:120px 1fr 52px}td{font-size:15.5px}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="ribbon">Design preview · every name and number on this page is invented sample data</div>
+<div class="app">
+  <nav class="rail" id="rail" aria-label="Main"></nav>
+  <main>
+    <div class="top">
+      <button class="search" id="open-pal" aria-label="Search and commands"><span aria-hidden="true">⌕</span> Search orders, reps, territories, actions <kbd>Ctrl K</kbd></button>
+      <span class="seg" role="group" aria-label="Period" id="period"></span>
+      <select id="role" aria-label="View as"><option value="admin">View as: Admin</option><option value="mgr">View as: Field manager</option><option value="ops">View as: Programme manager</option></select>
+      <button class="ghost" id="theme" aria-label="Switch light and dark">◐</button>
+    </div>
+    <div class="page" id="view" tabindex="-1"></div>
+  </main>
+</div>
+<div class="tabbar" id="tabbar"></div>
+<aside class="drawer" id="drawer" aria-label="Details"></aside>
+<div class="pal" id="pal" role="dialog" aria-label="Command palette"><div class="box"><input id="pal-in" placeholder="Type to search or run an action…" aria-label="Search"><ul id="pal-list"></ul></div></div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s);
+const SECTIONS=[
+ {id:'home',ic:'◈',t:'Command',g:'Overview',roles:['admin','mgr','ops']},
+ {id:'time',ic:'☰',t:'Activity timeline',g:'Overview',roles:['admin','mgr','ops']},
+ {id:'field',ic:'⌖',t:'Field team',g:'Field app',roles:['admin','mgr']},
+ {id:'lms',ic:'✎',t:'Learning',g:'Field app',roles:['admin','mgr']},
+ {id:'prog',ic:'❖',t:'Programme',g:'Patient Care app',roles:['admin','ops']},
+ {id:'buy',ic:'▤',t:'Purchases',g:'Patient Care app',roles:['admin','ops']},
+ {id:'money',ic:'₹',t:'Money',g:'Patient Care app',roles:['admin']},
+ {id:'comp',ic:'✓',t:'Compliance',g:'Governance',roles:['admin','mgr','ops']},
+ {id:'audit',ic:'≡',t:'Audit trail',g:'Governance',roles:['admin']},
+ {id:'export',ic:'⇩',t:'Exports & digests',g:'Governance',roles:['admin']}
+];
+const PERIODS={t:'Today',w:'7 days',m:'30 days'};
+const S={sec:'home',period:'w',role:'admin',kind:'all'};
+const K={t:.14,w:1,m:4.2};
+const n=(v)=>Math.round(v*K[S.period]).toLocaleString('en-IN');
+const rs=(v)=>'₹'+Math.round(v*K[S.period]).toLocaleString('en-IN');
+const chip=(app,cls,asof='10:42')=>`<div class="chips"><span class="chip ${app}">${app==='mr'?'Field app':'Patient Care app'}</span><span class="chip cls" title="${cls==='L1'?'Live detail, row by row':'Counts only; groups under 5 are hidden'}">${cls==='L1'?'Live detail':'Counts only'}</span><span class="chip cls">as of ${asof} IST</span></div>`;
+const spark=(pts,color)=>{const W=200,H=42,mx=Math.max(...pts),mn=Math.min(...pts);const p=pts.map((v,i)=>`${(i/(pts.length-1)*W).toFixed(1)},${(H-4-(v-mn)/(mx-mn||1)*(H-10)).toFixed(1)}`).join(' ');return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Trend over the period"><polygon points="0,${H} ${p} ${W},${H}" fill="${color}" opacity=".08"/><polyline points="${p}" fill="none" stroke="${color}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`};
+const tile=(app,label,v,prev,pts,cls='L1')=>`<div class="card">${chip(app,cls)}<div class="label">${label}</div><div class="big">${v}</div><div class="delta">${prev}</div>${spark(pts,app==='mr'?'var(--mr)':'var(--pt)')}</div>`;
+const seeded=(a)=>a;
+
+const EVENTS=[
+ ['11:07','pt','Shipment failed · order PC-1071 · courier could not deliver','crit'],
+ ['10:53','pt','Order PC-1069 paid · test payment','ok'],
+ ['10:51','mr','Call report approved · Manager Rao · Rep Iyer','ok'],
+ ['10:42','mr','Check-in · Rep Nair · clinic in Koramangala','info'],
+ ['10:36','pt','Prescription waiting for the pharmacist · 6 hours','warn'],
+ ['10:20','mr','Day started · Rep Das · Pune East','info'],
+ ['10:02','pt','Safety report received · status New','warn'],
+ ['09:48','mr','Unplanned visit logged · Rep Khan · awaiting review','warn'],
+ ['09:31','pt','Stock below the low level · batch B-2207 · 14 packs','warn'],
+ ['09:05','mr','Sync stale for 14 hours · Rep Bose','crit'],
+ ['08:40','pt','Order PC-1068 delivered','ok']
+];
+const feed=(rows)=>`<ul class="feed">${rows.map(e=>`<li><time>${e[0]}</time><span class="dot ${e[1]}"></span><span>${e[2]}</span></li>`).join('')}</ul>`;
+
+const ATTN=[
+ ['crit','Shipment failed','Order PC-1071 · 1 hour ago · owner: Operations','buy',['admin','ops']],
+ ['crit','Rep sync stale for 14 hours','Rep Bose · Bengaluru North · owner: Field manager','field',['admin','mgr']],
+ ['warn','Prescription waiting 6 hours','4 waiting · oldest 6 h · owner: Pharmacist','buy',['admin','ops']],
+ ['warn','Safety report overdue','1 report past its time limit · owner: Safety team','comp',['admin','ops']],
+ ['warn','Call reports overdue','7 reports older than 48 hours · owner: Managers','field',['admin','mgr']],
+ ['info','Unplanned visits to review','3 visits · owner: Field manager','field',['admin','mgr']],
+ ['warn','Stock low','2 batches below the low level · owner: Operations','buy',['admin','ops']]
+];
+
+const WAVES='<svg class="waves" viewBox="0 0 800 240" preserveAspectRatio="none" aria-hidden="true">'+[0,1,2,3,4,5,6].map(i=>`<path d="M0 ${60+i*22} C 160 ${20+i*24}, 260 ${120+i*14}, 420 ${70+i*20} S 680 ${10+i*26}, 800 ${60+i*20}" fill="none" stroke="#8aab8a" stroke-opacity=".35" stroke-width="1"/>`).join('')+'</svg>';
+const REPS=[
+ ['Anita Rane','Dadar','Working',38,5,8,'3 of 6',66],['Arjun Nair','Bengaluru North','Working',44,7,8,'6 of 6',84],
+ ['Divya Iyer','Chennai','Working',31,6,7,'5 of 6',79],['Farhan Khan','Pune East','Working',27,4,6,'6 of 6',88],
+ ['Imran Qureshi','Navi Mumbai','Day not started',0,0,7,'4 of 6',71],['Kavita Bose','Bengaluru South','Working',52,6,8,'5 of 6',77],
+ ['Meera Das','Pune East','Day ended',41,6,6,'6 of 6',90],['Neha Joshi','Mumbai Central','Working',36,8,9,'6 of 6',86],
+ ['Pratham S.','South Mumbai','Working',29,5,7,'4 of 6',73],['Priya Sethi','Thane','Working',33,5,7,'5 of 6',64],
+ ['Rohit Verma','Delhi NCR','Working',47,7,9,'6 of 6',82],['Sunil Menon','Jaipur','Day ended',35,5,5,'6 of 6',85]];
+const initials=(s)=>s.split(' ').map(x=>x[0]).slice(0,2).join('');
+const stDot=(s)=>s==='Working'?'ok':s==='Day ended'?'info':'warn';
+const repCards=()=>`<div class="glassbed" style="margin-bottom:18px"><div class="chips"><span class="chip mr">Field app</span><span class="chip cls">Live detail</span><span class="chip cls">Listed A to Z</span></div><h2>Your reps · select a card</h2>
+ <div class="repgrid">${REPS.map((r,i)=>`<button class="glass rep" data-rep="${i}" aria-label="Open ${r[0]}"><span class="av">${initials(r[0])}</span><span class="rn">${r[0]}</span><span class="rt">${r[1]}</span><span class="state ${stDot(r[2])}" style="align-self:flex-start">${r[2]}</span>
+ <span class="mini"><span><b>${r[4]}/${r[5]}</b>visits</span><span><b>${r[3]}</b>km today</span><span><b>${r[6]}</b>training</span></span></button>`).join('')}</div></div>`;
+const V={};
+V.home=()=>{
+ const items=ATTN.filter(a=>a[4].includes(S.role));
+ const showMR=S.role!=='ops',showPT=S.role!=='mgr';
+ const row=(a)=>`<button class="item ${a[0]}" data-go="${a[3]}"><span class="state ${a[0]}">${a[0]==='crit'?'Act now':a[0]==='warn'?'Soon':'Review'}</span><span><b>${a[1]}</b><small>${a[2]}</small></span><span class="go">Open ›</span></button>`;
+ return `<section class="hero">${WAVES}<div class="eb">Friday 5 December 2026 · ${PERIODS[S.period]}</div><h1>Good morning. <em>Here is the day.</em></h1><p class="sub">What needs you first, then how both apps are doing, side by side.</p><div class="heroStats">${showMR?`<div><span>Reps active</span><b>${n(46)}</b></div><div><span>Visits completed</span><b>${n(318)}</b></div>`:''}${showPT?`<div><span>Orders placed</span><b>${n(41)}</b></div><div><span>Active accounts</span><b>187</b></div>`:''}<div><span>Needs attention</span><b>${items.length}</b></div></div></section>
+ <h2>Needs attention (${items.length})</h2><div class="attn" style="margin-bottom:26px">${items.map(row).join('')}</div>
+ <div class="grid g4">
+  ${showMR?tile('mr','Reps active',n(46),'of 52 reps · 6 not started',[40,44,43,46,45,47,46]):''}
+  ${showMR?tile('mr','Visits completed',n(318),'planned '+n(352)+' · not seen '+n(34),[260,300,280,330,310,340,318]):''}
+  ${showPT?tile('pt','Orders placed',n(41),'paid '+n(36)+' · waiting '+n(5),[30,35,33,40,38,44,41]):''}
+  ${showPT?tile('pt','Prescriptions waiting',n(4),'oldest 6 hours',[2,3,5,4,6,4,4]):''}
+  ${showMR?tile('mr','Call reports approved',n(271),'overdue '+n(7),[200,240,230,260,255,280,271]):''}
+  ${showPT?tile('pt','Active accounts',n(187),'of 312 accounts',[150,160,168,172,180,185,187],'L2'):''}
+  ${showMR?tile('mr','Distance travelled',n(5230)+' km','all reps',[4000,4600,4300,5200,5000,5400,5230]):''}
+  ${showPT?tile('pt','Shipments in transit',n(12),'failed '+n(1),[8,10,11,12,9,13,12]):''}
+ </div>
+ <div class="grid g2" style="margin-top:16px">
+  <div class="card"><h2>Day shape · today, minute by minute</h2>${dayShape(showMR,showPT)}
+   <div class="legend">${showMR?'<span><span class="dot mr" style="display:inline-block"></span> Field check-ins</span>':''}${showPT?'<span><span class="dot pt" style="display:inline-block"></span> Orders and shipments</span>':''}</div></div>
+  <div class="card"><h2>Live feed</h2>${feed(EVENTS.filter(e=>(e[1]==='mr'?showMR:showPT)).slice(0,6))}<button class="ghost" data-go="time" style="margin-top:10px">Open full timeline</button></div>
+ </div>`;
+};
+function dayShape(a,b){
+ let s='<div class="tl"><svg viewBox="0 0 600 74" preserveAspectRatio="none" role="img" aria-label="Activity from 6 in the morning to 11 at night">';
+ for(let h=0;h<=16;h+=2)s+=`<line x1="${h*37.5}" x2="${h*37.5}" y1="0" y2="60" stroke="var(--edge)"/><text x="${h*37.5+2}" y="72" font-size="10" fill="var(--muted)">${6+h}:00</text>`;
+ const r=(i)=>{const x=Math.sin(i*9301+49297)*233280;return x-Math.floor(x)};
+ if(a)for(let i=0;i<70;i++){const t=Math.min(1,Math.max(0,.22+r(i)*.5));s+=`<rect x="${(t*600).toFixed(1)}" y="${10+r(i+9)*18}" width="4" height="16" rx="2" fill="var(--mr)" opacity=".8"/>`}
+ if(b)for(let i=0;i<30;i++){const t=Math.min(1,Math.max(0,.15+r(i+300)*.55));s+=`<rect x="${(t*600).toFixed(1)}" y="${34+r(i+99)*18}" width="4" height="12" rx="2" fill="var(--pt)" opacity=".85"/>`}
+ return s+'</svg></div>';
+}
+V.time=()=>{
+ const f=S.kind;const rows=EVENTS.filter(e=>f==='all'||e[1]===f).filter(e=>S.role==='mgr'?e[1]==='mr':S.role==='ops'?e[1]==='pt':true);
+ return `<h1>Activity timeline</h1><p class="sub">Everything that happens in both apps, to the minute. Patients are never named; reps are named in the Field app only.</p>
+ <div class="toggle" role="group" aria-label="Filter"><button class="pill" data-kind="all" aria-pressed="${f==='all'}">Both apps</button><button class="pill" data-kind="mr" aria-pressed="${f==='mr'}">Field app</button><button class="pill" data-kind="pt" aria-pressed="${f==='pt'}">Patient Care app</button></div>
+ <div class="card"><table><thead><tr><th>Time</th><th>App</th><th>What happened</th><th></th></tr></thead><tbody>${rows.map((e,i)=>`<tr class="click" data-ev="${EVENTS.indexOf(e)}" tabindex="0"><td>${e[0]}</td><td><span class="chip ${e[1]}">${e[1]==='mr'?'Field':'Patient Care'}</span></td><td>${e[2]}</td><td><span class="state ${e[3]}">${{crit:'Act now',warn:'Soon',ok:'Done',info:'Info'}[e[3]]}</span></td></tr>`).join('')}</tbody></table></div>
+ <p class="note" style="margin-top:14px">Time travel: choose any window, for example 14:20 to 14:40 yesterday, and replay it. Each row opens only the details the viewer is allowed to see.</p>`;
+};
+const TERR=[
+ ['South zone',[['Bengaluru North',9,76,71,5],['Bengaluru South',8,70,66,4],['Chennai',7,62,55,7]]],
+ ['West zone',[['Mumbai Central',9,80,74,6],['Pune East',6,48,45,3]]],
+ ['North zone',[['Delhi NCR',9,78,70,8],['Jaipur',4,28,25,3]]]
+];
+V.field=()=>`<h1>Field team</h1><p class="sub">Zones and territories in tree order. Plain counts only: the portal never ranks or scores reps.</p>
+ <div class="grid g3" style="margin-bottom:16px">
+  ${tile('mr','Visits completed',n(318),'planned '+n(352),[260,300,280,330,310,340,318])}
+  ${tile('mr','Planned doctors not seen',n(34),'across all territories',[40,38,36,35,33,36,34])}
+  ${tile('mr','Samples and inputs given',n(1260)+' units','within the legal cap',[900,1100,1000,1300,1200,1250,1260])}
+ </div>
+ ${repCards()}
+ <div class="card"><div class="chips"><span class="chip mr">Field app</span><span class="chip cls">Live detail</span></div><h2>Territories</h2>
+ <ul class="tree">${TERR.map(z=>`<li><div class="node" style="font-weight:700"><span>▾ ${z[0]}</span><span class="c"><span><b>${z[1].reduce((a,t)=>a+t[1],0)}</b> reps</span></span></div><ul>${z[1].map(t=>`<li><div class="node" data-terr="${t[0]}" tabindex="0"><span>${t[0]}</span><span class="c"><span><b>${t[1]}</b> reps</span><span>planned <b>${n(t[2])}</b></span><span>completed <b>${n(t[3])}</b></span><span>not seen <b>${n(t[4])}</b></span></span></div></li>`).join('')}</ul></li>`).join('')}</ul>
+ <p class="note" style="margin-top:12px">Territories are listed by position in the company tree, never ordered by a figure.</p></div>`;
+V.lms=()=>{
+ const REG=[['Central',79],['East',71],['North',76],['South',84],['West',88]];
+ const NEED=[['Imran Qureshi','Navi Mumbai','Adverse Event Reporting for Field Staff','Overdue by 6 days','crit','0 of 3 attempts','Escalated to manager 21 Sep'],
+  ['Pratham S.','South Mumbai','Adverse Event Reporting for Field Staff','Overdue by 3 days','crit','Not started','Reminder sent'],
+  ['Anita Rane','Dadar','UCPMP 2024: Ethical Promotion','Failed, no attempts left','crit','3 of 3 attempts','Reset to be requested'],
+  ['Priya Sethi','Thane','Elmiron: Product Training v2.0','Failed, 2 retakes left','warn','1 of 3 attempts','Retake from 25 Sep']];
+ const OVER=[['Adverse Event Reporting','East',31,'19 days'],['UCPMP 2024: Ethical Promotion','North',18,'12 days'],['Elmiron: Product Training','Central',14,'9 days'],['Sample Distribution SOP','South',9,'7 days'],['New MR Induction','West',8,'6 days']];
+ const CERT=[['Foundation',186,'valid'],['Product specialist',121,'valid'],['Territory and channel',64,'valid'],['Expiring in 60 days',17,'retrain']];
+ const regRow=(r)=>`<div class="frow"><span>${r[0]}</span><div class="bar" style="position:relative"><i style="width:${r[1]}%;background:${r[1]>=90?'var(--sage-deep)':'var(--amber)'}"></i><u style="position:absolute;left:90%;top:-4px;bottom:-4px;width:1px;background:var(--charcoal)"></u></div><span class="num">${r[1]}%</span></div>`;
+ const certRow=(c)=>`<tr><td>${c[0]}</td><td class="num">${c[1]}</td><td><span class="state ${c[2]==='valid'?'ok':'warn'}">${c[2]==='valid'?'Valid':'Retrain'}</span></td></tr>`;
+ const needRow=(r)=>`<tr class="click" data-course="${r[2]}" tabindex="0"><td><b style="font-weight:500">${r[0]}</b><br><small style="color:var(--muted)">${r[1]}</small></td><td>${r[2]}</td><td><span class="state ${r[4]}">${r[3]}</span></td><td class="num">${r[5]}</td><td>${r[6]}</td></tr>`;
+ const overRow=(o)=>`<tr><td>${o[0]}</td><td>${o[1]}</td><td class="num">${o[2]}</td><td class="num">${o[3]}</td></tr>`;
+ const engRow=(r)=>`<div class="frow" style="grid-template-columns:1fr auto"><span>${r[0]}</span><b class="num" style="font-weight:500">${r[1]}</b></div>`;
+ const tag='<div class="chips"><span class="chip mr">Field app</span><span class="chip cls">Counts only</span></div>';
+ return `<h1>Learning</h1><p class="sub">Assigned, due, done: how the field team is learning, from assignment to certification. Counts and status only; the portal never ranks people.</p>
+ <div class="grid g4" style="margin-bottom:18px">
+  ${tile('mr','Learners',n(408),'18 active courses',[380,390,396,400,404,406,408],'L2')}
+  ${tile('mr','Assigned',n(2124),'completed '+n(1671),[1800,1900,1980,2040,2090,2110,2124],'L2')}
+  ${tile('mr','Overdue',n(93),'oldest 19 days',[120,112,108,104,100,96,93],'L2')}
+  ${tile('mr','Mandatory compliance','86%','target 90%',[78,80,82,83,84,85,86],'L2')}
+ </div>
+ <div class="grid g2" style="margin-bottom:18px">
+  <div class="card">${tag}<h2>Mandatory training by region</h2><div class="funnel">${REG.map(regRow).join('')}</div>
+   <p class="delta" style="margin-top:12px">Regions listed alphabetically. The vertical line marks the 90% target; amber means below target, not a rank.</p></div>
+  <div class="card">${tag}<h2>Certification</h2><table><tbody>${CERT.map(certRow).join('')}</tbody></table>
+   <p class="note" style="margin-top:12px">Critical compliance errors (off-label promotion, invented evidence, ignored adverse events, inducements) mean “Requires retraining” whatever the marks.</p></div>
+ </div>
+ <div class="card" style="margin-bottom:18px"><div class="chips"><span class="chip mr">Field app</span><span class="chip cls">Live detail</span></div><h2>Needs attention · ${S.role==='mgr'?'your team':'all teams'}</h2>
+  <table><thead><tr><th>Rep</th><th>Course</th><th>Status</th><th>Attempts</th><th>What happened</th></tr></thead><tbody>${NEED.map(needRow).join('')}</tbody></table>
+  <p class="note" style="margin-top:12px">Reminders go out on the course schedule. A manager is told when a rep is 3 days overdue.</p></div>
+ <div class="grid g2"><div class="card">${tag}<h2>Overdue by course</h2>
+  <table><thead><tr><th>Course</th><th>Region</th><th class="num">Reps</th><th class="num">Oldest</th></tr></thead><tbody>${OVER.map(overRow).join('')}</tbody></table></div>
+ <div class="card">${tag}<h2>Practice and engagement</h2>
+  ${[['AI Doctor practice sessions',n(214)],['Learning assistant questions',n(486)],['Product questions answered from approved material',n(731)],['Reps who learned this period','41 of 52'],['No learning activity for 14 days','11']].map(engRow).join('<hr style="border:0;border-top:1px solid var(--edge);margin:10px 0">')}
+  <p class="note" style="margin-top:12px">Practice marks and coach feedback stay with the rep and training team. Showing marks to managers is an open decision.</p></div></div>`};
+V.rep=()=>{
+ const r=REPS[S.rep],i=S.rep;const km=[28,35,41,r[3]||0,39,44,r[3]].map((v,k)=>Math.max(0,v+((i*7+k*3)%9)-4));
+ const days=['Sat','Sun','Mon','Tue','Wed','Thu','Fri'];const mx=Math.max(...km,1);
+ const bars=km.map((v,k)=>`<g><rect x="${14+k*54}" y="${88-v/mx*80}" width="30" height="${v/mx*80}" fill="var(--sage-deep)" opacity="${k===6?1:.55}"/><text x="${29+k*54}" y="104" text-anchor="middle" font-size="10" fill="var(--muted)">${days[k]}</text><text x="${29+k*54}" y="${82-v/mx*80}" text-anchor="middle" font-size="10" fill="var(--text)">${v}</text></g>`).join('');
+ const tl=[['10:42','Check-in','Clinic in Koramangala'],['10:20','Check-out','Previous clinic · 38 minutes'],['09:48','Call report submitted','Awaiting approval'],['09:05','Day started','On time'],['09:02','Sync','Up to date']];
+ const CR=[['Dr. A. Mehta','Elmiron range','Approved'],['Dr. S. Kapoor','Elmiron range','Awaiting approval'],['Dr. R. Menon','Product update','Approved']];
+ const SM=[['Product sample pack',12,'₹0'],['Information leaflet',30,'₹0'],['Clinic poster',2,'₹600']];
+ const CO=[['Adverse Event Reporting for Field Staff','Completed','2 of 3',92],['UCPMP 2024: Ethical Promotion','Completed','1 of 3',88],['Elmiron: Product Training v2.0','In progress 45%','1 of 3',64],['IC / BPS: Disease Awareness','Not started','0 of 3',null]];
+ const adj=(m)=>m===null?null:Math.min(99,Math.max(40,m+((i*5)%13)-6));
+ const sess=[['AI Doctor · Busy doctor','12 Dec',74],['AI Doctor · Scientific doctor','5 Dec',81],['AI Doctor · Price-sensitive','28 Nov',69]];
+ return `<button class="ghost" data-go="field" style="margin-bottom:18px">‹ All reps</button>
+ <section class="glassbed hero2"><div class="glass profile"><span class="av lg">${initials(r[0])}</span><div style="flex:1;min-width:200px"><div class="label">Medical representative</div><h1 style="margin:2px 0 4px">${r[0]}</h1><div class="sub" style="margin:0">${r[1]} · reports to Manager Rao · last sync 2 minutes ago</div></div>
+ <div style="text-align:right"><span class="state ${stDot(r[2])}">${r[2]}</span><div class="delta" style="margin-top:8px">Live location: Koramangala, 10:42</div></div></div></section>
+ <div class="grid g4" style="margin:18px 0">
+  ${tile('mr','Visits today',r[4]+' of '+r[5],'planned '+r[5]+' · not seen '+(r[5]-r[4]),[3,5,4,6,5,7,r[4]])}
+  ${tile('mr','Mileage today',r[3]+' km','7-day total '+km.reduce((a,b)=>a+b,0)+' km',km)}
+  ${tile('mr','Call reports','5','submitted today · approved 4 · overdue 0',[2,3,4,3,5,4,5])}
+  ${tile('mr','Mandatory training',r[6],'average marks '+r[7]+'%',[60,64,66,70,72,r[7]-2,r[7]],'L1')}
+ </div>
+ <div class="grid g2" style="margin-bottom:18px">
+  <div class="card"><div class="chips"><span class="chip mr">Field app</span><span class="chip cls">Live detail</span></div><h2>Mileage · last 7 days</h2><svg viewBox="0 0 390 110" style="width:100%;height:130px" role="img" aria-label="Kilometres per day">${bars}</svg><p class="delta">From check-in positions; updated after every check-in.</p></div>
+  <div class="card"><div class="chips"><span class="chip mr">Field app</span><span class="chip cls">Live detail</span></div><h2>Today, minute by minute</h2><ul class="feed">${tl.map(e=>`<li><time>${e[0]}</time><span class="dot mr"></span><span><b style="font-weight:500">${e[1]}</b><br><small style="color:var(--muted)">${e[2]}</small></span></li>`).join('')}</ul></div>
+ </div>
+ <div class="grid g2" style="margin-bottom:18px">
+  <div class="card"><div class="chips"><span class="chip mr">Field app</span><span class="chip cls">Live detail</span></div><h2>Call reports</h2><table><thead><tr><th>Doctor</th><th>Discussed</th><th>Status</th></tr></thead><tbody>${CR.map(c=>`<tr><td>${c[0]}</td><td>${c[1]}</td><td><span class="state ${c[2]==='Approved'?'ok':'warn'}">${c[2]}</span></td></tr>`).join('')}</tbody></table></div>
+  <div class="card"><div class="chips"><span class="chip mr">Field app</span><span class="chip cls">Live detail</span></div><h2>Samples and inputs</h2><table><thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Value</th></tr></thead><tbody>${SM.map(s=>`<tr><td>${s[0]}</td><td class="num">${s[1]}</td><td class="num">${s[2]}</td></tr>`).join('')}</tbody></table><p class="delta" style="margin-top:10px">Within the legal sample cap for every doctor.</p></div>
+ </div>
+ <div class="card" style="margin-bottom:18px"><div class="chips"><span class="chip mr">Field app</span><span class="chip cls">Live detail</span><span class="chip cls">Scores: reviewer ruling pending</span></div><h2>Learning, training and scores</h2>
+  <table><thead><tr><th>Course</th><th>Status</th><th class="num">Attempts</th><th class="num">Best mark</th></tr></thead><tbody>${CO.map(c=>`<tr><td>${c[0]}</td><td><span class="state ${c[1]==='Completed'?'ok':c[1]==='Not started'?'warn':'info'}">${c[1]}</span></td><td class="num">${c[2]}</td><td class="num">${adj(c[3])===null?'·':adj(c[3])+'%'}</td></tr>`).join('')}</tbody></table>
+  <div class="grid g2" style="margin-top:16px"><div><div class="label" style="margin-bottom:8px">AI Doctor practice</div><table><tbody>${sess.map(s=>`<tr><td>${s[0]}</td><td>${s[1]}</td><td class="num">${adj(s[2])}%</td></tr>`).join('')}</tbody></table></div>
+  <div><div class="label" style="margin-bottom:8px">Certification</div><table><tbody><tr><td>Foundation</td><td class="num"><span class="state ok">Valid</span></td></tr><tr><td>Product specialist</td><td class="num"><span class="state info">In progress</span></td></tr></tbody></table></div></div>
+  <p class="note" style="margin-top:14px">Marks belong to this rep only. They are never used to order or compare reps, and any serious compliance error means retraining whatever the marks.</p></div>
+ <div class="card"><div class="chips"><span class="chip mr">Field app</span></div><h2>Incentive</h2><p class="note" style="margin:0">Waiting for the incentive measures to be defined. When they are, this card shows this rep's own progress against them, updated as work is recorded.</p></div>`;
+};
+V.prog=()=>`<h1>Programme</h1><p class="sub">Counts only. The portal never shows what any individual patient entered.</p>
+ <div class="grid g4" style="margin-bottom:16px">
+  ${tile('pt','Accounts','312','+14 this period',[270,280,290,296,303,308,312],'L2')}
+  ${tile('pt','Active in last 30 days','187','60% of accounts',[150,160,168,172,180,185,187],'L2')}
+  ${tile('pt','Safety reports',n(6),'new 3 · oldest 2 days',[3,5,4,6,5,7,6],'L2')}
+  ${tile('pt','Doctor links','58','active links',[40,44,48,52,54,56,58],'L2')}
+ </div>
+ <div class="grid g2"><div class="card">${chip('pt','L2')}<h2>Language mix</h2>${[['English',46],['Hindi',31],['Tamil',12],['Kannada',8],['Other','fewer than 5']].map(r=>`<div class="frow"><span>${r[0]}</span><div class="bar"><i style="width:${typeof r[1]==='number'?r[1]:4}%"></i></div><span class="num">${typeof r[1]==='number'?r[1]+'%':'&lt;5'}</span></div>`).join('')}<p class="note" style="margin-top:12px">Groups smaller than 5 show “fewer than 5” so no one can be picked out.</p></div>
+ <div class="card"><h2>Not shown, by design</h2>${['Doses taken or missed, streaks, adherence','Diary, bladder diary, food journal','Check-in and symptom content','Prescription images, names, phones, addresses'].map(x=>`<div class="never"><span>🔒</span><span>${x}</span></div>`).join('<br>')}<p class="note" style="margin-top:12px">This is the promise in the patient privacy notice. It is built into the database, not only the screen.</p></div></div>`;
+V.buy=()=>`<h1>Purchases</h1><p class="sub">From prescription to delivery. Order numbers only; no customer name, phone or address appears here.</p>
+ <div class="grid g2"><div class="card">${chip('pt','L1')}<h2>Order funnel</h2><div class="funnel">${[['Prescription review',48,100],['Approved',44,92],['Order paid',36,75],['Packed',33,69],['Shipped',29,60],['Delivered',24,50]].map(r=>`<div class="frow"><span>${r[0]}</span><div class="bar"><i style="width:${r[2]}%"></i></div><span class="num">${n(r[1])}</span></div>`).join('')}</div>
+ <p class="delta" style="margin-top:10px">Median time: review 3 h · pack 5 h · ship 26 h. Slowest: 3 days.</p></div>
+ <div class="card">${chip('pt','L1')}<h2>Stock</h2><table><thead><tr><th>Batch</th><th class="num">Packs</th><th>Expiry</th></tr></thead><tbody>
+ <tr><td>B-2207</td><td class="num">14</td><td><span class="state warn">Low stock</span></td></tr><tr><td>B-2210</td><td class="num">120</td><td>Mar 2027</td></tr><tr><td>B-2198</td><td class="num">38</td><td><span class="state warn">Expires in 60 days</span></td></tr></tbody></table></div></div>
+ <div class="card" style="margin-top:16px">${chip('pt','L1')}<h2>Recent orders</h2><table><thead><tr><th>Order</th><th>Placed</th><th>Stage</th><th>Payment</th>${S.role==='admin'?'<th class="num">Total</th>':''}</tr></thead><tbody>
+ ${[['PC-1071','10:12','Shipment failed','Paid','warn',1840],['PC-1069','09:40','Packed','Test order','info',920],['PC-1068','Yesterday','Delivered','Paid','ok',1480],['PC-1066','Yesterday','Prescription review','Waiting','warn',2100]].map(o=>`<tr class="click" data-ord="${o[0]}" tabindex="0"><td><b>${o[0]}</b></td><td>${o[1]}</td><td><span class="state ${o[4]}">${o[2]}</span></td><td>${o[3]}</td>${S.role==='admin'?`<td class="num">₹${o[5].toLocaleString('en-IN')}</td>`:''}</tr>`).join('')}</tbody></table></div>`;
+V.money=()=>`<h1>Money</h1><p class="sub">Visible to the Admin and administrators only. Test orders are labelled so they are never read as sales.</p>
+ <div class="grid g4" style="margin-bottom:16px">
+  ${tile('pt','Paid',rs(58200),'GST included',[40,48,44,56,52,60,58])}${tile('pt','Delivery charges',rs(3100),'',[2,3,2,3,3,4,3])}${tile('pt','Refunds',rs(2400),'4 refunds',[1,2,1,3,2,2,2])}${tile('pt','Net',rs(55800),'after refunds',[38,46,42,53,50,58,56])}</div>
+ <div class="card"><div class="chips"><span class="chip pt">Patient Care app</span><span class="chip cls">Live detail</span></div><h2>By day</h2><table><thead><tr><th>Day</th><th>Mode</th><th class="num">Paid</th><th class="num">Refunds</th><th class="num">Net</th></tr></thead><tbody>
+ ${[['5 Dec','Live',9400,0],['4 Dec','Live',11200,920],['3 Dec','Live',8800,0],['2 Dec','Test',2600,0]].map(r=>`<tr><td>${r[0]}</td><td><span class="state ${r[1]==='Test'?'info':'ok'}">${r[1]}</span></td><td class="num">₹${r[2].toLocaleString('en-IN')}</td><td class="num">₹${r[3].toLocaleString('en-IN')}</td><td class="num">₹${(r[2]-r[3]).toLocaleString('en-IN')}</td></tr>`).join('')}</tbody></table></div>`;
+V.comp=()=>`<h1>Compliance</h1><p class="sub">The promises each app makes, and whether they are being kept today.</p>
+ <div class="grid g3">${[['mr','Audio retention','Purge ran 02:00 · nothing overdue','ok'],['mr','Live location notice','Approved · accepted by 44 of 46 reps','warn'],['mr','Consent captured','Counts only; unusual patterns appear under exceptions','info'],['pt','Safety report clock','1 report past its limit','crit'],['pt','Privacy notice','Version 3 in force','ok'],['pt','Staff access reviews','Last review 28 Nov','ok']].map(c=>`<div class="card">${chip(c[0],'L2')}<h2>${c[1]}</h2><p style="margin:0 0 10px">${c[2]}</p><span class="state ${c[3]}">${{ok:'On track',warn:'Soon',crit:'Act now',info:'Info'}[c[3]]}</span></div>`).join('')}</div>`;
+V.audit=()=>`<h1>Audit trail</h1><p class="sub">Who did what and when, across both apps. Names of staff and reps, never of patients. Read only.</p>
+ <div class="card"><table><thead><tr><th>When</th><th>Who</th><th>Action</th><th>App</th></tr></thead><tbody>
+ ${[['10:51','Manager Rao','Approved a call report','mr'],['10:20','Pharmacist Sen','Marked prescription checked · PC-1069','pt'],['09:58','Admin','Granted role: programme manager','pt'],['09:10','Manager Rao','Reopened a rep’s day with a reason','mr'],['Yesterday','Admin','Exported weekly summary (counts only)','pt']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td><span class="chip ${r[3]}">${r[3]==='mr'?'Field':'Patient Care'}</span></td></tr>`).join('')}</tbody></table></div>`;
+V.export=()=>`<h1>Exports and digests</h1><p class="sub">Numbers leave the portal only as counts, and every export is recorded in the audit trail.</p>
+ <div class="grid g2"><div class="card"><h2>Export what is on screen</h2><p>CSV of the figures, never rows of people.</p><button class="ghost" id="do-export">Download CSV (sample)</button><p id="exp-msg" class="note" style="margin-top:12px;display:none">Sample only. In the live portal this also writes an audit row.</p></div>
+ <div class="card"><h2>Weekly digest</h2><p>A short email every Monday 08:00 to the Admin.</p><p class="note">“Items need your attention. Sign in to the portal.” The email carries no names, products or order details.</p></div></div>`;
+
+function nav(){
+ const secs=SECTIONS.filter(s=>s.roles.includes(S.role));let g='',h='';
+ secs.forEach(s=>{if(s.g!==g){g=s.g;h+=`<div class="navgrp">${g}</div>`}h+=`<button class="navbtn" data-go="${s.id}" ${(S.sec===s.id||(S.sec==='rep'&&s.id==='field'))?'aria-current="page"':''}><span class="ic" aria-hidden="true">${s.ic}</span>${s.t}${s.id==='home'?'<span class="n">'+ATTN.filter(a=>a[4].includes(S.role)).length+'</span>':''}</button>`});
+ $('#rail').innerHTML=`<div class="brand"><span class="wm">Elmiron<sup>®</sup></span><span class="eb">Command Centre</span></div>`+h;
+ $('#tabbar').innerHTML=secs.slice(0,5).map(s=>`<button data-go="${s.id}" ${(S.sec===s.id||(S.sec==='rep'&&s.id==='field'))?'aria-current="page"':''}><span aria-hidden="true">${s.ic}</span>${s.t.split(' ')[0]}</button>`).join('');
+ $('#period').innerHTML=Object.entries(PERIODS).map(([k,v])=>`<button data-p="${k}" aria-pressed="${S.period===k}">${v}</button>`).join('');
+}
+function render(){
+ if(S.sec!=='rep'&&!SECTIONS.find(s=>s.id===S.sec).roles.includes(S.role))S.sec='home';
+ nav();$('#view').innerHTML=V[S.sec]();window.scrollTo(0,0);closeDrawer();
+}
+function closeDrawer(){$('#drawer').classList.remove('open')}
+function drawer(html){const d=$('#drawer');d.innerHTML=`<button class="ghost" id="dclose" style="float:right">Close</button>`+html;d.classList.add('open');$('#dclose').onclick=closeDrawer;$('#dclose').focus()}
+function openPal(){const p=$('#pal');p.classList.add('open');$('#pal-in').value='';$('#pal-in').focus();pal('')}
+const ACTIONS=()=>[...SECTIONS.filter(s=>s.roles.includes(S.role)).map(s=>({t:'Go to '+s.t,f:()=>go(s.id)})),
+ {t:'Order PC-1071 · shipment failed',f:()=>go('buy')},{t:'Rep Bose · sync stale',f:()=>go('field')},{t:'Territory Pune East',f:()=>go('field')},
+ {t:'Switch light and dark',f:()=>$('#theme').click()},{t:'Show 30 days',f:()=>{S.period='m';render()}},{t:'Show today',f:()=>{S.period='t';render()}}];
+function pal(q){const a=ACTIONS().filter(x=>x.t.toLowerCase().includes(q.toLowerCase())).slice(0,9);$('#pal-list').innerHTML=a.map((x,i)=>`<li data-i="${i}" ${i===0?'aria-selected="true"':''}>${x.t}</li>`).join('')||'<li>No match. Patients cannot be searched by name.</li>';$('#pal-list')._a=a}
+function go(id){S.sec=id;$('#pal').classList.remove('open');render()}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-go],[data-p],[data-kind],[data-ev],[data-ord],[data-terr],[data-course],[data-rep],#open-pal,#theme,#do-export,#pal,li[data-i]');if(!t)return;
+ if(t.id==='pal'&&e.target===t){t.classList.remove('open');return}
+ if(t.dataset.go)go(t.dataset.go);
+ else if(t.dataset.p){S.period=t.dataset.p;render()}
+ else if(t.dataset.kind){S.kind=t.dataset.kind;render()}
+ else if(t.id==='open-pal')openPal();
+ else if(t.id==='theme'){const d=document.documentElement;d.dataset.theme=d.dataset.theme==='dark'?'light':'dark'}
+ else if(t.id==='do-export')$('#exp-msg').style.display='block';
+ else if(t.dataset.ev!==undefined){const ev=EVENTS[+t.dataset.ev];drawer(`<span class="chip ${ev[1]}">${ev[1]==='mr'?'Field app':'Patient Care app'}</span><h2 class="t">${ev[2]}</h2><p class="label">Today at ${ev[0]} IST</p><div class="note">Shown: time, type, owner and status. Not shown: anything about a patient’s own entries, or a person’s contact details.</div>`)}
+ else if(t.dataset.ord)drawer(`<span class="chip pt">Patient Care app</span><h2 class="t">Order ${t.dataset.ord}</h2><div class="funnel" style="margin:14px 0">${['Placed','Paid','Prescription checked','Packed','Shipped','Delivered'].map((s,i)=>`<div class="frow" style="grid-template-columns:150px 1fr"><span>${s}</span><span class="label">${i<3?'Done · 09:'+(10+i*9):'Waiting'}</span></div>`).join('')}</div><div class="note">Customer name, phone and address stay with the pharmacist and operations. They are not available here.</div>`);
+ else if(t.dataset.course)drawer(`<span class="chip mr">Field app</span><h2 class="t">${t.dataset.course}</h2><p class="label">By territory, completed of assigned</p><table><tbody>${TERR.flatMap(z=>z[1]).map(t=>`<tr><td>${t[0]}</td><td class="num">${Math.round(t[1]*.72)} of ${t[1]}</td></tr>`).join('')}</tbody></table><p class="note" style="margin-top:14px">Territories in tree order. No marks, ranks or grades.</p>`);
+ else if(t.dataset.rep!==undefined){S.rep=+t.dataset.rep;S.sec='rep';render()}
+ else if(t.dataset.terr)drawer(`<span class="chip mr">Field app</span><h2 class="t">${t.dataset.terr}</h2><p class="label">Last 7 days</p>${spark([20,24,22,26,25,28,27],'var(--mr)')}<table><tbody><tr><td>Reps working today</td><td class="num">7 of 9</td></tr><tr><td>Visits completed</td><td class="num">71</td></tr><tr><td>Call reports waiting approval</td><td class="num">3</td></tr><tr><td>Last sync</td><td class="num">2 minutes ago</td></tr></tbody></table><p class="note" style="margin-top:12px">Open a rep’s day to see visits, call reports, samples and mileage in time order.</p>`);
+ else if(t.dataset.i){pal._pick(+t.dataset.i)}
+});
+document.addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openPal()}
+ if(e.key==='Escape'){$('#pal').classList.remove('open');closeDrawer()}
+ if(e.key==='Enter'&&e.target.matches('tr.click,.node'))e.target.click();
+ if(e.key==='Enter'&&$('#pal').classList.contains('open')){const a=$('#pal-list')._a;if(a&&a[0])a[0].f()}
+});
+pal._pick=(i)=>{const a=$('#pal-list')._a;if(a[i]){$('#pal').classList.remove('open');a[i].f()}};
+$('#pal-in').addEventListener('input',e=>pal(e.target.value));
+$('#role').addEventListener('change',e=>{S.role=e.target.value;render()});
+render();
+</script>
+</body>
+</html>

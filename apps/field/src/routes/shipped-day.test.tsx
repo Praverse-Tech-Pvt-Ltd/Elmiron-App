@@ -368,14 +368,15 @@ describe('BE-W158 — a rep’s day, shipped configuration', () => {
       ASHA,
       'Main clinic, Pune',
       // UX polish: the progress card IS the way to the route; the footer keeps two actions.
+      'Today',
+      'See today’s route ›',
       '2 of 3',
       'visits attended',
-      'See today’s route ›',
+      // The new design: the dashed "add" button sits in the day's content, under the progress card.
+      'Add an unplanned visit',
       '✓',
       'Everything sent',
       ...TRANSPARENCY,
-      // Pinned footer. `BE-W176`: always offered, never the primary action.
-      'Add an unplanned visit',
       // `FE-W191`. The doctor’s name behind the shortest verb, so it fits the pinned button.
       `Visit ${ASHA}`,
     ]);
@@ -501,15 +502,16 @@ describe('BE-W158 — a rep’s day, shipped configuration', () => {
       ...REBUILT,
       'That’s everyone on the plan',
       'You went to every visit on the plan.',
+      'Today',
       '3 of 3',
       'visits attended',
+      'Add an unplanned visit',
     ];
     expect(await lines('HOME OFFLINE', /waiting · no signal/u)).toEqual([
       ...finishedToday,
       '3 waiting · no signal',
       ...TRANSPARENCY,
       'How today ended',
-      'Add an unplanned visit',
     ]);
 
     await goTo('route');
@@ -557,7 +559,6 @@ describe('BE-W158 — a rep’s day, shipped configuration', () => {
       '17:51',
       ...TRANSPARENCY,
       'How today ended',
-      'Add an unplanned visit',
     ]);
     await goTo('route');
     // Unchanged after the flush: this fake server does not apply pushes to later pulls (limit 2).
@@ -579,16 +580,16 @@ describe('BE-W158 — a rep’s day, shipped configuration', () => {
       // leads -- Vikram Rao before Meera Iyer, where the name used to decide.
       'VR',
       'Dr Vikram Rao (DEMO)',
-      'Nephrology · Pune · today',
+      'Nephrology · Pune\ntoday',
       'MI',
       'Dr Meera Iyer (DEMO)',
-      'Urology · Pune · today',
+      'Urology · Pune\ntoday',
       // `BE-W165`, FIXED W2-E D. Read "yesterday" (marked UNTRUE), and so was FIRST — the list puts
       // the longest-unseen doctor first. Seen today at 17:41 on this phone, the most recent of the
       // three, so now last, and said so.
       'AD',
       ASHA,
-      'Urology · Pune · today',
+      'Urology · Pune\ntoday',
       '3 doctors in your territory.',
     ]);
 

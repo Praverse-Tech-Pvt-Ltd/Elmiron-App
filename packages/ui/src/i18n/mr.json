@@ -235,6 +235,7 @@
   "signIn.notConfirmed": "",
   "signIn.tooMany": "",
   "signIn.switchedOff": "",
+  "signIn.noAccess": "",
   "signIn.otherProblem": "",
   "signIn.restoring": "",
   "me.queueUnreadable": "",

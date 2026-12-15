@@ -24,48 +24,51 @@
 export const brandPalette = {
   // 01 — Ground
   /** Screen base. */
-  paper: '#F3F6F1',
+  paper: '#F3F6F0',
   /** Everything raised: cards, sheets, list rows. */
   card: '#FFFFFF',
   /** Recessed fill — inactive chips, secondary buttons, the offline state. */
-  wash: '#E8EEE6',
+  wash: '#E3EDE1',
   /** Pressed state for `wash`. */
-  washPressed: '#DAE3D7',
+  washPressed: '#D5E2D2',
   /** Primary type. */
-  ink: '#16201A',
+  ink: '#14281A',
   /** Everything not primary. Phase 1 bans a third grey. */
-  muted: '#566158',
+  muted: '#536357',
   /** Control edges only. */
   border: '#7C897D',
   /** Dividers inside a card. Decorative — no contrast obligation. */
-  hairline: '#E1E8DF',
+  hairline: '#E1E8DE',
 
   // 02 — Semantic
   /**
    * The one dark hero card on a screen. A deep forest green rather than the ink the hero used to be,
    * so the dark card belongs to the green ground it sits on (the Celadon direction, approved).
    */
-  forest: '#173626',
+  forest: '#1D4029',
   /**
    * The hero's two ends, as the approved Celadon file draws it: a lit corner at the top-left and a
    * deep one at the bottom-right of a 150-degree gradient. `forest` is the flat fallback between them.
    */
-  forestLight: '#1F4A2E',
-  forestDeep: '#0F2A1A',
+  forestLight: '#24502F',
+  forestDeep: '#143120',
   /**
    * Mint, for what sits ON the hero: the chip and the contour lines drawn in it. `onMint` is the ink
    * on the chip.
    */
-  mint: '#8FD1A0',
-  onMint: '#0A2314',
+  mint: '#A7DBAE',
+  onMint: '#12301C',
   /** Primary action fill, and success. */
-  accent: '#35593A',
+  accent: '#365B3E',
   /** Pressed state for `accent`. */
-  accentPressed: '#2F5233',
+  accentPressed: '#2D5236',
+  /** The primary button's lit top and shaded bottom — a 180-degree gradient, as the new design draws it. */
+  accentLift: '#3E6A47',
+  accentShade: '#315738',
   /** Tint behind a success message. */
-  successFill: '#E1EEE1',
+  successFill: '#E3EDE1',
   /** Pressed state for `successFill` — a selected row under a finger. Phase 1's `style-active`. */
-  successFillPressed: '#D2E3D2',
+  successFillPressed: '#D2E3D0',
   /**
    * The voice note's hold-to-record button (Phase 3 D7), with ink on it, and its pressed state.
    * Holding IS pressing, so the pressed value is what the MR sees for the whole recording.
@@ -73,15 +76,15 @@ export const brandPalette = {
   sage: '#B8CDB8',
   sagePressed: '#9EB89E',
   /** Attention — "battery saver is on". Not a failure. */
-  attention: '#7A4A00',
-  attentionFill: '#FBEBCB',
+  attention: '#6B3E00',
+  attentionFill: '#FCEFD3',
   /** Genuine failures only. See the note on `critical` in `tokens.ts`. */
   critical: '#9C3B26',
   criticalFill: '#F8EAE6',
   info: '#1F4E73',
   infoFill: '#E3EEF8',
   /** Offline. A wash and a slate — deliberately not amber and not red. */
-  offlineFill: '#E8EEE6',
+  offlineFill: '#E3EDE1',
   offlineEdge: '#A9B5AA',
   /** Recording in progress. Terracotta by decision, not signal red. */
   recording: '#8A4A32',
@@ -151,6 +154,8 @@ export const darkPalette: Palette = {
   onMint: '#07140B',
   accent: '#8FD1A0',
   accentPressed: '#79BB8B',
+  accentLift: '#8FD1A0',
+  accentShade: '#8FD1A0',
   successFill: '#1F3626',
   successFillPressed: '#243D2C',
   sage: '#3E5B45',

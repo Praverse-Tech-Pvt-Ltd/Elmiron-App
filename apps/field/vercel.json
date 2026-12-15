@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "cd ../.. && corepack pnpm install --frozen-lockfile",
-  "buildCommand": "node ../../node_modules/expo/bin/cli export --platform web --output-dir dist",
+  "buildCommand": "cd ../.. && corepack pnpm --filter @fieldforce/ui-tokens --filter @fieldforce/core build && cd apps/field && node ../../node_modules/expo/bin/cli export --platform web --output-dir dist",
   "outputDirectory": "dist",
   "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
   "headers": [

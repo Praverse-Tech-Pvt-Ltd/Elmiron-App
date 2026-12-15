@@ -31,6 +31,17 @@ export interface AppClaims {
 const HOOK_MISSING =
   'Access token carries no app_role claim. The custom access token hook is not enabled on this Supabase project.';
 
+/**
+ * The token is valid but carries no role: the account has no profile row (or the hook is off).
+ * A class of its own so sign-in can say so in a sentence instead of the app closing on it.
+ */
+export class NoAppRoleError extends Error {
+  constructor() {
+    super(HOOK_MISSING);
+    this.name = 'NoAppRoleError';
+  }
+}
+
 const decodePayload = (segment: string): unknown => {
   const base64 = segment.replace(/-/gu, '+').replace(/_/gu, '/');
   // atob is available in Hermes from React Native 0.74 onward.
@@ -51,11 +62,11 @@ export const readAppClaims = (accessToken: string): AppClaims => {
   }
 
   const claims: unknown = decodePayload(payload);
-  if (typeof claims !== 'object' || claims === null) throw new Error(HOOK_MISSING);
+  if (typeof claims !== 'object' || claims === null) throw new NoAppRoleError();
 
   const record = claims as Record<string, unknown>;
   const role = RoleSchema.safeParse(record['app_role']);
-  if (!role.success) throw new Error(HOOK_MISSING);
+  if (!role.success) throw new NoAppRoleError();
 
   const territoryId = record['app_territory_id'];
   const isActive = record['app_is_active'];
