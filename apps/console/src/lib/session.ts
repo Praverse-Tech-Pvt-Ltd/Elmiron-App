@@ -58,10 +58,24 @@ export const signedIn = async (): Promise<SignedIn | null> => {
   const token = sessionData.session?.access_token ?? null;
   if (token === null) return null;
 
+  // Supabase's gateway refuses a REST call that carries only the user's token: it also wants the
+  // project's public key in an `apikey` header (`UNAUTHORIZED_MISSING_API_KEY`, 401). Without it the
+  // coaching queue and consent read both failed on a real server. The key is the public one.
+  const publicKey = process.env['NEXT_PUBLIC_SUPABASE_KEY'] ?? '';
+  const withApiKey: typeof globalThis.fetch = (input, init) => {
+    const headers = new Headers(init?.headers);
+    if (publicKey !== '') headers.set('apikey', publicKey);
+    return globalThis.fetch(input, { ...init, headers });
+  };
+
   return {
     userId: data.user.id,
     email: data.user.email ?? '',
-    client: createApiClient({ baseUrl: restUrl(), getAccessToken: () => token }),
+    client: createApiClient({
+      baseUrl: restUrl(),
+      getAccessToken: () => token,
+      fetch: withApiKey,
+    }),
     db: supabase,
   };
 };
