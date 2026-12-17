@@ -40,7 +40,7 @@ begin
      or v_note.upload_status <> 'uploaded'
      or v_note.purge_state <> 'live'
      or v_note.storage_key is null then
-    raise exception 'this voice note is not available' using errcode = 'P0002';
+    raise exception 'this voice note is not available' using errcode = '42501';
   end if;
 
   insert into public.audit_log (actor_id, actor_role, action, table_name, row_id)
