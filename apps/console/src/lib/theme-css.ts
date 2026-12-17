@@ -287,8 +287,6 @@ main code.ff-secret {
 .ff-cell-actions { min-width: 260px; max-width: 340px; }
 /* A status pill is as wide as its words; in a stacked cell it used to stretch the whole column. */
 .ff-cell-stack > .ff-pill { align-self: flex-start; white-space: normal; }
-/* A wide table scrolls inside its card at any width, never out past the card's edge. */
-.ff-card:has(> table) { overflow-x: auto; }
 main td .ff-email { overflow-wrap: anywhere; }
 .ff-cell-actions > .ff-row { align-items: flex-start; }
 /* FE-W168: column widths for a table whose short columns wrapped to four lines beside a long one. */
