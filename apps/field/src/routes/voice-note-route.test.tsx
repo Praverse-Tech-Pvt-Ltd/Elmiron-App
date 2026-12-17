@@ -65,6 +65,10 @@ jest.mock('expo-router', () => ({
 jest.mock('../session', () => ({
   useSession: () => ({ session: { user: { id: 'b95aa032-bd5e-4bb8-8b37-44696c6d6cc1' } } }),
 }));
+// The rep's own sent notes are read from the server (`own-voice-notes-device.ts`); none here.
+jest.mock('../capture/own-voice-notes-device', () => ({
+  useOwnVoiceNotes: () => ({ notes: [], playingId: null, problem: null, play: jest.fn() }),
+}));
 const mockStore = jest.fn();
 jest.mock('../sync/pulled-store', () => ({ usePulledStore: () => mockStore() }));
 

@@ -136,6 +136,9 @@ export default function Me(): ReactNode {
             onOpenMileage: () => {
               router.push('/mileage');
             },
+            onOpenVoiceNotes: () => {
+              router.push('/voice-notes');
+            },
             onOpenDayEnd: () => {
               router.push('/day-end');
             },

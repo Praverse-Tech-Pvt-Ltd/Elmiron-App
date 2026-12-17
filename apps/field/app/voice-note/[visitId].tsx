@@ -29,6 +29,7 @@ import { usePulledStore } from '../../src/sync/pulled-store';
 import { doctorsFromStore, visitsFromStore } from '../../src/sync/selectors';
 import { failureDetail, refusedDetail } from '../../src/errors/plain';
 import { useBack } from '../../src/navigation/back';
+import { useOwnVoiceNotes } from '../../src/capture/own-voice-notes-device';
 
 /**
  * Phase 3 D7 — the voice note, with a real microphone behind it.
@@ -121,6 +122,9 @@ export default function VoiceNoteRoute(): ReactNode {
   const { store, status } = usePulledStore();
   // `FE-W188`. The screen's Back control. Leaving still deletes an unsaved note (below).
   const back = useBack();
+
+  const [sentCount, setSentCount] = useState(0);
+  const own = useOwnVoiceNotes(visitId, sentCount);
 
   const visit = visitsFromStore(store).find((candidate) => candidate.id === visitId) ?? null;
   const doctor =
@@ -244,6 +248,8 @@ export default function VoiceNoteRoute(): ReactNode {
 
   const start = (): void => {
     if (granted !== true) return;
+    // A note may have been playing, which took the phone out of recording mode.
+    void setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
     // Recording over an unsaved note replaces it; the old audio goes first.
     forget();
     void (async () => {
@@ -302,6 +308,8 @@ export default function VoiceNoteRoute(): ReactNode {
           () => createPushClient().uploadVoiceNote(body),
           voiceNoteQueueItem(body),
         );
+        // A note that has just reached the server can be played back: read the list again.
+        if (outcome.kind === 'sent') setSentCount((n) => n + 1);
         setSaved(
           outcome.kind === 'queued' && outcome.waitingForWifi === true
             ? { kind: 'wifi' }
@@ -333,6 +341,20 @@ export default function VoiceNoteRoute(): ReactNode {
     <VoiceNoteScreen
       onBack={back}
       blocked={blocked}
+      earlier={{
+        items: own.notes.map((note, index) => ({
+          id: note.id,
+          label: t('voiceNote.noteLabel', {
+            n: String(index + 1),
+            length: elapsedLabel(note.seconds),
+          }),
+          playing: own.playingId === note.id,
+          onPlay: () => {
+            own.play(note.id);
+          },
+        })),
+        problem: own.problem,
+      }}
       {...(granted === false
         ? {
             // `FE-W198`. The sentence says Settings, so the banner goes there, as onboarding's do.
