@@ -128,10 +128,23 @@ const STUB_SHAPE: Record<Feature, StubShape> = {
   ai_coach: 'sim_coach',
 };
 
+/**
+ * CORS: a browser (the web build of the field app) sends an OPTIONS preflight before the POST and
+ * blocks the call if it is not answered. Native apps never send one and ignore these headers, so
+ * adding them changes nothing for the phone. `*` is safe here because the gateway authenticates with
+ * the bearer token, not a cookie.
+ */
+const CORS_HEADERS: Record<string, string> = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-headers': 'authorization, x-client-info, apikey, content-type',
+  'access-control-allow-methods': 'POST, OPTIONS',
+  'access-control-max-age': '86400',
+};
+
 const json = (status: number, body: unknown): Response =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', ...CORS_HEADERS },
   });
 
 /**
@@ -169,6 +182,7 @@ const limitReached = (error: unknown): AiAllowance | null => {
 };
 
 Deno.serve(async (req: Request): Promise<Response> => {
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS_HEADERS });
   if (req.method !== 'POST') return json(405, { error: 'method_not_allowed' });
 
   // The caller's token, passed through and never parsed. The gateway does not read the JWT's

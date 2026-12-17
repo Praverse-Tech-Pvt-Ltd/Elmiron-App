@@ -71,7 +71,7 @@ const useStyles = makeStyles((theme) => ({
   // The page ground behind the pill, so the gap around it is the page and not the navigator's own.
   wrap: { backgroundColor: theme.color.background, paddingHorizontal: tokens.space.md },
   pill: {
-    height: 68,
+    height: 64,
     borderRadius: 30,
     backgroundColor: theme.color.surface,
     borderWidth: 1,

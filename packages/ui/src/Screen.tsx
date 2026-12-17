@@ -106,7 +106,7 @@ const CHEVRON_STROKE = 2;
 
 const useStyles = makeStyles((theme) => ({
   fill: { flex: 1, backgroundColor: theme.color.background },
-  content: { padding: tokens.space.md, gap: tokens.space.md },
+  content: { padding: tokens.space.md, gap: tokens.space.md - tokens.space.xs },
   footer: {
     backgroundColor: theme.color.background,
     borderTopWidth: StyleSheet.hairlineWidth,

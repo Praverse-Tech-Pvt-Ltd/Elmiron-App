@@ -23,11 +23,11 @@ export const MAX_SEGMENTS = 12;
 
 const useStyles = makeStyles((theme) => ({
   // Celadon: thicker (8) with a wider gap (6), the unfilled segments on the recessed wash.
-  strip: { flexDirection: 'row', gap: 6, height: 8 },
+  strip: { flexDirection: 'row', gap: 6, height: 6 },
   segment: { flex: 1, borderRadius: 8, backgroundColor: theme.color.wash },
   on: { backgroundColor: theme.color.accent },
   track: {
-    height: 8,
+    height: 6,
     borderRadius: 8,
     backgroundColor: theme.color.wash,
     flexDirection: 'row',

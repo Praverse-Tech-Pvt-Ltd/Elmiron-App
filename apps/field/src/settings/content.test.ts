@@ -11,6 +11,7 @@ import { settingsGroups, themeOptions } from './content';
  */
 const nav = {
   onOpenMileage: () => undefined,
+  onOpenVoiceNotes: () => undefined,
   onOpenDayEnd: () => undefined,
   onOpenBattery: () => undefined,
   onOpenTransparency: () => undefined,

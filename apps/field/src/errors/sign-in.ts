@@ -48,6 +48,7 @@ const field = (error: unknown, name: string): unknown =>
     : undefined;
 
 export const signInFailure = (error: unknown): string => {
+  if (field(error, 'name') === 'NoAppRoleError') return t('signIn.noAccess');
   const code = field(error, 'code');
   const message = error instanceof Error ? error.message : '';
   const known =

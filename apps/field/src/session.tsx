@@ -73,16 +73,40 @@ export const SessionProvider = ({ children }: { readonly children: ReactNode }):
     setQueueOwner(userId);
   }, [userId]);
 
+  /**
+   * A token with no role claim -- a real account that has no profile row in this project -- used
+   * to THROW from this render and close the app, and a stored session made it close on every
+   * launch. It is now treated as signed out: the session is dropped from this device only, and the
+   * sign-in screen says why (`signIn` below). The role is still read from the token, never guessed.
+   */
+  const { claims, noRole } = useMemo(() => {
+    if (session === null) return { claims: null, noRole: false };
+    try {
+      return { claims: readAppClaims(session.access_token), noRole: false };
+    } catch {
+      return { claims: null, noRole: true };
+    }
+  }, [session]);
+
+  useEffect(() => {
+    if (noRole) void supabase.auth.signOut({ scope: 'local' }).catch(() => undefined);
+  }, [noRole]);
+
   const value = useMemo<SessionState>(() => {
-    const claims = session === null ? null : readAppClaims(session.access_token);
     return {
-      status: !ready ? 'loading' : session === null ? 'signed-out' : 'signed-in',
-      session,
+      status: !ready ? 'loading' : session === null || noRole ? 'signed-out' : 'signed-in',
+      session: noRole ? null : session,
       role: claims?.appRole ?? null,
       territoryId: claims?.appTerritoryId ?? null,
       signIn: async (email: string, password: string): Promise<void> => {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error !== null) throw error;
+        try {
+          readAppClaims(data.session.access_token);
+        } catch (cause) {
+          await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined);
+          throw cause;
+        }
       },
       signOut: async (): Promise<void> => {
         // W2-B C / `BE-W152`. supabase-js REPORTS a failed sign-out in `{ error }`; it does not
@@ -97,7 +121,7 @@ export const SessionProvider = ({ children }: { readonly children: ReactNode }):
         if (error !== null) throw error;
       },
     };
-  }, [ready, session]);
+  }, [ready, session, claims, noRole]);
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 };

@@ -72,7 +72,7 @@ const useStyles = makeStyles((theme) => ({
     paddingHorizontal: tokens.space.md,
     borderRadius: tokens.radius.pill,
     borderWidth: 1.5,
-    borderColor: theme.color.hairline,
+    borderColor: theme.color.sage,
     backgroundColor: 'transparent',
   },
   chipOn: { backgroundColor: theme.color.accent, borderColor: 'transparent' },
@@ -197,7 +197,7 @@ export const DoctorListScreen = ({
           {rows.map((row) => (
             <ListRow
               chevron={false}
-              detail={`${row.detail} · ${row.lastSeenLabel}`}
+              detail={`${row.detail}\n${row.lastSeenLabel}`}
               key={row.id}
               leading={<Avatar initials={initialsOf(row.name)} />}
               title={row.name}

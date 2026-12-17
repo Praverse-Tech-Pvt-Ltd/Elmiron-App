@@ -138,3 +138,43 @@ describe('SessionProvider — signOut reports a failure it was GIVEN, not only o
     expect(await screen.findByText('signout:resolved')).toBeTruthy();
   });
 });
+
+/**
+ * A real account with no profile row signs in fine, but its token carries no `app_role`. That used
+ * to THROW from the provider's render and close the app -- on every launch, since the session was
+ * stored. The device log named it: "Access token carries no app_role claim".
+ *
+ * It must instead read as signed out, drop the session from this device, and not throw.
+ */
+describe('SessionProvider — a token with no app_role is signed out, never a crash', () => {
+  // {"sub":"99999999-9999-4999-8999-999999999902"} -- a decodable payload with no app_role.
+  const NO_ROLE_TOKEN =
+    'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI5OTk5OTk5OS05OTk5LTQ5OTktODk5OS05OTk5OTk5OTk5MDIifQ.sig';
+
+  it('reports SIGNED OUT and clears the stored session instead of throwing', async () => {
+    mockSignOut.mockReset();
+    mockSignOut.mockResolvedValue({ error: null });
+    mockGetSession.mockReset();
+    mockGetSession.mockResolvedValue({
+      data: {
+        session: {
+          access_token: NO_ROLE_TOKEN,
+          user: { id: '99999999-9999-4999-8999-999999999902' },
+        },
+      },
+    });
+
+    await render(
+      <SessionProvider>
+        <Probe />
+      </SessionProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('status:signed-out')).toBeTruthy();
+    });
+    await waitFor(() => {
+      expect(mockSignOut).toHaveBeenCalled();
+    });
+  });
+});

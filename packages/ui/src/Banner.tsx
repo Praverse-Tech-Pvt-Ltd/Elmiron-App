@@ -52,7 +52,7 @@ const KIND = {
 const styles = StyleSheet.create({
   // Celadon: a tinted, rounded panel with no accent edge — the tint and the glyph carry the kind.
   base: {
-    borderRadius: tokens.radius.well,
+    borderRadius: 20,
     padding: tokens.space.md,
   },
   // `FE-W179`. Top-aligned, with the glyph centred on the title's first line: a title that wraps

@@ -41,6 +41,8 @@ export interface ColorTokens {
   /** Primary action fill. */
   readonly accent: string;
   readonly accentPressed: string;
+  readonly accentLift: string;
+  readonly accentShade: string;
   /** Label on `accent`. White in light; the dark ink that sits on dark's mint fill. */
   readonly onAccent: string;
   /** Words and marks on the hero and on a dark scrim over a picture. Light in both modes. */
@@ -403,6 +405,8 @@ const build = (palette: Palette, dark: boolean): DesignTokens => {
       onMint: palette.onMint,
       accent: palette.accent,
       accentPressed: palette.accentPressed,
+      accentLift: palette.accentLift,
+      accentShade: palette.accentShade,
       onAccent: palette.onAccent,
       onHero: palette.onHero,
       onRecording: palette.onRecording,
@@ -430,29 +434,29 @@ const build = (palette: Palette, dark: boolean): DesignTokens => {
       '600': 'DMSans_600SemiBold',
       '700': 'DMSans_700Bold',
       brand: 'CormorantGaramond_500Medium',
-      display: 'BricolageGrotesque_600SemiBold',
+      display: 'DMSans_700Bold',
     },
     space: { xxs: 2, xs: 4, sm: 8, md: 16, lg: 24, xl: 32 },
     radius: { sm: 4, md: 8, well: 16, tile: 14, control: 20, card: 24, pill: 999 },
     typography: {
-      // Celadon sizes: the big figure 46/48, a screen's title 32/36, the large line a screen is about
-      // (the doctor's name on the hero) 27/31 — set in Bricolage Grotesque, tracked -.015em.
-      figure: { size: 46, lineHeight: 48, weight: '600', letterSpacing: -0.7 },
-      display: { size: 27, lineHeight: 31, weight: '600', letterSpacing: -0.4 },
-      title: { size: 32, lineHeight: 36, weight: '600', letterSpacing: -0.5 },
-      heading: { size: 16.5, lineHeight: 22, weight: '600' },
+      // Celadon (new design file, Dec 2026): the big figure 35/40, a screen's title 30/34, the large line a
+      // screen is about (the doctor's name on the hero) 23/28 — all DM Sans bold, tracked -.03em.
+      figure: { size: 35, lineHeight: 40, weight: '700', letterSpacing: -1.1 },
+      display: { size: 23, lineHeight: 28, weight: '700', letterSpacing: -0.5 },
+      title: { size: 30, lineHeight: 34, weight: '700', letterSpacing: -0.9 },
+      heading: { size: 15, lineHeight: 21, weight: '600' },
       body: { size: 16, lineHeight: 24, weight: '400' },
-      secondary: { size: 14.5, lineHeight: 21, weight: '400' },
+      secondary: { size: 14, lineHeight: 20, weight: '400' },
       label: { size: 13.5, lineHeight: 18, weight: '500' },
       tappable: { size: 14, lineHeight: 18, weight: '500' },
-      control: { size: 17, lineHeight: 22, weight: '600' },
+      control: { size: 16, lineHeight: 20, weight: '600' },
       value: { size: 19, lineHeight: 24, weight: '400' },
       brand: { size: 36, lineHeight: 42, weight: '500' },
     },
     target: {
       floor: 44,
-      secondary: 52,
-      primary: 60,
+      secondary: 44,
+      primary: 48,
       inVisit: 66,
       row: 70,
       gap: 8,

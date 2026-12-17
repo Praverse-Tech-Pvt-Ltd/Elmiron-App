@@ -28,6 +28,8 @@ import type { DataPrefs } from './data-prefs';
  */
 export interface SettingsNavigation {
   readonly onOpenMileage: () => void;
+  /** The rep's own sent voice notes, with Play. */
+  readonly onOpenVoiceNotes: () => void;
   readonly onOpenDayEnd: () => void;
   /** `FE-W161`. Present only where the step applies (Android); absent, there is no battery row. */
   readonly onOpenBattery?: () => void;
@@ -142,6 +144,13 @@ export const settingsGroups = (
         detail: t('settings.mileageDetail'),
         state: 'available',
         onPress: nav.onOpenMileage,
+      },
+      {
+        id: 'voice-notes',
+        title: t('settings.voiceNotes'),
+        detail: t('settings.voiceNotesDetail'),
+        state: 'available',
+        onPress: nav.onOpenVoiceNotes,
       },
       {
         id: 'day-end',

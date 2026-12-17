@@ -2,6 +2,10 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { tokens } from '@fieldforce/ui-tokens';
 import { BodyText, Display, Heading, Label, Secondary } from './Text';
+import { Icon } from './Icon';
+import { ListGroup } from './ListGroup';
+import { ListRow } from './ListRow';
+import { makeStyles } from './theme';
 import { Button } from './Button';
 import { Card } from './Card';
 import { StatusGlyph } from './StatusGlyph';
@@ -71,6 +75,39 @@ const styles = StyleSheet.create({
 
 const MARK = { active: 'success', 'not-yet': 'offline', never: 'critical' } as const;
 
+const useMarkStyles = makeStyles((theme) => ({
+  // The new design: a ticked mint disc for what is happening, a dashed ring for what is not yet on.
+  disc: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: theme.color.successFill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  ring: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 1.8,
+    borderStyle: 'dashed',
+    borderColor: theme.color.attention,
+  },
+}));
+
+const Marker = ({ state }: { readonly state: TransparencyState }): ReactNode => {
+  const styles = useMarkStyles();
+  if (state === 'active') {
+    return (
+      <View style={styles.disc}>
+        <Icon name="check" size={14} small />
+      </View>
+    );
+  }
+  if (state === 'not-yet') return <View style={styles.ring} />;
+  return <StatusGlyph kind={MARK[state]} large />;
+};
+
 const NOTE: Readonly<Record<TransparencyState, TextKey | null>> = {
   active: null,
   'not-yet': 'transparency.notYet',
@@ -102,22 +139,21 @@ export const TransparencyScreen = ({
         </Card>
       )}
 
-      {entries.map((entry) => {
-        const note = NOTE[entry.state];
-        return (
-          <Card key={entry.title}>
-            <View style={styles.row}>
-              <StatusGlyph kind={MARK[entry.state]} large />
-              <View style={styles.rowText}>
-                <BodyText>{entry.title}</BodyText>
-                {/* `FE-W189`. The detail and the note are sentences: the prose step, not `Label`. */}
-                <Secondary>{entry.detail}</Secondary>
-                {note === null ? null : <Secondary>{t(note)}</Secondary>}
-              </View>
-            </View>
-          </Card>
-        );
-      })}
+      <ListGroup>
+        {entries.map((entry) => {
+          const note = NOTE[entry.state];
+          return (
+            <ListRow
+              detail={entry.detail}
+              key={entry.title}
+              leading={<Marker state={entry.state} />}
+              title={entry.title}
+            >
+              {note === null ? null : <Secondary>{t(note)}</Secondary>}
+            </ListRow>
+          );
+        })}
+      </ListGroup>
 
       <Card tone="hero">
         <View style={styles.neverHead}>

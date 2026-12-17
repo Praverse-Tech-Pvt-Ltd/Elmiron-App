@@ -15,6 +15,9 @@ import { parseCallReport } from '../../../lib/manager-rows';
 import { decisionLine, reportView, sentLine } from '../../../lib/call-reports-text';
 import { reportLookups } from '../../../lib/call-report-reads';
 import { CallReportDecision } from '../../../lib/call-report-decision';
+import { VoiceNotePlayer } from '../../../lib/voice-note-player';
+import type { VoiceNoteItem } from '../../../lib/voice-note-player';
+import { indiaDateTime } from '../../../lib/india-date';
 
 /**
  * `FE-W201` — one call report, in full, and the decision on it.
@@ -98,7 +101,7 @@ export default async function CallReport({
     );
   }
 
-  const [lookups, approval] = await Promise.all([
+  const [lookups, approval, notes] = await Promise.all([
     reportLookups(session.db, [row]),
     // The reason kept with the latest decision, read under `call_report_approvals_select_scope`.
     row.decidedAt === null
@@ -110,7 +113,28 @@ export default async function CallReport({
           .order('decided_at', { ascending: false })
           .limit(1)
           .maybeSingle(),
+    // The voice notes the rep recorded on this visit, read as the caller: `voice_notes` policies
+    // scope them to the caller's team (a manager) or company (an admin). Only notes that finished
+    // uploading and have not been destroyed are offered; playing one is audited in the database.
+    session.db
+      .from('voice_notes')
+      .select('id, recorded_at, duration_seconds')
+      .eq('visit_id', row.visitId)
+      .eq('upload_status', 'uploaded')
+      .eq('purge_state', 'live')
+      .order('recorded_at', { ascending: true }),
   ]);
+  const voiceNotes: readonly VoiceNoteItem[] = (
+    (notes.data ?? []) as readonly {
+      readonly id: string;
+      readonly recorded_at: string;
+      readonly duration_seconds: number;
+    }[]
+  ).map((n) => ({
+    id: n.id,
+    when: indiaDateTime(n.recorded_at),
+    seconds: n.duration_seconds,
+  }));
   const view = reportView(row, lookups);
   const reason = (approval?.data as { reason?: string | null } | null)?.reason ?? null;
   const title = view.visitDay === null ? view.doctorName : `${view.doctorName} · ${view.visitDay}`;
@@ -153,6 +177,20 @@ export default async function CallReport({
               <Body>
                 <span className="ff-prewrap">{view.objections}</span>
               </Body>
+            )}
+          </Section>
+
+          <Section title="Voice notes">
+            {voiceNotes.length === 0 ? (
+              <Body muted>The rep recorded no voice note for this visit.</Body>
+            ) : (
+              <>
+                <Body muted>
+                  Recorded by the rep during this visit. Each time you play one, it is logged with
+                  your name.
+                </Body>
+                <VoiceNotePlayer notes={voiceNotes} />
+              </>
             )}
           </Section>
 

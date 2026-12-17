@@ -4,7 +4,8 @@ import type { StyleProp, ViewStyle } from 'react-native';
 import { darkTokens, fontFamilyFor, tokens } from '@fieldforce/ui-tokens';
 import type { DesignTokens } from '@fieldforce/ui-tokens';
 import { Banner } from './Banner';
-import { Display, Figure, Heading, Label, Statement } from './Text';
+import { BodyText, Display, Figure, Heading, Label, Secondary, Statement } from './Text';
+import { Card } from './Card';
 import { Button } from './Button';
 import { Screen } from './Screen';
 import { SurfaceContext } from './surface';
@@ -79,6 +80,22 @@ export interface VoiceNoteScreenProps {
   readonly actionFailure?: { readonly title: string; readonly detail: string } | null;
   /** `FE-W188`. The screen's Back control (`Screen`'s `onBack`). */
   readonly onBack?: () => void;
+  /**
+   * The rep's own notes already sent for this visit, each with a Play control. Absent when there are
+   * none or the list could not be read; the screen then draws nothing, so a recorder is never made
+   * to wait for it.
+   */
+  readonly earlier?: {
+    /** One line per note: "12:22 · 4 sec". Formatted by the caller. */
+    readonly items: readonly {
+      readonly id: string;
+      readonly label: string;
+      readonly playing: boolean;
+      readonly onPlay: () => void;
+    }[];
+    /** What the last Play press produced when it failed, or null. */
+    readonly problem?: string | null;
+  };
 }
 
 const useStyles = makeStyles((theme) => ({
@@ -92,6 +109,7 @@ const useStyles = makeStyles((theme) => ({
     gap: tokens.space.md,
   },
   centre: { alignItems: 'center', gap: tokens.space.xs },
+  earlierRow: { gap: tokens.space.xs },
   foot: { gap: tokens.space.sm },
   hold: {
     minHeight: tokens.target.inVisit,
@@ -158,6 +176,7 @@ export const VoiceNoteScreen = ({
   failure = null,
   actionFailure = null,
   onBack,
+  earlier,
 }: VoiceNoteScreenProps): ReactNode => {
   const { t } = useT();
   const theme = useTheme();
@@ -250,6 +269,26 @@ export const VoiceNoteScreen = ({
           )}
         </View>
       </SurfaceContext.Provider>
+      {earlier === undefined || earlier.items.length === 0 ? null : (
+        <Card>
+          <Heading>{t('voiceNote.earlierTitle')}</Heading>
+          <Secondary>{t('voiceNote.earlierHint')}</Secondary>
+          {earlier.items.map((item) => (
+            <View key={item.id} style={styles.earlierRow}>
+              <BodyText>{item.label}</BodyText>
+              <Button
+                label={item.playing ? t('voiceNote.playing') : t('voiceNote.play')}
+                loading={item.playing}
+                onPress={item.onPlay}
+                variant="secondary"
+              />
+            </View>
+          ))}
+          {earlier.problem === undefined || earlier.problem === null ? null : (
+            <Secondary>{earlier.problem}</Secondary>
+          )}
+        </Card>
+      )}
     </Screen>
   );
 };

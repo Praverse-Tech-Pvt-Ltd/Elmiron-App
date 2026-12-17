@@ -284,7 +284,10 @@ main .ff-card > input:not([type='checkbox']):not([type='radio']):not([type='hidd
 main code.ff-secret {
   font-size: ${px(t.heading.size)}; letter-spacing: 0.04em; padding: 2px ${px(s.sm)}; user-select: all;
 }
-.ff-cell-actions { min-width: 300px; }
+.ff-cell-actions { min-width: 260px; max-width: 340px; }
+/* A status pill is as wide as its words; in a stacked cell it used to stretch the whole column. */
+.ff-cell-stack > .ff-pill { align-self: flex-start; white-space: normal; }
+main td .ff-email { overflow-wrap: anywhere; }
 .ff-cell-actions > .ff-row { align-items: flex-start; }
 /* FE-W168: column widths for a table whose short columns wrapped to four lines beside a long one. */
 main th.ff-w-sm { width: 18%; }
